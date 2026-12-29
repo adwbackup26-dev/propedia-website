@@ -3,6 +3,7 @@
 // Used by the search autocomplete dropdown to show specific addresses.
 //
 // GET /api/search?q=montevideo
+// Sold prices are never requested or returned (VOW data, needs a verified login).
 // Returns: { results: [{ listingKey, address, city, province, postalCode, status, transactionType }] }
 
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
@@ -12,7 +13,7 @@ const ADDRESS_SELECT = [
   'StreetNumber', 'StreetName', 'UnitNumber',
   'City', 'StateOrProvince', 'PostalCode',
   'StandardStatus', 'TransactionType',
-  'ListPrice', 'ClosePrice',
+  'ListPrice',
   'InternetEntireListingDisplayYN',
 ].join(',');
 
@@ -52,10 +53,9 @@ function formatResult(l) {
     city:            l.City            || '',
     province:        l.StateOrProvince || 'ON',
     postalCode:      l.PostalCode      || '',
-    status:          l.StandardStatus  === 'Closed' ? 'Sold' : 'Active',
+    status:          l.StandardStatus  === 'Closed' ? (/lease/i.test(l.TransactionType || '') ? 'Leased' : 'Sold') : 'Active',
     transactionType: l.TransactionType || '',
-    listPrice:       l.ListPrice       || null,
-    closePrice:      l.ClosePrice      || null,
+    listPrice:       l.StandardStatus === 'Closed' ? null : (l.ListPrice || null),
   };
 }
 

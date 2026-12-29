@@ -55,8 +55,8 @@ export default function CompareBar({ saved, onRemove, onClear }) {
 
       {/* DeepCompare — Phase 3 activates here */}
       <button className="compare-bar__btn" onClick={handleCompare} disabled={!canCompare}
-        title={canCompare ? 'AI-powered comparison' : `Add ${2 - saved.length} more`}>
-        {canCompare ? `DeepCompare (${saved.length})` : `Add ${2 - saved.length} more →`}
+        title={canCompare ? 'Compare these homes' : `Add ${2 - saved.length} more`}>
+        {canCompare ? `Compare (${saved.length})` : `Add ${2 - saved.length} more →`}
       </button>
     </div>
   );

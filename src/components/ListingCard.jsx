@@ -1,10 +1,10 @@
-// src/components/ListingCard.jsx — dark photo-first card with carousel + mortgage estimate
+// src/components/ListingCard.jsx — dark photo-first card with carousel
 
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AvailableButton from './AvailableButton.jsx';
 import { formatPrice, formatAddress, formatCityLine, formatDOM, domIsHigh,
-         propertyTypeLabel, computeMatchScore, estimateMortgage } from '../utils/format.js';
+         propertyTypeLabel } from '../utils/format.js';
 
 export function ListingCardSkeleton() {
   return (
@@ -19,7 +19,7 @@ export function ListingCardSkeleton() {
   );
 }
 
-const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, userPrefs = null, listView = false }) {
+const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listView = false }) {
   const navigate = useNavigate();
   const [photoIdx, setPhotoIdx] = useState(0);
   const [photos, setPhotos] = useState([]);
@@ -59,8 +59,6 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, userPr
   const domHigh    = domIsHigh(dom);
   const subType    = propertyTypeLabel(listing.PropertySubType);
   const isLease    = listing.TransactionType === 'For Lease';
-  const matchScore = computeMatchScore(listing, userPrefs);
-  const mortgage   = !isLease && price ? estimateMortgage(price) : null;
 
   const prevPhoto = useCallback(e => {
     e.stopPropagation();
@@ -146,7 +144,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, userPr
         {/* Save to Compare */}
         <button onClick={handleSave}
           style={{ position:'absolute', top:8, right:8, width:28, height:28, borderRadius:'50%', border:'none', background: isSaved ? 'var(--teal)' : 'rgba(0,0,0,.55)', color: isSaved ? '#fff' : 'rgba(255,255,255,.7)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .15s' }}
-          title={isSaved ? 'Remove from compare' : 'Save to DeepCompare'} aria-label={isSaved ? 'Remove' : 'Save to compare'} aria-pressed={isSaved}>
+          title={isSaved ? 'Remove from compare' : 'Save to compare'} aria-label={isSaved ? 'Remove' : 'Save to compare'} aria-pressed={isSaved}>
           <i className={`ti ${isSaved ? 'ti-check' : 'ti-plus'}`} style={{ fontSize:12 }} aria-hidden="true"/>
         </button>
       </div>
@@ -158,14 +156,6 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, userPr
           {formatPrice(price)}
           {isLease && <span style={{ fontSize:11, fontWeight:400, color:'var(--text-4)' }}>/mo</span>}
         </div>
-
-        {/* Mortgage estimate — For Sale only */}
-        {mortgage && (
-          <div style={{ fontSize:11, color:'rgba(0,180,168,.8)', marginBottom:8 }}>
-            Est. {formatPrice(mortgage)}/mo{' '}
-            <span style={{ color:'var(--text-4)', fontSize:10 }}>P&amp;I · 10% down · 5.49%</span>
-          </div>
-        )}
 
         <p style={{ fontSize:13, fontWeight:500, color:'var(--text-2)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', marginBottom:2 }}>{address}</p>
         <p style={{ fontSize:11, color:'var(--text-4)', marginBottom:10 }}>{cityLine}</p>
@@ -181,16 +171,6 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, userPr
         <span style={{ fontSize:9, fontWeight:600, letterSpacing:'.1em', textTransform:'uppercase', padding:'3px 9px', borderRadius:4, background:'var(--teal-lt)', color:'var(--teal-mid)', display:'inline-block', marginBottom:12 }}>
           {subType}
         </span>
-
-        {/* Match score */}
-        {matchScore !== null && (
-          <div style={{ display:'flex', alignItems:'center', gap:6, fontSize:11, color:'var(--teal)', marginBottom:10 }}>
-            <span>{matchScore}% match</span>
-            <div style={{ flex:1, height:3, background:'rgba(0,180,168,.12)', borderRadius:2, overflow:'hidden' }}>
-              <div style={{ height:'100%', width:`${matchScore}%`, background:'var(--teal)', borderRadius:2 }}/>
-            </div>
-          </div>
-        )}
 
         <AvailableButton listing={listing} compact={listView}/>
       </div>

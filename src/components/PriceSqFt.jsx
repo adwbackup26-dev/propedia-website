@@ -25,17 +25,17 @@ export default function PriceSqFt({ listing }) {
     const postal = listing.PostalCode;
     if (!postal) { setLoading(false); return; }
     const prefix = postal.replace(/\s/g,'').slice(0, 3);
-    fetch(`/api/listings?page=1&limit=20&transactionType=For+Sale&postalCode=${encodeURIComponent(prefix)}`)
+    fetch(`/api/listings?page=1&limit=50&propertyType=Residential&transactionType=For%20Sale&postalCode=${encodeURIComponent(prefix)}`)
       .then(r => r.json())
       .then(d => {
         const withData = (d.listings || []).filter(
-          l => l.LivingAreaRange && (l.ListPrice || l.ClosePrice) && l.ListingKey !== listing.ListingKey
+          l => l.LivingAreaRange && l.PropertySubType === listing.PropertySubType && (l.ListPrice || l.ClosePrice) && l.ListingKey !== listing.ListingKey
         );
         setComps(withData);
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [listing.PostalCode, listing.ListingKey]);
+  }, [listing.PostalCode, listing.ListingKey, listing.PropertySubType]);
 
   const compPsf = comps.map(l => {
     const s = parseSqftMid(l.LivingAreaRange);
@@ -43,7 +43,7 @@ export default function PriceSqFt({ listing }) {
     return s && p ? Math.round(p / s) : null;
   }).filter(Boolean);
 
-  const areaAvg = compPsf.length > 0
+  const areaAvg = compPsf.length >= 3 // too few homes makes a misleading average
     ? Math.round(compPsf.reduce((a, b) => a + b, 0) / compPsf.length)
     : null;
 
@@ -84,7 +84,7 @@ export default function PriceSqFt({ listing }) {
             </div>
             {areaAvg && (
               <div style={{ flex:1, background:'rgba(255,255,255,.04)', borderRadius:8, padding:'13px', border:'1px solid rgba(255,255,255,.06)' }}>
-                <div style={{ fontSize:9, textTransform:'uppercase', letterSpacing:'.08em', color:'rgba(255,255,255,.3)', marginBottom:5 }}>Area avg ({loading?'…':compPsf.length} listings)</div>
+                <div style={{ fontSize:9, textTransform:'uppercase', letterSpacing:'.08em', color:'rgba(255,255,255,.3)', marginBottom:5 }}>Average asking, {loading?'…':compPsf.length} similar homes nearby</div>
                 <div style={{ fontSize:22, fontWeight:600, color:'rgba(255,255,255,.75)', marginBottom:2 }}>${areaAvg.toLocaleString()}<span style={{ fontSize:12, fontWeight:400, color:'rgba(255,255,255,.35)' }}>/sqft</span></div>
                 {diffPct !== null && (
                   <div style={{ fontSize:11, color: diff > 0 ? '#F59E0B' : '#34D399', fontWeight:500 }}>
@@ -148,7 +148,7 @@ export default function PriceSqFt({ listing }) {
         </div>
       )}
 
-      <p style={{ fontSize:10, color:'rgba(255,255,255,.2)', marginTop:10 }}>Area comparables are active listings in the same postal code. $/sqft uses LivingAreaRange midpoint. Estimates only.</p>
+      <p style={{ fontSize:10, color:'rgba(255,255,255,.2)', marginTop:10 }}>Compares asking prices of the same property type for sale in the same postal area. TRREB gives size as a range, so we use the middle of the range. These are not sold prices or an appraisal.</p>
     </div>
   );
 }

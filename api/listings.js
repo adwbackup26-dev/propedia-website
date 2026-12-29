@@ -53,7 +53,10 @@ export default async function handler(req, res) {
   if (minBeds)    filters.push(`BedroomsTotal ge ${parseInt(minBeds)}`);
   if (minBaths)   filters.push(`BathroomsTotalInteger ge ${parseInt(minBaths)}`);
   if (minParking) filters.push(`ParkingSpaces ge ${parseInt(minParking)}`);
-  if (city)       filters.push(`startswith(City,'${city.replace(/'/g, "''")}')`);
+  // Prefix match is needed for Toronto district codes, but 'King' must not match 'Kingston'
+  if (city)       filters.push(city.toLowerCase() === 'king'
+    ? "City eq 'King'"
+    : `startswith(City,'${city.replace(/'/g, "''")}')`);
   if (postalCode) filters.push(`startswith(PostalCode,'${postalCode.replace(/\s/g, '').toUpperCase().slice(0,3)}')`);
   if (search)     filters.push(`contains(StreetName,'${search.replace(/'/g, "''")}')`);
 

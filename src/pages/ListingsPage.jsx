@@ -320,6 +320,34 @@ function getSuggestions(q) {
   return [...postalSuggestions, ...matched].slice(0, 8);
 }
 
+const STREET_SUFFIX = /\s+(st|street|rd|road|ave|avenue|dr|drive|blvd|boulevard|cres|crescent|crt|ct|court|ln|lane|pl|place|terr|terrace|cir|circle|trl|trail|pkwy|parkway|way)\.?(\s+(n|s|e|w|north|south|east|west))?$/i;
+
+// Turn text typed into the search box (without picking a suggestion) into a
+// suggestion-shaped entry, so pressing Search behaves like choosing from the list.
+function resolveTypedSearch(text) {
+  const raw = text.trim();
+  // "Milton, ON" / "milton ontario" → "milton"
+  const name = raw.replace(/[\s,]+(on|ont|ontario)\.?$/i, '').trim();
+  const lname = name.toLowerCase();
+  const exact = AC_ALL.filter(s => s.label.toLowerCase() === lname);
+  // Cities win over regions, neighbourhoods and roads with the same name
+  const match = exact.find(s => s.type === 'city') || exact[0];
+  if (match) return match;
+  // Postal code: full ("L5N 2X3") or first half ("L5N")
+  if (/^[a-z]\d[a-z](\s*\d[a-z]\d)?$/i.test(raw)) {
+    const code = raw.replace(/\s/g, '').toUpperCase();
+    return { label: code, type: 'postal', city: '', searchCity: '', searchTerm: code };
+  }
+  // Anything else: match on street name, without the house number (stored separately by TRREB)
+  // or the suffix (Rd, St W...), and honour a known city after a comma
+  const [first, second = ''] = name.split(',').map(t => t.trim());
+  const inCity = AC_ALL.find(s => s.type === 'city' && s.label.toLowerCase() === second.toLowerCase());
+  const street = first
+    .replace(/^\d+[a-z]?\s+(?=\D)/i, '')
+    .replace(STREET_SUFFIX, '');
+  return { label: raw, type: 'road', city: inCity ? (inCity.searchCity || inCity.label) : '', searchCity: '', searchTerm: street };
+}
+
 // ── Address search hook — debounced API call for specific addresses ────────────
 function useAddressSearch(query) {
   const [results, setResults] = React.useState([]);
@@ -577,7 +605,7 @@ export default function ListingsPage() {
     }
 
     setSearch(s.label);
-    const term = s.searchTerm || s.label;
+    const term = s.searchTerm ?? s.label;
     let patch;
     switch (s.type) {
       case 'city':
@@ -596,13 +624,13 @@ export default function ListingsPage() {
     }
     applyWith(patch);
     syncSearchURL(patch);
+    // Keep the Filters modal in step, otherwise its Apply button drops the city
+    setModalValues(v => ({ ...v, city: patch.city }));
   }, [applyWith, syncSearchURL, navigate]);
 
   const handleSearch = e => {
-    e.preventDefault(); setAcOpen(false);
-    const patch = { search, city: '' };
-    applyWith(patch);
-    syncSearchURL(patch);
+    e.preventDefault();
+    commitSuggestion(resolveTypedSearch(search));
   };
 
   const handleSearchKey = e => {

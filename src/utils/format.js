@@ -63,19 +63,28 @@ export function domIsHigh(days, avgDays = 28) {
   return days > avgDays;
 }
 
+/** Whole days since the listing was first entered, or null if TRREB gives no date. */
+export function daysListed(listing) {
+  const t = new Date(listing?.OriginalEntryTimestamp || NaN).getTime();
+  return Number.isNaN(t) ? null : Math.max(0, Math.floor((Date.now() - t) / 86400000));
+}
+
+/** Date the listing was first entered. Never use ModificationTimestamp for this. */
+export function listedDate(listing) {
+  const d = new Date(listing?.OriginalEntryTimestamp || NaN);
+  return Number.isNaN(d.getTime()) ? null
+    : d.toLocaleDateString('en-CA', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'America/Toronto' });
+}
+
 /**
- * Monthly mortgage estimate (quick approximation).
- * Assumes 25-year amortization, 5% down on < $1M, 20% down on ≥ $1M.
- * Rate should be decimal e.g. 0.055 for 5.5%.
+ * Monthly mortgage payment. Canadian fixed-rate mortgages compound twice a year,
+ * so the monthly rate is not simply the annual rate divided by 12.
  */
-export function estimateMortgage(price, annualRate = 0.055) {
-  if (!price) return null;
-  const downPct = price >= 1_000_000 ? 0.20 : 0.05;
-  const principal = price * (1 - downPct);
-  const monthlyRate = annualRate / 12;
-  const n = 25 * 12; // 300 payments
-  const monthly = principal * (monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
-  return Math.round(monthly);
+export function mortgagePayment(principal, annualRatePct, years) {
+  if (!(principal > 0) || !(annualRatePct > 0) || !(years > 0)) return null;
+  const r = Math.pow(1 + annualRatePct / 200, 1 / 6) - 1;
+  const n = years * 12;
+  return Math.round(principal * r / (1 - Math.pow(1 + r, -n)));
 }
 
 /**

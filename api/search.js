@@ -53,7 +53,7 @@ function formatResult(l) {
     city:            l.City            || '',
     province:        l.StateOrProvince || 'ON',
     postalCode:      l.PostalCode      || '',
-    status:          l.StandardStatus  === 'Closed' ? 'Sold' : 'Active',
+    status:          l.StandardStatus  === 'Closed' ? (/lease/i.test(l.TransactionType || '') ? 'Leased' : 'Sold') : 'Active',
     transactionType: l.TransactionType || '',
     listPrice:       l.StandardStatus === 'Closed' ? null : (l.ListPrice || null),
   };

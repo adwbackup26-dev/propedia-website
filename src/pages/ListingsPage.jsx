@@ -737,7 +737,7 @@ export default function ListingsPage() {
               ) : suggestions.map((s, i) => {
                 const isListing = s.type === 'listing';
                 const isActive  = i === acIdx;
-                const statusColor = s.status === 'Sold' ? 'rgba(248,113,113,.9)' : 'rgba(52,211,153,.9)';
+                const statusColor = s.status !== 'Active' ? 'rgba(248,113,113,.9)' : 'rgba(52,211,153,.9)';
                 return (
                   <div
                     key={isListing ? `listing-${s.listingKey}` : `${s.type}-${s.label}`}
@@ -758,7 +758,7 @@ export default function ListingsPage() {
                       {!isListing && s.city ? <span style={{ color:'rgba(255,255,255,.35)', marginLeft:4, fontSize:11 }}>· {s.city}</span> : null}
                     </span>
                     {isListing ? (
-                      <span style={{ fontSize:10, fontWeight:600, padding:'2px 6px', borderRadius:3, background: s.status === 'Sold' ? 'rgba(248,113,113,.15)' : 'rgba(52,211,153,.15)', color: statusColor, flexShrink:0 }}>
+                      <span style={{ fontSize:10, fontWeight:600, padding:'2px 6px', borderRadius:3, background: s.status !== 'Active' ? 'rgba(248,113,113,.15)' : 'rgba(52,211,153,.15)', color: statusColor, flexShrink:0 }}>
                         {s.status}
                       </span>
                     ) : (

@@ -133,12 +133,12 @@ function KeyFacts({ listing }) {
 }
 
 // Sold homes: the sold price and date are VOW data, so they are never shown here.
-function SoldSummaryCard({ address }) {
-  const msg = encodeURIComponent(`Hi Anirudha, I saw ${address} on Propedia.ca. It has sold. Can you help me find similar homes?`);
+function SoldSummaryCard({ address, isLease }) {
+  const msg = encodeURIComponent(`Hi Anirudha, I saw ${address} on Propedia.ca. It has ${isLease ? 'been leased' : 'sold'}. Can you help me find similar homes?`);
   return (
     <div style={{ ...card, borderColor:'rgba(248,113,113,.3)' }}>
-      <h2 style={{ fontSize:17, fontWeight:600, margin:'0 0 6px' }}>This home has sold</h2>
-      <p style={{ fontSize:13, color:'rgba(255,255,255,.7)', lineHeight:1.6, margin:'0 0 14px' }}>Sold prices aren't shown on Propedia yet. Message Anirudha and he can help you find similar homes for sale.</p>
+      <h2 style={{ fontSize:17, fontWeight:600, margin:'0 0 6px' }}>{isLease ? 'This home has been leased' : 'This home has sold'}</h2>
+      <p style={{ fontSize:13, color:'rgba(255,255,255,.7)', lineHeight:1.6, margin:'0 0 14px' }}>{isLease ? 'Message Anirudha and he can help you find similar homes for lease.' : "Sold prices aren't shown on Propedia yet. Message Anirudha and he can help you find similar homes for sale."}</p>
       <a href={`https://wa.me/16478035288?text=${msg}`} target="_blank" rel="noopener noreferrer"
         style={{ display:'inline-flex', alignItems:'center', minHeight:44, padding:'0 18px', borderRadius:8, background:'#00B4A8', color:'#06201E', fontSize:14, fontWeight:700, textDecoration:'none' }}>
         Ask about similar homes
@@ -219,6 +219,7 @@ export default function ListingDetailPage() {
   const saved   = isSaved(listing.ListingKey);
   const isLease = listing.TransactionType === 'For Lease';
   const isSold  = listing.StandardStatus === 'Closed';
+  const closedLabel = isLease ? 'Leased' : 'Sold';
   const currentPhoto = photos[photoIdx]?.url || null;
   const photoCount   = photos.length;
 
@@ -263,7 +264,7 @@ export default function ListingDetailPage() {
       <div className="mobile-cta" style={{ position:'fixed', bottom:0, left:0, right:0, zIndex:300, background:'#0C0D10', borderTop:'1px solid rgba(255,255,255,.1)', padding:'10px 16px', gap:10, alignItems:'center' }}>
         <div style={{ flex:1 }}>
           <div style={{ fontSize:16, fontWeight:600 }}>
-            {isSold ? <span style={{ color:'#F87171' }}>Sold</span> : fmt(listing.ListPrice)}
+            {isSold ? <span style={{ color:'#F87171' }}>{closedLabel}</span> : fmt(listing.ListPrice)}
           </div>
           <div style={{ fontSize:10, color:'rgba(255,255,255,.4)' }}>{listing.BedroomsTotal}bd · {listing.BathroomsTotalInteger}ba</div>
         </div>
@@ -284,7 +285,7 @@ export default function ListingDetailPage() {
               <button onClick={()=>setPhotoIdx(i=>(i+1)%photoCount)} style={{ position:'absolute', right:0, top:0, bottom:0, width:52, background:'rgba(0,0,0,0)', border:'none', color:'rgba(255,255,255,0)', fontSize:28, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .2s,color .2s' }} onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,0,0,.4)';e.currentTarget.style.color='rgba(255,255,255,.9)'}} onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,0,0,0)';e.currentTarget.style.color='rgba(255,255,255,0)'}}>›</button>
             </>}
             <div style={{ position:'absolute', top:14, left:14, display:'flex', gap:8 }}>
-              <span style={{ fontSize:10, fontWeight:700, letterSpacing:'.1em', textTransform:'uppercase', padding:'4px 11px', borderRadius:5, background:isSold?'rgba(248,113,113,.85)':isLease?'rgba(59,130,246,.85)':'rgba(16,185,129,.85)', color:'#fff' }}>{isSold?'Sold':listing.TransactionType}</span>
+              <span style={{ fontSize:10, fontWeight:700, letterSpacing:'.1em', textTransform:'uppercase', padding:'4px 11px', borderRadius:5, background:isSold?'rgba(248,113,113,.85)':isLease?'rgba(59,130,246,.85)':'rgba(16,185,129,.85)', color:'#fff' }}>{isSold?closedLabel:listing.TransactionType}</span>
               {!isSold&&listing.OriginalListPrice>listing.ListPrice&&<span style={{ fontSize:10, fontWeight:700, padding:'4px 11px', borderRadius:5, background:'rgba(239,68,68,.8)', color:'#fff' }}>Price Reduced {fmt(listing.OriginalListPrice-listing.ListPrice)}</span>}
             </div>
             {photoCount>0&&<button onClick={()=>setLightbox(true)} className="view-all-photos-btn" style={{ position:'absolute', bottom:72, right:14, height:30, padding:'0 12px', background:'rgba(0,0,0,.6)', border:'1px solid rgba(255,255,255,.18)', borderRadius:7, color:'rgba(255,255,255,.8)', fontSize:11, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
@@ -313,7 +314,7 @@ export default function ListingDetailPage() {
         <div className="detail-grid">
           {/* LEFT */}
           <div>
-            {isSold && <SoldSummaryCard address={address}/>}
+            {isSold && <SoldSummaryCard address={address} isLease={isLease}/>}
             {!isSold && <Signal listing={listing}/>}
             {!isSold&&!isLease&&<PriceSqFt listing={listing}/>}
             {!isSold&&!isLease&&listing.ListPrice>0&&<Calculator key={listing.ListingKey} price={listing.ListPrice}/>}
@@ -330,7 +331,7 @@ export default function ListingDetailPage() {
                   ['Bedrooms',      listing.BedroomsTotal],
                   ['Bathrooms',     listing.BathroomsTotalInteger],
                   ['Parking',       listing.ParkingTotal?`${listing.ParkingTotal} spaces`:null],
-                  ['Status',        isSold?'Sold':listing.StandardStatus],
+                  ['Status',        isSold?closedLabel:listing.StandardStatus],
                 ].filter(([,v])=>v!=null).map(([l,v])=>(
                   <div key={l}>
                     <div style={{ fontSize:9, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:'rgba(255,255,255,.28)', marginBottom:2 }}>{l}</div>
@@ -363,7 +364,7 @@ export default function ListingDetailPage() {
             <div style={{ ...card, padding:'14px 15px' }}>
               {isSold ? (
                 <>
-                  <div style={{ fontSize:20, fontWeight:600, color:'#F87171', marginBottom:2 }}>Sold</div>
+                  <div style={{ fontSize:20, fontWeight:600, color:'#F87171', marginBottom:2 }}>{closedLabel}</div>
                   <div style={{ fontSize:11, color:'rgba(255,255,255,.4)', marginBottom:10 }}>{address}</div>
                 </>
               ) : (
@@ -404,7 +405,7 @@ export default function ListingDetailPage() {
           {isSold ? (
             <>
               <div style={{ fontSize:15, fontWeight:500, color:'rgba(255,255,255,.7)', marginBottom:6 }}>Looking for similar properties?</div>
-              <div style={{ fontSize:12, color:'rgba(255,255,255,.3)', marginBottom:18 }}>This property has sold. Contact us to find comparable active listings.</div>
+              <div style={{ fontSize:12, color:'rgba(255,255,255,.3)', marginBottom:18 }}>This property has {isLease ? 'been leased' : 'sold'}. Contact us to find comparable active listings.</div>
             </>
           ) : (
             <>

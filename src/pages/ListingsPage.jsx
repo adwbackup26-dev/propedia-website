@@ -1,15 +1,14 @@
 // src/pages/ListingsPage.jsx — Propedia marketplace homepage
 // Dark theme · slim nav · filter modal · 2-column grid · photo carousel cards
 
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import FilterModal, { PROP_TYPES, DEFAULT_MODAL } from '../components/FilterModal.jsx';
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
 import CompareBar from '../components/CompareBar.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import propediaLogo from '/ITERATION-LOGO.png';
-import { useListings, useCompare, getVOWSession, getUserPrefs, DEFAULT_FILTERS as DEFAULT_FILTERS_SHAPE } from '../hooks/useListings.js';
-import { computeMatchScore } from '../utils/format.js';
+import { useListings, useCompare, getVOWSession, DEFAULT_FILTERS as DEFAULT_FILTERS_SHAPE } from '../hooks/useListings.js';
 import '../styles/listings.css';
 
 // ── Icons ────────────────────────────────────────────────────────────────────
@@ -482,8 +481,6 @@ const SORT_OPTIONS = [
   { id: 'oldest',      label: 'Oldest Listed',            sortBy: 'ModificationTimestamp', sortDir: 'asc',   clientSort: null },
   { id: 'dom-asc',     label: 'Days on Market: Fewest',   sortBy: 'DaysOnMarket',          sortDir: 'asc',   clientSort: null },
   { id: 'dom-desc',    label: 'Days on Market: Most',     sortBy: 'DaysOnMarket',          sortDir: 'desc',  clientSort: null },
-  { id: 'score-desc',  label: 'Propedia Score: Highest',  sortBy: 'ModificationTimestamp', sortDir: 'desc',  clientSort: 'score-desc' },
-  { id: 'score-asc',   label: 'Propedia Score: Lowest',   sortBy: 'ModificationTimestamp', sortDir: 'desc',  clientSort: 'score-asc'  },
 ];
 
 // ── Sort dropdown ─────────────────────────────────────────────────────────────
@@ -562,7 +559,6 @@ export default function ListingsPage() {
   const [sortId,     setSortId]     = useState(() => new URLSearchParams(window.location.search).get('sort') || 'relevance');
   const [vowOpen,    setVowOpen]    = useState(false);
   const [hasVOW,     setHasVOW]     = useState(() => getVOWSession());
-  const [userPrefs,  setUserPrefs]  = useState(() => getUserPrefs());
   const [search,     setSearch]     = useState(() => {
     const sp = new URLSearchParams(window.location.search);
     const cityParam = sp.get('city') || '';
@@ -647,7 +643,7 @@ export default function ListingsPage() {
     return () => document.removeEventListener('mousedown', h);
   }, []);
 
-  const handleVOWSuccess = () => { setHasVOW(true); setUserPrefs(getUserPrefs()); setVowOpen(false); };
+  const handleVOWSuccess = () => { setHasVOW(true); setVowOpen(false); };
 
   // ── Apply filters from modal ────────────────────────────────────────────────
   const handleApplyFilters = useCallback(m => {
@@ -698,15 +694,6 @@ export default function ListingsPage() {
     if (id === 'relevance') sp.delete('sort'); else sp.set('sort', id);
     window.history.replaceState(null, '', sp.toString() ? `?${sp}` : window.location.pathname);
   }, [applyWith]);
-
-  // Client-side score sort (Propedia Score options)
-  const currentOpt = SORT_OPTIONS.find(o => o.id === sortId) || SORT_OPTIONS[0];
-  const displayListings = useMemo(() => {
-    if (!currentOpt.clientSort) return listings;
-    const scored = listings.map(l => ({ l, score: computeMatchScore(l, userPrefs) ?? 50 }));
-    scored.sort((a, b) => currentOpt.clientSort === 'score-desc' ? b.score - a.score : a.score - b.score);
-    return scored.map(x => x.l);
-  }, [listings, currentOpt, userPrefs]);
 
   const isLease   = filters.transactionType === 'For Lease';
   const activeCount = countActive(modalValues);
@@ -804,8 +791,8 @@ export default function ListingsPage() {
 
         <div className="mp-nav__right">
           {!hasVOW
-            ? <button className="mp-nav__signup" onClick={() => setVowOpen(true)}>Sign up free</button>
-            : <span className="mp-nav__vow"><i className="ti ti-circle-check" style={{fontSize:13,verticalAlign:-2}} aria-hidden="true"/> Sold prices unlocked</span>
+            ? <button className="mp-nav__signup" onClick={() => setVowOpen(true)}>Sold prices: coming soon</button>
+            : <span className="mp-nav__vow"><i className="ti ti-circle-check" style={{fontSize:13,verticalAlign:-2}} aria-hidden="true"/> On the early-access list</span>
           }
         </div>
       </header>
@@ -857,9 +844,9 @@ export default function ListingsPage() {
                     <button className="reset-btn" onClick={handleReset}>Clear all filters</button>
                   </div>
                 )
-                : displayListings.map(l => (
+                : listings.map(l => (
                   <ListingCard key={l.ListingKey} listing={l} isSaved={isSaved(l.ListingKey)}
-                    onSave={toggleSave} userPrefs={userPrefs} listView={viewMode==='list'}/>
+                    onSave={toggleSave} listView={viewMode==='list'}/>
                 ))
               }
             </div>
@@ -870,7 +857,7 @@ export default function ListingsPage() {
           {/* Compliance */}
           <div className="mp-compliance" role="contentinfo">
             <p>Listing data provided by the Toronto Regional Real Estate Board (TRREB) through PropTx · IDX Agreement #1860304 · Data refreshed daily · The trademarks MLS®, Multiple Listing Service® and the associated logos are owned by The Canadian Real Estate Association (CREA). Not intended to solicit properties already listed.</p>
-            <p>Propedia is operated by <strong>Anirudha Warhadpande</strong>, Salesperson · HomeLife Miracle Realty Ltd., Brokerage · 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · RECO #6011384 · TRREB #6008999 · <a href="tel:+16478035288" style={{ color:'inherit' }}>647-803-5288</a></p>
+            <p>Propedia is operated by <strong>Anirudha Warhadpande</strong>, Salesperson · HomeLife Miracle Realty Ltd., Brokerage · 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · RECO #6011384 · TRREB #6008999 · <a href="tel:+16478035288" style={{ color:'inherit' }}>647-803-5288</a> · <a href="/privacy" style={{ color:'inherit' }}>Privacy policy</a> · <a href="/terms" style={{ color:'inherit' }}>Terms of use</a></p>
           </div>
         </main>
       </div>

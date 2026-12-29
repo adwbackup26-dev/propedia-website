@@ -10,7 +10,7 @@ import Signal from '../components/Signal.jsx';
 import PriceSqFt from '../components/PriceSqFt.jsx';
 import propediaLogo from '/ITERATION-LOGO.png';
 import { useCompare, getVOWSession } from '../hooks/useListings.js';
-import { formatPrice, formatAddress, formatCityLine, propertyTypeLabel, estimateMortgage } from '../utils/format.js';
+import { formatPrice, formatAddress, propertyTypeLabel, mortgagePayment } from '../utils/format.js';
 import '../styles/listings.css';
 
 let _mapboxToken = null;
@@ -23,223 +23,66 @@ async function getMapboxToken() {
 const card = { background:'#161719', borderRadius:10, border:'1px solid rgba(255,255,255,.06)', padding:'15px 17px', marginBottom:11 };
 const sh   = { fontSize:9, fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase', color:'rgba(255,255,255,.28)', marginBottom:13, paddingBottom:9, borderBottom:'1px solid rgba(255,255,255,.05)', display:'flex', alignItems:'center', gap:7 };
 const shI  = { fontSize:13, color:'#00B4A8' };
-const sc   = s => s >= 75 ? '#00B4A8' : s >= 50 ? '#F59E0B' : '#F87171';
 const fmtM = n => '$' + Math.round(n).toLocaleString() + '/mo';
 const fmt  = p => p >= 1e6 ? '$' + (p/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M' : '$' + Math.round(p).toLocaleString();
 const BG   = ['#1A2A26','#24221C','#182230','#2C1E1E','#1E2818','#281C28','#16203A','#2C2218'];
 
-const RENTAL_RANGES = {
-  Toronto:['1,600','2,200'], Oakville:['1,400','1,900'], Burlington:['1,350','1,800'],
-  Mississauga:['1,300','1,750'], Brampton:['1,200','1,650'], Vaughan:['1,400','1,850'],
-  Markham:['1,400','1,850'], 'Richmond Hill':['1,400','1,850'],
-  Ajax:['1,200','1,600'], Pickering:['1,200','1,600'], Milton:['1,250','1,650'],
-  'Halton Hills':['1,200','1,600'], Whitby:['1,200','1,600'], Oshawa:['1,100','1,500'],
-};
-const getRentalRange = city => RENTAL_RANGES[city] || ['1,200','1,650'];
-const getRentalMid   = city => { const [lo,hi] = getRentalRange(city).map(v=>parseInt(v.replace(',',''))); return Math.round((lo+hi)/2); };
-
-const RATE_PRESETS = [
-  { label:'Best rate',    rate:3.99, note:'Broker / monoline' },
-  { label:'Typical',      rate:4.99, note:'Most buyers' },
-  { label:'Big bank avg', rate:4.75, note:'RBC/TD/BMO avg' },
-];
-
-function calcDOM(listing) {
-  if (listing.DaysOnMarket > 0) return listing.DaysOnMarket;
-  if (listing.OriginalEntryTimestamp) {
-    const ms = Date.now() - new Date(listing.OriginalEntryTimestamp).getTime();
-    return Math.max(0, Math.floor(ms / 86400000));
-  }
-  return null;
-}
-
-function MarketVelocity({ listing }) {
-  const dom  = calcDOM(listing);
-  const city = listing.City || '';
-  const AREA_AVG = { Toronto:18, Mississauga:22, Brampton:20, Oakville:16, Burlington:19, Vaughan:17, Markham:15, 'Richmond Hill':16, Ajax:20, Pickering:21, Whitby:22, Oshawa:25, Milton:18, default:20 };
-  const areaAvg  = AREA_AVG[city.split(' ')[0]] || AREA_AVG.default;
-
-  if (dom === null) {
-    return (
-      <div style={{ background:'#161719', borderRadius:10, border:'1px solid rgba(255,255,255,.06)', padding:'15px 17px', marginBottom:11 }}>
-        <div style={{ fontSize:9, fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase', color:'rgba(255,255,255,.28)', marginBottom:13, paddingBottom:9, borderBottom:'1px solid rgba(255,255,255,.05)', display:'flex', alignItems:'center', gap:7 }}>
-          <i className="ti ti-clock" style={{ fontSize:13, color:'#00B4A8' }}/>Market velocity
-        </div>
-        <div style={{ fontSize:12, color:'rgba(255,255,255,.3)', padding:'8px 0' }}>Days on market data not available for this listing.</div>
-      </div>
-    );
-  }
-
-  const barPct   = Math.min(Math.round(dom / areaAvg * 100), 100);
-  const domColor = dom <= areaAvg * 0.5 ? '#34D399' : dom <= areaAvg ? '#F59E0B' : '#F87171';
-  const verdict  = dom <= areaAvg * 0.5 ? 'Moving fast' : dom <= areaAvg ? 'Normal pace' : 'Sitting above avg';
-  const source   = listing.DaysOnMarket > 0 ? null : listing.OriginalEntryTimestamp ? '(calculated from listing date)' : null;
-
-  return (
-    <div style={{ background:'#161719', borderRadius:10, border:'1px solid rgba(255,255,255,.06)', padding:'15px 17px', marginBottom:11 }}>
-      <div style={{ fontSize:9, fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase', color:'rgba(255,255,255,.28)', marginBottom:13, paddingBottom:9, borderBottom:'1px solid rgba(255,255,255,.05)', display:'flex', alignItems:'center', gap:7 }}>
-        <i className="ti ti-clock" style={{ fontSize:13, color:'#00B4A8' }}/>Market velocity
-      </div>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-end', marginBottom:12 }}>
-        <div>
-          <div style={{ fontSize:28, fontWeight:600, color:domColor, lineHeight:1 }}>{dom}<span style={{ fontSize:13, fontWeight:400, color:'rgba(255,255,255,.35)', marginLeft:4 }}>days</span></div>
-          <div style={{ fontSize:11, color:'rgba(255,255,255,.4)', marginTop:4 }}>{verdict}{source && <span style={{ fontSize:10, color:'rgba(255,255,255,.2)', marginLeft:5 }}>{source}</span>}</div>
-        </div>
-        <div style={{ textAlign:'right' }}>
-          <div style={{ fontSize:11, color:'rgba(255,255,255,.35)' }}>Area avg</div>
-          <div style={{ fontSize:16, fontWeight:500, color:'rgba(255,255,255,.5)' }}>{areaAvg} days</div>
-        </div>
-      </div>
-      <div style={{ position:'relative', height:8, background:'rgba(255,255,255,.07)', borderRadius:4, overflow:'visible', marginBottom:6 }}>
-        <div style={{ position:'absolute', left:0, top:0, height:'100%', width:`${barPct}%`, background:domColor, borderRadius:4, transition:'width .4s' }}/>
-        <div style={{ position:'absolute', top:-4, left:'100%', transform:'translateX(-1px)', width:2, height:16, background:'rgba(255,255,255,.2)', borderRadius:1 }}/>
-      </div>
-      <div style={{ display:'flex', justifyContent:'space-between', fontSize:10, color:'rgba(255,255,255,.25)' }}>
-        <span>0 days</span><span>Area avg ({areaAvg}d)</span>
-      </div>
-    </div>
+// Monthly cost calculator. Every figure comes from the visitor: we don't suggest a
+// rate, rental income or running costs, because those vary by buyer and by home.
+function Calculator({ price }) {
+  const minDown = Math.ceil(price < 500000 ? price*0.05 : price < 1500000 ? 25000+(price-500000)*0.10 : price*0.20);
+  const [down,  setDown]  = useState(String(Math.round(price*0.20)));
+  const [rate,  setRate]  = useState('');
+  const [amort, setAmort] = useState(25);
+  const [costs, setCosts] = useState({ tax:'', ins:'', fees:'', util:'' });
+  const num = v => Math.max(0, parseFloat(v) || 0);
+  const downAmt  = Math.min(num(down), price);
+  const downPct  = price ? downAmt/price*100 : 0;
+  const r        = num(rate);
+  const rateOk   = r > 0 && r <= 25;
+  const mortgage = downAmt >= price ? 0 : rateOk ? mortgagePayment(price-downAmt, r, amort) : null;
+  const extras   = Object.values(costs).reduce((s,v)=>s+num(v), 0);
+  const tooLow   = downAmt < minDown;
+  const inp = { width:'100%', height:44, boxSizing:'border-box', background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.2)', borderRadius:7, padding:'0 12px', fontSize:16, color:'#fff', fontFamily:'inherit' };
+  const lbl = { fontSize:12, color:'rgba(255,255,255,.65)', display:'block', marginBottom:5 };
+  const field = (id, label, value, set, ph) => (
+    <div key={id}><label htmlFor={id} style={lbl}>{label}</label>
+      <input id={id} type="number" inputMode="decimal" min="0" value={value} placeholder={ph} onChange={e=>set(e.target.value)} style={inp}/></div>
   );
-}
-
-
-function Calculator({ price, city, propertyType, onTotal }) {
-  const isCondo = ['Condo Apt','Condo Townhouse','Co-Op Apt'].includes(propertyType);
-  const rentalRangeStr = !isCondo ? getRentalRange(city) : null;
-  const rentalMid      = !isCondo ? getRentalMid(city)   : 0;
-  const [downPct,       setDownPct]       = useState(10);
-  const [downAmt,       setDownAmt]       = useState(Math.round(price*0.10));
-  const [rate,          setRate]          = useState(4.99);
-  const [rateInput,     setRateInput]     = useState('4.99');
-  const [amort,         setAmort]         = useState(25);
-  const [includeRental, setIncludeRental] = useState(false);
-  const [rentalAmt,     setRentalAmt]     = useState(rentalMid);
-  const syncFromPct = pct => { const p=Math.max(0,Math.min(95,parseFloat(pct)||0)); setDownPct(+p.toFixed(1)); setDownAmt(Math.round(price*p/100)); };
-  const syncFromAmt = amt => { const a=Math.max(0,Math.min(price*0.95,parseInt(amt)||0)); setDownAmt(a); setDownPct(+(a/price*100).toFixed(1)); };
-  const handleRate  = val => { setRateInput(val); const n=parseFloat(val); if(!isNaN(n)&&n>0&&n<25) setRate(n); };
-  const calc = useCallback(() => {
-    const principal=Math.max(0,price-downAmt), r=rate/100/12, n=amort*12;
-    const pi=r>0?Math.round(principal*(r*Math.pow(1+r,n))/(Math.pow(1+r,n)-1)):Math.round(principal/n);
-    const tax=Math.round(price*0.0085/12), ins=200, maint=370, util=330;
-    const subtotal=pi+tax+ins+maint+util;
-    return { pi, tax, ins, maint, util, subtotal, effective:Math.max(0,subtotal-(includeRental?rentalAmt:0)) };
-  }, [price,downAmt,rate,amort,includeRental,rentalAmt]);
-  const tc = calc();
-  useEffect(() => { onTotal && onTotal(tc.subtotal); }, [tc.subtotal]);
-  const minDown = price<500000?price*0.05:price<1500000?25000+(price-500000)*0.10:price*0.20;
-  const tooLow  = downAmt < minDown;
-  const items = [
-    { l:'Mortgage (P&I)',        v:tc.pi,    c:'#00B4A8' },
-    { l:'Property tax (est.)',   v:tc.tax,   c:'#60A5FA' },
-    { l:'Home insurance (est.)', v:tc.ins,   c:'#F59E0B' },
-    { l:'Maintenance reserve',   v:tc.maint, c:'#A78BFA' },
-    { l:'Utilities (est.)',      v:tc.util,  c:'#34D399' },
-  ];
-  const inp = { height:32, background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.14)', borderRadius:7, padding:'0 10px', fontSize:13, color:'#fff', outline:'none', textAlign:'center' };
-  const lbl = { fontSize:10, color:'rgba(255,255,255,.35)', display:'block', marginBottom:4 };
   return (
     <div style={card}>
-      <div style={sh}><i className="ti ti-calculator" style={shI}/>True cost calculator</div>
-      <div style={{ marginBottom:14 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:6 }}>
-          <span style={{ fontSize:11, color:'rgba(255,255,255,.45)' }}>Down payment</span>
-          <span style={{ fontSize:12, fontWeight:600, color:'#00B4A8' }}>{downPct}% — {fmt(downAmt)}</span>
-        </div>
-        <div style={{ display:'flex', gap:5, marginBottom:10 }}>
-          {[5,10,15,20,25].map(p => (
-            <button key={p} onClick={()=>syncFromPct(p)} style={{ flex:1, height:28, border:`1.5px solid ${Math.round(downPct)===p?'#00B4A8':'rgba(255,255,255,.13)'}`, borderRadius:20, fontSize:11, fontWeight:500, cursor:'pointer', fontFamily:'inherit', background:Math.round(downPct)===p?'#00B4A8':'transparent', color:Math.round(downPct)===p?'#fff':'rgba(255,255,255,.5)', transition:'all .15s' }}>{p}%</button>
-          ))}
-        </div>
-        <div style={{ display:'flex', gap:8 }}>
-          <div style={{ flex:1 }}>
-            <label style={lbl}>Percentage</label>
-            <div style={{ display:'flex', alignItems:'center', background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.14)', borderRadius:7, overflow:'hidden' }}>
-              <input type="number" min="0" max="95" step="0.5" value={downPct} onChange={e=>syncFromPct(e.target.value)} style={{ ...inp, flex:1, border:'none', borderRadius:0, background:'transparent' }}/>
-              <span style={{ padding:'0 8px', fontSize:12, color:'rgba(255,255,255,.4)' }}>%</span>
-            </div>
-          </div>
-          <span style={{ color:'rgba(255,255,255,.18)', fontSize:15, alignSelf:'flex-end', paddingBottom:8 }}>↔</span>
-          <div style={{ flex:1 }}>
-            <label style={lbl}>Dollar amount</label>
-            <div style={{ display:'flex', alignItems:'center', background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.14)', borderRadius:7, overflow:'hidden' }}>
-              <span style={{ padding:'0 8px', fontSize:12, color:'rgba(255,255,255,.4)' }}>$</span>
-              <input type="number" min="0" step="5000" value={downAmt} onChange={e=>syncFromAmt(e.target.value)} style={{ ...inp, flex:1, border:'none', borderRadius:0, background:'transparent', textAlign:'left' }}/>
-            </div>
-          </div>
-        </div>
-        {tooLow && <p style={{ fontSize:10, color:'#F59E0B', marginTop:7, lineHeight:1.5 }}>⚠️ CMHC requires minimum {+(minDown/price*100).toFixed(1)}% down ({fmt(Math.round(minDown))}) on a {fmt(price)} property.</p>}
+      <div style={sh}>Monthly cost calculator</div>
+      <div style={{ display:'flex', gap:6, marginBottom:12, flexWrap:'wrap' }}>
+        {[5,10,15,20,25].map(p => { const on = Math.abs(downPct-p) < 0.05; return (
+          <button key={p} type="button" onClick={()=>setDown(String(Math.round(price*p/100)))} aria-pressed={on} aria-label={`${p}% down`} style={{ flex:'1 0 52px', minHeight:40, border:`1.5px solid ${on?'#00B4A8':'rgba(255,255,255,.2)'}`, borderRadius:20, fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit', background:on?'#00B4A8':'transparent', color:on?'#06201E':'rgba(255,255,255,.7)' }}>{p}%</button>
+        ); })}
       </div>
-      <div style={{ marginBottom:14 }}>
-        <div style={{ fontSize:11, color:'rgba(255,255,255,.45)', marginBottom:8 }}>Interest rate</div>
-        <div style={{ display:'flex', gap:5, marginBottom:8 }}>
-          {RATE_PRESETS.map(p => (
-            <button key={p.label} onClick={()=>{ setRate(p.rate); setRateInput(String(p.rate)); }} style={{ flex:1, height:48, border:`1.5px solid ${rate===p.rate?'#00B4A8':'rgba(255,255,255,.12)'}`, borderRadius:7, cursor:'pointer', fontFamily:'inherit', background:rate===p.rate?'rgba(0,180,168,.12)':'rgba(255,255,255,.04)', padding:'4px 2px' }}>
-              <div style={{ fontSize:13, fontWeight:600, color:rate===p.rate?'#00B4A8':'#fff' }}>{p.rate}%</div>
-              <div style={{ fontSize:8, color:'rgba(255,255,255,.3)', marginTop:1 }}>{p.note}</div>
-            </button>
-          ))}
-        </div>
-        <div style={{ display:'flex', gap:10 }}>
-          <div style={{ flex:1 }}>
-            <label style={lbl}>Custom rate (%)</label>
-            <input type="number" min="1" max="20" step="0.05" value={rateInput} onChange={e=>handleRate(e.target.value)} style={{ ...inp, width:'100%' }}/>
-          </div>
-          <div style={{ flex:1 }}>
-            <label style={lbl}>Amortization</label>
-            <select value={amort} onChange={e=>setAmort(+e.target.value)} style={{ width:'100%', height:32, background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.14)', borderRadius:7, padding:'0 9px', fontSize:12, color:'rgba(255,255,255,.8)', outline:'none', cursor:'pointer' }}>
-              {[20,25,30].map(y=><option key={y} value={y}>{y} years</option>)}
-            </select>
-          </div>
-        </div>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))', gap:12 }}>
+        {field('calc-down', `Down payment ($), ${downPct.toFixed(1)}%`, down, setDown)}
+        {field('calc-rate', 'Your mortgage rate (%)', rate, setRate, 'From your lender')}
+        <div><label htmlFor="calc-amort" style={lbl}>Amortization</label>
+          <select id="calc-amort" value={amort} onChange={e=>setAmort(+e.target.value)} style={{ ...inp, background:'#23252A' }}>
+            {[15,20,25,30].map(y=><option key={y} value={y}>{y} years</option>)}
+          </select></div>
       </div>
-      <div style={{ height:10, borderRadius:5, overflow:'hidden', display:'flex', marginBottom:14, gap:1 }}>
-        {items.map(it=><div key={it.l} style={{ height:'100%', width:`${Math.round(it.v/tc.subtotal*100)}%`, background:it.c }} title={it.l}/>)}
+      {tooLow && <p style={{ fontSize:12, color:'#F59E0B', margin:'10px 0 0', lineHeight:1.5 }}>The usual minimum down payment on a {fmt(price)} home is {fmt(minDown)} ({(minDown/price*100).toFixed(1)}%). Please confirm with your lender.</p>}
+      <p style={{ ...lbl, margin:'16px 0 8px' }}>Other monthly costs, if you know them (optional)</p>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))', gap:12 }}>
+        {[['tax','Property tax ($)'],['ins','Home insurance ($)'],['fees','Condo fees or upkeep ($)'],['util','Utilities ($)']].map(([k,l]) =>
+          field(`calc-${k}`, l, costs[k], v=>setCosts(c=>({ ...c, [k]:v }))))}
       </div>
-      {items.map(it => (
-        <div key={it.l} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'6px 0', borderBottom:'1px solid rgba(255,255,255,.04)', fontSize:12 }}>
-          <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-            <div style={{ width:8, height:8, borderRadius:2, background:it.c }}/>
-            <span style={{ color:'rgba(255,255,255,.5)' }}>{it.l}</span>
-          </div>
-          <span style={{ fontWeight:500, color:'rgba(255,255,255,.75)' }}>{fmtM(it.v)}</span>
-        </div>
-      ))}
-      {!isCondo && rentalRangeStr && (
-        <div style={{ marginTop:14, padding:12, background:'rgba(0,180,168,.06)', borderRadius:8, border:'1px solid rgba(0,180,168,.18)' }}>
-          <label style={{ display:'flex', alignItems:'center', gap:10, cursor:'pointer', marginBottom:includeRental?14:0 }}>
-            <div onClick={()=>setIncludeRental(r=>!r)} style={{ width:38, height:22, borderRadius:11, background:includeRental?'#00B4A8':'rgba(255,255,255,.15)', position:'relative', transition:'background .2s', flexShrink:0, cursor:'pointer' }}>
-              <div style={{ position:'absolute', top:3, left:includeRental?19:3, width:16, height:16, borderRadius:'50%', background:'#fff', transition:'left .2s' }}/>
-            </div>
-            <span style={{ fontSize:12, fontWeight:500, color:'rgba(255,255,255,.8)' }}>Include basement rental income</span>
-            <span style={{ fontSize:10, color:'rgba(0,180,168,.7)', marginLeft:'auto', flexShrink:0 }}>est. ${rentalRangeStr[0]}–${rentalRangeStr[1]}/mo</span>
-          </label>
-          {includeRental && (
-            <>
-              <div style={{ display:'flex', alignItems:'center', background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.14)', borderRadius:7, overflow:'hidden', height:32, marginBottom:10 }}>
-                <span style={{ padding:'0 8px', fontSize:12, color:'rgba(255,255,255,.4)' }}>$</span>
-                <input type="number" min="500" max="5000" step="50" value={rentalAmt} onChange={e=>setRentalAmt(parseInt(e.target.value)||0)} style={{ flex:1, background:'transparent', border:'none', padding:'0 8px 0 0', fontSize:13, color:'#fff', outline:'none' }}/>
-                <span style={{ padding:'0 8px', fontSize:11, color:'rgba(255,255,255,.3)' }}>/mo</span>
-              </div>
-              <div style={{ display:'flex', justifyContent:'space-between', padding:'6px 0', borderTop:'1px solid rgba(0,180,168,.15)' }}>
-                <span style={{ fontSize:12, color:'rgba(255,255,255,.5)' }}>Basement rental offset</span>
-                <span style={{ fontWeight:600, color:'#34D399', fontSize:13 }}>− {fmtM(rentalAmt)}</span>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-      <div style={{ borderTop:'1px solid rgba(255,255,255,.1)', marginTop:5, paddingTop:10 }}>
-        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:4 }}>
-          <span style={{ fontSize:13, fontWeight:600 }}>{includeRental&&!isCondo?'Effective Monthly Cost':'True Monthly Cost'}</span>
-          <span style={{ fontSize:17, fontWeight:600 }}>{fmtM(includeRental&&!isCondo?tc.effective:tc.subtotal)}</span>
-        </div>
-        {(()=>{
-          const loRate=Math.max(rate-0.5,1), hiRate=rate+0.5;
-          const calcAt = r => { const p=Math.max(0,price-downAmt),rv=r/100/12,nv=amort*12; const pi=rv>0?Math.round(p*(rv*Math.pow(1+rv,nv))/(Math.pow(1+rv,nv)-1)):Math.round(p/nv); return pi+Math.round(price*0.0085/12)+200+370+330; };
-          const lo=calcAt(loRate), hi=calcAt(hiRate);
-          return <div style={{ fontSize:11, color:'rgba(255,255,255,.35)' }}>Range: {fmtM(lo)}–{fmtM(hi)} depending on rate</div>;
-        })()}
+      <div style={{ borderTop:'1px solid rgba(255,255,255,.12)', marginTop:16, paddingTop:14 }} aria-live="polite">
+        {mortgage == null
+          ? <p style={{ fontSize:14, color:'rgba(255,255,255,.75)', margin:0 }}>Enter your mortgage rate to see the monthly cost.</p>
+          : <>
+              <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, color:'rgba(255,255,255,.65)', marginBottom:6 }}><span>Mortgage payment</span><span>{fmtM(mortgage)}</span></div>
+              {extras > 0 && <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, color:'rgba(255,255,255,.65)', marginBottom:6 }}><span>Other costs you entered</span><span>{fmtM(extras)}</span></div>}
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', fontWeight:600 }}><span style={{ fontSize:14 }}>Monthly cost</span><span style={{ fontSize:20 }}>{fmtM(mortgage+extras)}</span></div>
+            </>}
       </div>
-      <p style={{ fontSize:10, color:'rgba(255,255,255,.2)', marginTop:6 }}>Estimates only. Range reflects ±0.5% rate variance. Not financial advice.</p>
+      <p style={{ fontSize:12, color:'rgba(255,255,255,.5)', margin:'12px 0 0', lineHeight:1.6 }}>
+        Based only on the numbers you enter. Assumes a fixed rate compounded twice a year. {downPct < 20 ? 'With less than 20% down, mortgage default insurance is usually added and is not included here. ' : ''}Not financial advice.
+      </p>
     </div>
   );
 }
@@ -256,181 +99,50 @@ function PropertyMap({ listing }) {
   }, [lat, lng]);
   return (
     <div style={card}>
-      <div style={sh}><i className="ti ti-map-2" style={shI}/>Property location</div>
-      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
-        <div style={{ display:'flex', border:'1px solid rgba(255,255,255,.12)', borderRadius:6, overflow:'hidden' }}>
-          <button style={{ height:26, padding:'0 10px', border:'none', background:'#00B4A8', color:'#fff', fontSize:11, cursor:'pointer', fontFamily:'inherit' }}>Street</button>
-          <button style={{ height:26, padding:'0 10px', border:'none', background:'transparent', color:'rgba(255,255,255,.4)', fontSize:11, cursor:'pointer', fontFamily:'inherit' }}>Satellite</button>
-        </div>
-        {/* placeholder — Google Maps button rendered below the map image */}
-      </div>
-      <div style={{ borderRadius:8, overflow:'hidden', position:'relative' }}>
-        {mapUrl
-          ? <img src={mapUrl} alt="Map" style={{ width:'100%', height:240, objectFit:'cover', display:'block' }} loading="lazy"/>
-          : (
-            <svg viewBox="0 0 420 200" style={{ width:'100%', display:'block' }}>
-              <rect width="420" height="200" fill="#0D1117"/>
-              <rect x="0" y="0" width="55" height="60" fill="#13181F"/><rect x="65" y="0" width="65" height="60" fill="#13181F"/><rect x="140" y="0" width="60" height="60" fill="#131A1F"/><rect x="210" y="0" width="70" height="60" fill="#131A1F"/><rect x="290" y="0" width="55" height="60" fill="#13181F"/><rect x="355" y="0" width="65" height="60" fill="#13181F"/>
-              <rect x="0" y="75" width="55" height="55" fill="#13181F"/><rect x="65" y="75" width="65" height="55" fill="#13181F"/><rect x="140" y="75" width="55" height="22" fill="#131A1F"/><rect x="205" y="75" width="70" height="55" fill="#152028" rx="2"/><rect x="285" y="75" width="60" height="55" fill="#13181F"/><rect x="355" y="75" width="65" height="55" fill="#13181F"/>
-              <rect x="0" y="148" width="420" height="52" fill="#0D1E2C"/>
-              <line x1="0" y1="65" x2="420" y2="65" stroke="#151E2A" strokeWidth="6"/><line x1="0" y1="138" x2="420" y2="138" stroke="#151E2A" strokeWidth="5"/>
-              <line x1="60" y1="0" x2="60" y2="142" stroke="#151E2A" strokeWidth="5"/><line x1="135" y1="0" x2="135" y2="142" stroke="#151E2A" strokeWidth="5"/><line x1="205" y1="0" x2="205" y2="142" stroke="#151E2A" strokeWidth="5"/><line x1="285" y1="0" x2="285" y2="142" stroke="#151E2A" strokeWidth="5"/><line x1="355" y1="0" x2="355" y2="142" stroke="#151E2A" strokeWidth="5"/>
-              <line x1="0" y1="105" x2="420" y2="105" stroke="#1E3048" strokeWidth="10"/>
-              <text x="14" y="100" fontFamily="DM Sans,sans-serif" fontSize="7.5" fill="rgba(150,180,220,.45)">MAIN STREET</text>
-              <ellipse cx="240" cy="112" rx="9" ry="3.5" fill="rgba(0,0,0,.45)"/>
-              <circle cx="240" cy="92" r="13" fill="#00B4A8"/>
-              <polygon points="240,112 231,97 249,97" fill="#00B4A8"/>
-              <text x="240" y="97" textAnchor="middle" fontFamily="DM Sans,sans-serif" fontSize="11" fill="#fff">🏠</text>
-              <circle cx="100" cy="40" r="10" fill="#1B2A38" stroke="rgba(96,165,250,.4)" strokeWidth="1.5"/>
-              <text x="100" y="44" textAnchor="middle" fontFamily="DM Sans,sans-serif" fontSize="9" fill="#60A5FA">🎓</text>
-              <text x="100" y="60" textAnchor="middle" fontFamily="DM Sans,sans-serif" fontSize="7" fill="rgba(255,255,255,.3)">School</text>
-              <circle cx="165" cy="105" r="7" fill="#1B2438" stroke="rgba(167,139,250,.35)" strokeWidth="1.5"/>
-              <text x="165" y="109" textAnchor="middle" fontFamily="DM Sans,sans-serif" fontSize="7" fill="#A78BFA">🚌</text>
-              <circle cx="320" cy="40" r="10" fill="#1B2A20" stroke="rgba(52,211,153,.4)" strokeWidth="1.5"/>
-              <text x="320" y="44" textAnchor="middle" fontFamily="DM Sans,sans-serif" fontSize="9" fill="#34D399">🛒</text>
-              <text x="320" y="60" textAnchor="middle" fontFamily="DM Sans,sans-serif" fontSize="7" fill="rgba(255,255,255,.3)">Grocery</text>
-              <text x="396" y="18" textAnchor="middle" fontFamily="DM Sans,sans-serif" fontSize="10" fill="rgba(255,255,255,.25)">N</text>
-              <line x1="396" y1="20" x2="396" y2="28" stroke="rgba(255,255,255,.2)" strokeWidth="1.5"/>
-              <text x="4" y="197" fontFamily="DM Sans,sans-serif" fontSize="7" fill="rgba(255,255,255,.15)">© Mapbox · OpenStreetMap contributors</text>
-            </svg>
-          )
-        }
-        <div style={{ position:'absolute', top:8, right:8, display:'flex', flexDirection:'column', gap:1 }}>
-          {['+','−'].map(s=><button key={s} style={{ width:24, height:24, background:'rgba(20,22,26,.9)', border:'1px solid rgba(255,255,255,.12)', borderRadius:s==='+'?'4px 4px 0 0':'0 0 4px 4px', color:'#fff', fontSize:14, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', borderTop:s==='−'?'none':undefined }}>{s}</button>)}
-        </div>
-      </div>
-      {/* ── View on Google Maps ── */}
-      <a
-        href={`https://www.google.com/maps/search/${encodeURIComponent([listing.UnparsedAddress, listing.City, listing.PostalCode].filter(Boolean).join(', '))}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{
-          display:'flex', alignItems:'center', justifyContent:'center', gap:6,
-          marginTop:10, height:44, borderRadius:8, textDecoration:'none',
-          background:'rgba(0,180,168,.15)', border:'1px solid #00B4A8',
-          color:'#00B4A8', fontSize:13, fontWeight:600, fontFamily:'inherit',
-          transition:'background .15s, color .15s',
-        }}
-        onMouseEnter={e=>{e.currentTarget.style.background='#00B4A8';e.currentTarget.style.color='#fff';}}
-        onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,180,168,.15)';e.currentTarget.style.color='#00B4A8';}}
-      >
-        <i className="ti ti-map-pin" style={{ fontSize:14 }}/>
-        View on Google Maps →
+      <div style={sh}>Property location</div>
+      {/* No map picture is shown unless TRREB gives real coordinates */}
+      {mapUrl && <img src={mapUrl} alt={`Map showing ${formatAddress(listing)}`} style={{ width:'100%', height:240, objectFit:'cover', display:'block', borderRadius:8, marginBottom:10 }} loading="lazy"/>}
+      <p style={{ fontSize:13, color:'rgba(255,255,255,.7)', margin:'0 0 10px' }}>{formatAddress(listing)}</p>
+      <a href={`https://www.google.com/maps/search/${encodeURIComponent([listing.UnparsedAddress, listing.City, listing.PostalCode].filter(Boolean).join(', '))}`}
+        target="_blank" rel="noopener noreferrer"
+        style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:44, borderRadius:8, textDecoration:'none', background:'rgba(0,180,168,.15)', border:'1px solid #00B4A8', color:'#00B4A8', fontSize:13, fontWeight:600 }}>
+        See schools, transit and shops on Google Maps →
       </a>
-
-      <div style={{ display:'flex', gap:12, marginTop:10, flexWrap:'wrap' }}>
-        {[['#60A5FA','School (0.4 km)'],['#A78BFA','Transit (0.1 km)'],['#34D399','Grocery (0.7 km)']].map(([c,l])=>(
-          <div key={l} style={{ display:'flex', alignItems:'center', gap:5 }}>
-            <div style={{ width:8, height:8, borderRadius:'50%', background:c }}/>
-            <span style={{ fontSize:11, color:'rgba(255,255,255,.4)' }}>{l}</span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
 
-function Neighbourhood() {
-  const nbh = [{ l:'Schools',s:89,i:'ti-school' },{ l:'Transit',s:72,i:'ti-bus' },{ l:'Walkability',s:58,i:'ti-walk' },{ l:'Amenities',s:81,i:'ti-building-store' }];
-  return (
-    <div style={card}>
-      <div style={sh}><i className="ti ti-chart-radar" style={shI}/>Neighbourhood scorecard</div>
-      {nbh.map(n=>(
-        <div key={n.l} style={{ display:'flex', alignItems:'center', gap:10, marginBottom:10 }}>
-          <i className={`ti ${n.i}`} style={{ fontSize:14, color:'rgba(255,255,255,.4)', width:22, textAlign:'center' }}/>
-          <span style={{ width:80, fontSize:12, color:'rgba(255,255,255,.6)', flexShrink:0 }}>{n.l}</span>
-          <div style={{ flex:1, height:4, background:'rgba(255,255,255,.08)', borderRadius:2, overflow:'hidden', margin:'0 8px' }}>
-            <div style={{ height:'100%', width:`${n.s}%`, background:sc(n.s), borderRadius:2 }}/>
-          </div>
-          <span style={{ fontSize:12, fontWeight:600, color:sc(n.s), width:30, textAlign:'right' }}>{n.s}</span>
-        </div>
-      ))}
-      <p style={{ fontSize:10, color:'rgba(255,255,255,.2)', marginTop:4 }}>Based on OpenStreetMap and Fraser Institute school rankings.</p>
-    </div>
-  );
-}
-
-
-function KeyMetrics({ listing, monthlyTotal, isLease }) {
+function KeyFacts({ listing }) {
+  const rows = [
+    ['Type',           propertyTypeLabel(listing.PropertySubType)],
+    ['Size',           listing.LivingAreaRange ? `${listing.LivingAreaRange} sq ft` : null],
+    ['Parking',        listing.ParkingTotal ? `${listing.ParkingTotal} spaces` : null],
+  ].filter(([,v]) => v);
+  if (!rows.length) return null;
   return (
     <div style={{ ...card, padding:'13px 15px' }}>
-      <div style={sh}><i className="ti ti-bolt" style={shI}/>Key numbers</div>
-      {[
-        ['True monthly cost',   monthlyTotal?fmtM(monthlyTotal):'—',                                                                     'rgba(255,255,255,.9)'],
-        ['Est. mortgage (P&I)', !isLease&&listing.ListPrice?fmtM(estimateMortgage(listing.ListPrice)):'—',                               'rgba(255,255,255,.6)'],
-        ['Days on market',      listing.DaysOnMarket!=null?`${listing.DaysOnMarket} days`:'—',                                           listing.DaysOnMarket>20?'#F59E0B':'rgba(255,255,255,.6)'],
-        ['Est. rental income',  `$${getRentalRange(listing.City)[0]}–$${getRentalRange(listing.City)[1]}/mo`,                            '#00B4A8'],
-      ].map(([l,v,c])=>(
-        <div key={l} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'5px 0', borderBottom:'1px solid rgba(255,255,255,.04)', fontSize:12 }}>
-          <span style={{ color:'rgba(255,255,255,.4)', fontSize:11 }}>{l}</span>
-          <span style={{ fontWeight:600, fontSize:12, color:c }}>{v}</span>
+      <div style={sh}>Key facts</div>
+      {rows.map(([l,v])=>(
+        <div key={l} style={{ display:'flex', justifyContent:'space-between', gap:10, padding:'6px 0', borderBottom:'1px solid rgba(255,255,255,.04)', fontSize:12 }}>
+          <span style={{ color:'rgba(255,255,255,.55)' }}>{l}</span>
+          <span style={{ fontWeight:600, textAlign:'right' }}>{v}</span>
         </div>
       ))}
     </div>
   );
 }
 
-// ── SoldSummaryCard ───────────────────────────────────────────────────────────
-function SoldSummaryCard({ listing }) {
-  const {
-    ListPrice, OriginalListPrice, ClosePrice, CloseDate,
-    ModificationTimestamp, DaysOnMarket,
-  } = listing;
-
-  const askPrice   = ListPrice || OriginalListPrice;
-  const soldPrice  = ClosePrice;
-  const listedDate = ModificationTimestamp
-    ? new Date(ModificationTimestamp).toLocaleDateString('en-CA', { year:'numeric', month:'short', day:'numeric' })
-    : '—';
-  const soldDate = CloseDate
-    ? new Date(CloseDate).toLocaleDateString('en-CA', { year:'numeric', month:'short', day:'numeric' })
-    : '—';
-
-  const priceDelta   = soldPrice && askPrice ? soldPrice - askPrice : null;
-  const pricePct     = priceDelta != null && askPrice ? ((priceDelta / askPrice) * 100).toFixed(1) : null;
-  const overAsk      = priceDelta != null && priceDelta > 0;
-  const dom          = DaysOnMarket ?? null;
-  const velocity     = dom == null ? null : dom <= 7 ? 'Very fast' : dom <= 14 ? 'Fast' : dom <= 30 ? 'Moderate' : 'Slow';
-  const velocityColor= dom == null ? 'rgba(255,255,255,.4)' : dom <= 14 ? '#34D399' : dom <= 30 ? '#FBBF24' : '#F87171';
-
-  const row = (label, value, valueStyle = {}) => (
-    <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', padding:'9px 0', borderBottom:'1px solid rgba(255,255,255,.05)' }}>
-      <span style={{ fontSize:11, color:'rgba(255,255,255,.38)', textTransform:'uppercase', letterSpacing:'.06em', fontWeight:600 }}>{label}</span>
-      <span style={{ fontSize:13, fontWeight:600, color:'rgba(255,255,255,.85)', ...valueStyle }}>{value}</span>
-    </div>
-  );
-
+// Sold homes: the sold price and date are VOW data, so they are never shown here.
+function SoldSummaryCard({ address }) {
+  const msg = encodeURIComponent(`Hi Anirudha, I saw ${address} on Propedia.ca. It has sold. Can you help me find similar homes?`);
   return (
-    <div style={{ ...card, borderColor:'rgba(248,113,113,.18)' }}>
-      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:14 }}>
-        <i className="ti ti-gavel" style={{ fontSize:15, color:'#F87171' }}/>
-        <span style={{ fontSize:11, fontWeight:700, letterSpacing:'.09em', textTransform:'uppercase', color:'#F87171' }}>Sold Property</span>
-      </div>
-
-      {soldPrice ? (
-        <>
-          <div style={{ marginBottom:16 }}>
-            <div style={{ fontSize:11, color:'rgba(255,255,255,.35)', textTransform:'uppercase', letterSpacing:'.07em', marginBottom:4 }}>Sold for</div>
-            <div style={{ fontSize:28, fontWeight:700, letterSpacing:'-.03em', color:'#fff' }}>{fmt(soldPrice)}</div>
-            {priceDelta != null && (
-              <div style={{ fontSize:12, color: overAsk ? '#34D399' : '#F87171', marginTop:3 }}>
-                {overAsk ? '+' : ''}{fmt(Math.abs(priceDelta))} ({overAsk ? '+' : ''}{pricePct}%) {overAsk ? 'over asking' : 'under asking'}
-              </div>
-            )}
-          </div>
-
-          {row('Asking price', askPrice ? fmt(askPrice) : '—')}
-        </>
-      ) : (
-        <div style={{ marginBottom:14, fontSize:12, color:'rgba(255,255,255,.35)' }}>
-          Sold price not available (IDX listing)
-        </div>
-      )}
-
-      {row('Listed', listedDate)}
-      {row('Sold', soldDate)}
-      {dom != null && row('Days on market', `${dom} days`)}
-      {velocity && row('Market velocity', velocity, { color: velocityColor })}
+    <div style={{ ...card, borderColor:'rgba(248,113,113,.3)' }}>
+      <h2 style={{ fontSize:17, fontWeight:600, margin:'0 0 6px' }}>This home has sold</h2>
+      <p style={{ fontSize:13, color:'rgba(255,255,255,.7)', lineHeight:1.6, margin:'0 0 14px' }}>Sold prices aren't shown on Propedia yet. Message Anirudha and he can help you find similar homes for sale.</p>
+      <a href={`https://wa.me/16478035288?text=${msg}`} target="_blank" rel="noopener noreferrer"
+        style={{ display:'inline-flex', alignItems:'center', minHeight:44, padding:'0 18px', borderRadius:8, background:'#00B4A8', color:'#06201E', fontSize:14, fontWeight:700, textDecoration:'none' }}>
+        Ask about similar homes
+      </a>
     </div>
   );
 }
@@ -446,7 +158,6 @@ export default function ListingDetailPage() {
   const [photoIdx,     setPhotoIdx]     = useState(0);
   const [lightbox,     setLightbox]     = useState(false);
   const [similar,      setSimilar]      = useState([]);
-  const [monthlyTotal, setMonthlyTotal] = useState(null);
   const [hasVOW,       setHasVOW]       = useState(() => getVOWSession());
   const [vowOpen,      setVowOpen]      = useState(false);
 
@@ -552,7 +263,7 @@ export default function ListingDetailPage() {
       <div className="mobile-cta" style={{ position:'fixed', bottom:0, left:0, right:0, zIndex:300, background:'#0C0D10', borderTop:'1px solid rgba(255,255,255,.1)', padding:'10px 16px', gap:10, alignItems:'center' }}>
         <div style={{ flex:1 }}>
           <div style={{ fontSize:16, fontWeight:600 }}>
-            {isSold && listing.ClosePrice ? <><span style={{ fontSize:10, color:'#F87171', fontWeight:700, marginRight:5 }}>SOLD</span>{fmt(listing.ClosePrice)}</> : fmt(listing.ListPrice)}
+            {isSold ? <span style={{ color:'#F87171' }}>Sold</span> : fmt(listing.ListPrice)}
           </div>
           <div style={{ fontSize:10, color:'rgba(255,255,255,.4)' }}>{listing.BedroomsTotal}bd · {listing.BathroomsTotalInteger}ba</div>
         </div>
@@ -574,11 +285,11 @@ export default function ListingDetailPage() {
             </>}
             <div style={{ position:'absolute', top:14, left:14, display:'flex', gap:8 }}>
               <span style={{ fontSize:10, fontWeight:700, letterSpacing:'.1em', textTransform:'uppercase', padding:'4px 11px', borderRadius:5, background:isSold?'rgba(248,113,113,.85)':isLease?'rgba(59,130,246,.85)':'rgba(16,185,129,.85)', color:'#fff' }}>{isSold?'Sold':listing.TransactionType}</span>
-              {listing.OriginalListPrice&&listing.OriginalListPrice>listing.ListPrice&&<span style={{ fontSize:10, fontWeight:700, padding:'4px 11px', borderRadius:5, background:'rgba(239,68,68,.8)', color:'#fff' }}>Price Reduced {fmt(listing.OriginalListPrice-listing.ListPrice)}</span>}
+              {!isSold&&listing.OriginalListPrice>listing.ListPrice&&<span style={{ fontSize:10, fontWeight:700, padding:'4px 11px', borderRadius:5, background:'rgba(239,68,68,.8)', color:'#fff' }}>Price Reduced {fmt(listing.OriginalListPrice-listing.ListPrice)}</span>}
             </div>
-            <button onClick={()=>setLightbox(true)} className="view-all-photos-btn" style={{ position:'absolute', bottom:72, right:14, height:30, padding:'0 12px', background:'rgba(0,0,0,.6)', border:'1px solid rgba(255,255,255,.18)', borderRadius:7, color:'rgba(255,255,255,.8)', fontSize:11, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
+            {photoCount>0&&<button onClick={()=>setLightbox(true)} className="view-all-photos-btn" style={{ position:'absolute', bottom:72, right:14, height:30, padding:'0 12px', background:'rgba(0,0,0,.6)', border:'1px solid rgba(255,255,255,.18)', borderRadius:7, color:'rgba(255,255,255,.8)', fontSize:11, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
               <i className="ti ti-camera" style={{ fontSize:11 }}/>View all {photoCount} photos
-            </button>
+            </button>}
             <div style={{ position:'absolute', bottom:10, left:'50%', transform:'translateX(-50%)', display:'flex', gap:6 }}>
               {Array.from({ length:Math.min(photoCount,8) }).map((_,i)=>(
                 <div key={i} onClick={()=>setPhotoIdx(i)} style={{ width:photoIdx===i?22:7, height:7, borderRadius:4, background:photoIdx===i?'#00B4A8':'rgba(255,255,255,.35)', cursor:'pointer', transition:'all .25s' }}/>
@@ -602,13 +313,11 @@ export default function ListingDetailPage() {
         <div className="detail-grid">
           {/* LEFT */}
           <div>
-            {isSold && <SoldSummaryCard listing={listing}/>}
-            <Signal listing={listing}/>
-            <PriceSqFt listing={listing}/>
-            <MarketVelocity listing={listing}/>
-            {!isSold&&!isLease&&<Calculator price={listing.ListPrice} city={listing.City} propertyType={listing.PropertySubType} onTotal={setMonthlyTotal}/>}
+            {isSold && <SoldSummaryCard address={address}/>}
+            {!isSold && <Signal listing={listing}/>}
+            {!isSold&&!isLease&&<PriceSqFt listing={listing}/>}
+            {!isSold&&!isLease&&listing.ListPrice>0&&<Calculator key={listing.ListingKey} price={listing.ListPrice}/>}
             <PropertyMap listing={listing}/>
-            <Neighbourhood/>
 
             {/* Property details */}
             <div style={card}>
@@ -621,8 +330,7 @@ export default function ListingDetailPage() {
                   ['Bedrooms',      listing.BedroomsTotal],
                   ['Bathrooms',     listing.BathroomsTotalInteger],
                   ['Parking',       listing.ParkingTotal?`${listing.ParkingTotal} spaces`:null],
-                  ['Days on Market',listing.DaysOnMarket!=null?`${listing.DaysOnMarket} days`:null],
-                  ['Status',        listing.StandardStatus],
+                  ['Status',        isSold?'Sold':listing.StandardStatus],
                 ].filter(([,v])=>v!=null).map(([l,v])=>(
                   <div key={l}>
                     <div style={{ fontSize:9, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:'rgba(255,255,255,.28)', marginBottom:2 }}>{l}</div>
@@ -644,7 +352,7 @@ export default function ListingDetailPage() {
                   </div>
                   <span style={{ fontSize:10, color:'rgba(255,255,255,.25)' }}>MLS® {listing.ListingId||listing.ListingKey}</span>
                 </div>
-                <p style={{ fontSize:10, color:'rgba(255,255,255,.18)', marginTop:10, lineHeight:1.6 }}>Data by TRREB through PropTx · IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd. · RECO #6011384</p>
+                <p style={{ fontSize:10, color:'rgba(255,255,255,.18)', marginTop:10, lineHeight:1.6 }}>Data by TRREB through PropTx · IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage · RECO #6011384 · <a href="/privacy" style={{ color:'inherit' }}>Privacy</a> · <a href="/terms" style={{ color:'inherit' }}>Terms</a></p>
               </div>
             )}
           </div>
@@ -655,13 +363,7 @@ export default function ListingDetailPage() {
             <div style={{ ...card, padding:'14px 15px' }}>
               {isSold ? (
                 <>
-                  {listing.ClosePrice
-                    ? <><div style={{ fontSize:9, fontWeight:700, letterSpacing:'.1em', textTransform:'uppercase', color:'#F87171', marginBottom:3 }}>Sold price</div>
-                        <div style={{ fontSize:20, fontWeight:600, letterSpacing:'-.025em', marginBottom:2 }}>{fmt(listing.ClosePrice)}</div>
-                        <div style={{ fontSize:11, color:'rgba(255,255,255,.35)', marginBottom:4 }}>Listed at {fmt(listing.ListPrice)}</div></>
-                    : <><div style={{ fontSize:20, fontWeight:600, letterSpacing:'-.025em', marginBottom:2 }}>{fmt(listing.ListPrice)}</div>
-                        <div style={{ fontSize:11, color:'rgba(255,255,255,.35)', marginBottom:4 }}>Listed price</div></>
-                  }
+                  <div style={{ fontSize:20, fontWeight:600, color:'#F87171', marginBottom:2 }}>Sold</div>
                   <div style={{ fontSize:11, color:'rgba(255,255,255,.4)', marginBottom:10 }}>{address}</div>
                 </>
               ) : (
@@ -672,17 +374,16 @@ export default function ListingDetailPage() {
                 </>
               )}
               <button onClick={()=>toggleSave(listing)} style={{ width:'100%', height:36, border:'1px solid', borderRadius:7, fontSize:12, fontWeight:500, cursor:'pointer', fontFamily:'inherit', marginTop:8, display:'flex', alignItems:'center', justifyContent:'center', gap:6, transition:'all .2s', borderColor:saved?'#00B4A8':'rgba(255,255,255,.14)', background:saved?'rgba(0,180,168,.12)':'none', color:saved?'#00B4A8':'rgba(255,255,255,.5)' }}>
-                <i className={`ti ${saved?'ti-check':'ti-plus'}`} style={{ fontSize:13 }}/>{saved?'✓ Saved to DeepCompare':'Save to DeepCompare™'}
+                <i className={`ti ${saved?'ti-check':'ti-plus'}`} style={{ fontSize:13 }}/>{saved?'Saved':'Save this home'}
               </button>
             </div>
-            {!isSold && <KeyMetrics listing={listing} monthlyTotal={monthlyTotal} isLease={isLease}/>}
+            {!isSold && <KeyFacts listing={listing}/>}
           </div>
         </div>
 
-        {/* Price History — sold listings always show (no VOW wall on historical data) */}
         <PriceHistorySection
           listing={listing}
-          isVOWMember={hasVOW || isSold}
+          onList={hasVOW}
           onSignupClick={() => setVowOpen(true)}
         />
 
@@ -708,12 +409,12 @@ export default function ListingDetailPage() {
           ) : (
             <>
               <div style={{ fontSize:15, fontWeight:500, color:'rgba(255,255,255,.7)', marginBottom:6 }}>Ready to take the next step?</div>
-              <div style={{ fontSize:12, color:'rgba(255,255,255,.3)', marginBottom:18 }}>Book a showing at {address} — today</div>
+              <div style={{ fontSize:12, color:'rgba(255,255,255,.3)', marginBottom:18 }}>Book a showing at {address}</div>
               <AvailableButton listing={listing}/>
             </>
           )}
           <div style={{ fontSize:11, color:'rgba(255,255,255,.22)', marginTop:12 }}>
-            <strong style={{ color:'rgba(255,255,255,.35)' }}>Anirudha Warhadpande</strong> · HomeLife Miracle Realty Ltd. · 647-803-5288 · RECO #6011384
+            <strong style={{ color:'rgba(255,255,255,.35)' }}>Anirudha Warhadpande</strong>, Salesperson · HomeLife Miracle Realty Ltd., Brokerage · 647-803-5288 · RECO #6011384
           </div>
         </div>
       </div>
@@ -724,7 +425,6 @@ export default function ListingDetailPage() {
       {/* VOW modal (triggered from Price History section) */}
       {vowOpen && (
         <VOWSignupWall
-          trigger="price-history"
           listingKey={listing.ListingKey}
           listingAddress={address}
           onSuccess={() => { setHasVOW(true); setVowOpen(false); }}

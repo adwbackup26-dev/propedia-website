@@ -1,13 +1,12 @@
 // api/register.js
 // Early-access list for the future "Sold prices and analysis" feature.
-// Saves the person to Airtable and says so honestly if the save fails.
+// Saves the person to Anirudha's Google Sheet (which also emails him) and says so
+// honestly if the save fails.
 // It does NOT unlock any sold (VOW) data.
 //
 // POST /api/register  { name, email, consent, listingKey?, listingAddress? }
-// Required env vars: AIRTABLE_API_KEY, AIRTABLE_BASE_ID
+// Required env var: LEADS_SHEET_URL (the Google Apps Script web app address, keep private)
 
-const AIRTABLE_API = 'https://api.airtable.com/v0';
-const TABLE_NAME   = 'Leads';
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 
 export default async function handler(req, res) {
@@ -27,38 +26,34 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Please tick the box so we can email you.' });
   }
 
-  const key  = process.env.AIRTABLE_API_KEY;
-  const base = process.env.AIRTABLE_BASE_ID;
+  const url = process.env.LEADS_SHEET_URL;
   const failed = { error: "Sorry, we couldn't save your details. Please message Anirudha on WhatsApp at 647-803-5288." };
-  if (!key || !base) {
-    console.error('[api/register] Airtable is not configured');
+  if (!url) {
+    console.error('[api/register] LEADS_SHEET_URL is not set');
     return res.status(502).json(failed);
   }
 
   try {
-    const r = await fetch(`${AIRTABLE_API}/${base}/${encodeURIComponent(TABLE_NAME)}`, {
+    const r = await fetch(url, {
       method: 'POST',
-      headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        records: [{
-          fields: {
-            Email:          email,
-            Name:           text(body.name, 100) || '(not provided)',
-            ListingAddress: text(body.listingAddress, 200),
-            ListingKey:     text(body.listingKey, 40),
-            Timestamp:      new Date().toISOString(),
-            VOWEnabled:     false,
-            Source:         'Early access: sold prices and analysis (email consent given)',
-          },
-        }],
+        name:    text(body.name, 100),
+        email,
+        address: text(body.listingAddress, 200),
+        mls:     text(body.listingKey, 40),
+        source:  'Early access: sold prices and analysis',
       }),
+      signal: AbortSignal.timeout(9000),
     });
-    if (!r.ok) {
-      console.error('[api/register] Airtable write failed:', r.status, (await r.text()).slice(0, 300));
+    // Google answers 200 even for its own error pages, so only trust our script's reply
+    const reply = await r.json().catch(() => null);
+    if (!r.ok || !reply || reply.saved !== true) {
+      console.error('[api/register] Google Sheet did not confirm the save. Status:', r.status);
       return res.status(502).json(failed);
     }
   } catch (err) {
-    console.error('[api/register] Airtable network error:', err.message);
+    console.error('[api/register] Google Sheet error:', err.name);
     return res.status(502).json(failed);
   }
 

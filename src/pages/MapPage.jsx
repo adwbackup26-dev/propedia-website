@@ -1,345 +1,260 @@
-// src/pages/MapPage.jsx — Full-screen Mapbox listing map
+// One map for the whole site. It shows the same homes as the list, because both read
+// the search from the web address. Visitors can draw a circle or an area to narrow it.
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
-import Filters from '../components/Filters.jsx';
-import { formatPrice } from '../utils/format.js';
-import { DEFAULT_FILTERS } from '../hooks/useListings.js';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import pip from 'point-in-polygon';
+import FilterModal from '../components/FilterModal.jsx';
+import PlaceSearch from '../components/PlaceSearch.jsx';
+import Photo, { firstPhoto } from '../components/Photo.jsx';
+import { formatAddress, formatPrice, propertyTypeLabel } from '../utils/format.js';
+import { locate } from '../utils/geocode.js';
+import { modalToURL, placeText, sortFromURL, urlToApiFilters, urlToModal } from '../utils/urlFilters.js';
+import '../styles/map.css';
 
-// Module-level geocode cache — survives re-renders and filter changes
-const geocodeCache = {};
+const GTA = { center: [43.7, -79.5], zoom: 10 };
+const MAX_HOMES = 200;
+const SHAPE = { color: '#2BD4C7', weight: 3, fillColor: '#2BD4C7', fillOpacity: 0.12 };
 
-async function geocodeAddress(address, token) {
-  if (geocodeCache[address] !== undefined) return geocodeCache[address];
-  try {
-    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(address)}.json?access_token=${token}&country=ca&types=address,postcode&limit=1`;
-    const r = await fetch(url);
-    if (!r.ok) { geocodeCache[address] = null; return null; }
-    const d = await r.json();
-    const feat = d.features?.[0];
-    if (!feat) { geocodeCache[address] = null; return null; }
-    const [lng, lat] = feat.center;
-    geocodeCache[address] = { lat, lng };
-    return { lat, lng };
-  } catch {
-    geocodeCache[address] = null;
-    return null;
-  }
-}
+const shortPrice = n => (!n ? '–' : n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 2).replace(/\.?0+$/, '')}M` : n >= 1e4 ? `$${Math.round(n / 1e3)}K` : `$${n.toLocaleString('en-CA')}`);
+const specs = l => [l.BedroomsTotal != null && `${l.BedroomsTotal} bed`, l.BathroomsTotalInteger != null && `${l.BathroomsTotalInteger} bath`, propertyTypeLabel(l.PropertySubType)].filter(Boolean).join(' · ');
+const price = l => `${formatPrice(l.ListPrice)}${l.TransactionType === 'For Lease' ? '/mo' : ''}`;
 
-// ── Popup card component rendered into a DOM node via innerHTML ───────────────
-function popupHTML(listing, photoUrl) {
-  const price   = listing.ListPrice ? formatPrice(listing.ListPrice) : '—';
-  const addr    = [listing.StreetNumber, listing.StreetName].filter(Boolean).join(' ') || listing.UnparsedAddress || '—';
-  const city    = listing.City || '';
-  const beds    = listing.BedroomsTotal    != null ? `${listing.BedroomsTotal} bd` : '';
-  const baths   = listing.BathroomsTotalInteger != null ? `${listing.BathroomsTotalInteger} ba` : '';
-  const specs   = [beds, baths].filter(Boolean).join(' · ');
-  const img     = photoUrl
-    ? `<img src="${photoUrl}" alt="" style="width:100%;height:110px;object-fit:cover;display:block;border-radius:6px 6px 0 0;"/>`
-    : `<div style="width:100%;height:80px;display:flex;align-items:center;justify-content:center;background:#0C0D10;border-radius:6px 6px 0 0;font-size:28px;color:rgba(255,255,255,.08);">🏠</div>`;
-  return `
-    <div style="width:200px;background:#161719;border-radius:8px;overflow:hidden;font-family:DM Sans,system-ui,sans-serif;border:1px solid rgba(255,255,255,.1);">
-      ${img}
-      <div style="padding:10px 11px 12px;">
-        <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:2px;">${price}</div>
-        <div style="font-size:11px;color:rgba(255,255,255,.45);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${addr}${city ? ', ' + city : ''}</div>
-        ${specs ? `<div style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:10px;">${specs}</div>` : ''}
-        <a data-key="${listing.ListingKey}" href="/listing/${listing.ListingKey}" style="display:block;text-align:center;background:#00B4A8;color:#fff;font-size:12px;font-weight:600;padding:7px 0;border-radius:6px;text-decoration:none;cursor:pointer;">View Details →</a>
-      </div>
-    </div>`;
+// Popup built from elements, not HTML text, so listing data can never run as code
+function popupFor(homes, open) {
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const box = el('div', 'mp-pop');
+  if (homes.length > 1) box.append(el('p', 'mp-pop-n', `${homes.length} homes at this spot`));
+  homes.forEach(({ l, exact }) => {
+    const b = el('button', 'mp-pop-home');
+    b.type = 'button';
+    if (homes.length === 1) {
+      const img = el('img'); img.alt = ''; img.hidden = true; b.append(img);
+      firstPhoto(l.ListingKey).then(u => { if (u) { img.src = u; img.hidden = false; } });
+    }
+    b.append(el('strong', '', price(l)), el('span', '', formatAddress(l)), el('span', 'dim', specs(l)));
+    if (l.ListOfficeName) b.append(el('span', 'dim', `Listed by ${l.ListOfficeName}`));
+    if (!exact) b.append(el('span', 'dim', 'Approximate location, from the postal code'));
+    b.append(el('span', 'go', 'View home →'));
+    b.addEventListener('click', () => open(l.ListingKey));
+    box.append(b);
+  });
+  return box;
 }
 
 export default function MapPage() {
   const navigate = useNavigate();
-  const mapContainer = useRef(null);
-  const map          = useRef(null);
-  const markersRef   = useRef([]);
-  const popupRef     = useRef(null);
-
-  const [token, setToken]             = useState('');
-  const [tokenError, setTokenError]   = useState(false);
+  const box      = useRef(null);
+  const map      = useRef(null);
+  const pins     = useRef([]);        // [{ marker, homes }]
+  const shapeRef = useRef(null);
+  const [token, setToken]   = useState(null);     // null = asking, '' = unavailable
+  const [ready, setReady]   = useState(false);
+  const [modal, setModal]   = useState(urlToModal);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [filters, setFiltersState]    = useState(DEFAULT_FILTERS);
-  const [listingCount, setListingCount] = useState(0);
-  const [loading, setLoading]         = useState(false);
+  const [homes, setHomes]   = useState([]);       // [{ l, lat, lng, exact }]
+  const [status, setStatus] = useState({ state: 'loading', total: 0, loaded: 0 });
+  const [tool, setTool]     = useState(null);     // 'circle' | 'area' | null
+  const [area, setArea]     = useState(null);     // { has(lat, lng) } | null
 
-  const setFilters = useCallback(patch => setFiltersState(p => ({ ...p, ...patch })), []);
+  const lease = modal.propType.endsWith('rent');
 
-  // Stable ref so init useEffect never needs fetchAndPlot in its dep array
-  const fetchAndPlotRef = useRef(null);
-  const initialFitDone  = useRef(false);
-
-  // ── Plot markers — defined FIRST so fetchAndPlot can close over it ────────
-  const plotMarkers = useCallback(listings => {
-    console.log('[MapPage] plotMarkers called with', listings.length, 'listings, map.current:', !!map.current);
-    // Remove old markers
-    markersRef.current.forEach(m => m.remove());
-    markersRef.current = [];
-    if (popupRef.current) { popupRef.current.remove(); popupRef.current = null; }
-
-    // On first load, fit map to show all markers (only once — fitBounds triggers moveend)
-    if (listings.length > 0 && map.current && !initialFitDone.current) {
-      initialFitDone.current = true;
-      const bounds = new mapboxgl.LngLatBounds();
-      listings.forEach(l => bounds.extend([l.Longitude, l.Latitude]));
-      map.current.fitBounds(bounds, { padding: 80, maxZoom: 14, duration: 600 });
-      const canvas = map.current.getCanvas();
-      console.log('[MapPage] fitBounds SW:', bounds.getSouthWest(), 'NE:', bounds.getNorthEast());
-      console.log('[MapPage] canvas size:', canvas.offsetWidth, 'x', canvas.offsetHeight, 'display:', canvas.style.display || 'unset');
-      console.log('[MapPage] container size:', mapContainer.current?.offsetWidth, 'x', mapContainer.current?.offsetHeight);
-    }
-
-    listings.forEach(listing => {
-      const marker = new mapboxgl.Marker({ color: '#00B4A8', scale: 0.7 })
-        .setLngLat([listing.Longitude, listing.Latitude])
-        .addTo(map.current);
-
-      const el = marker.getElement();
-      el.style.cursor = 'pointer';
-
-      el.addEventListener('click', async e => {
-        e.stopPropagation();
-        console.log('[MapPage] pin clicked:', listing.UnparsedAddress);
-        if (popupRef.current) { popupRef.current.remove(); popupRef.current = null; }
-
-        let photoUrl = null;
-        try {
-          const r = await fetch(`/api/photos?listingKey=${listing.ListingKey}&limit=1`);
-          if (r.ok) { const d = await r.json(); photoUrl = d.photos?.[0]?.url || null; }
-        } catch {}
-
-        const popup = new mapboxgl.Popup({
-          anchor:      'bottom',
-          offset:      [0, -32],
-          closeButton: true,
-          maxWidth:    'none',
-          className:   'propedia-popup',
-        })
-          .setLngLat([listing.Longitude, listing.Latitude])
-          .setHTML(popupHTML(listing, photoUrl))
-          .addTo(map.current);
-
-        // Delegate "View Details" click through React Router (avoids full reload)
-        const popupEl = popup.getElement();
-        if (popupEl) {
-          popupEl.addEventListener('click', e => {
-            const a = e.target.closest('a[data-key]');
-            if (!a) return;
-            e.preventDefault();
-            navigate(`/listing/${a.dataset.key}`);
-          });
-        }
-
-        popupRef.current = popup;
-      });
-
-      markersRef.current.push(marker);
-    });
-    console.log('[MapPage] plotMarkers done, markers on map:', markersRef.current.length);
-    // DOM audit — runs after current call stack so Mapbox has appended the elements
-    setTimeout(() => {
-      const domMarkers = document.querySelectorAll('.mapboxgl-marker');
-      console.log('[MapPage] DOM .mapboxgl-marker count:', domMarkers.length);
-      if (domMarkers[0]) {
-        const s = window.getComputedStyle(domMarkers[0]);
-        console.log('[MapPage] first marker computed — display:', s.display, 'opacity:', s.opacity, 'visibility:', s.visibility, 'z-index:', s.zIndex, 'transform:', s.transform);
-      }
-    }, 200);
+  useEffect(() => {
+    document.title = 'Map search | Propedia';
+    fetch('/api/maptoken').then(r => (r.ok ? r.json() : {})).then(d => setToken(d.token || '')).catch(() => setToken(''));
+    return () => { document.title = 'Propedia | GTA homes for sale and lease'; };
   }, []);
 
-  // ── Fetch listings + geocode missing coords + plot ───────────────────────
-  const fetchAndPlot = useCallback(async (bounds, currentFilters) => {
-    if (!map.current || !token) { console.log('[MapPage] fetchAndPlot skipped — map:', !!map.current, 'token:', !!token); return; }
-    setLoading(true);
-    try {
-      const tx = encodeURIComponent(currentFilters.transactionType || 'For Sale');
-      let qs = `limit=50&transactionType=${tx}`;
-      if (currentFilters.propertyType)    qs += `&propertyType=${encodeURIComponent(currentFilters.propertyType)}`;
-      if (currentFilters.minPrice)        qs += `&minPrice=${currentFilters.minPrice}`;
-      if (currentFilters.maxPrice)        qs += `&maxPrice=${currentFilters.maxPrice}`;
-      if (currentFilters.minBeds)         qs += `&minBeds=${currentFilters.minBeds}`;
-      if (currentFilters.minBaths)        qs += `&minBaths=${currentFilters.minBaths}`;
-      if (currentFilters.propertySubType) qs += `&propertySubType=${encodeURIComponent(currentFilters.propertySubType)}`;
-      if (currentFilters.city)            qs += `&city=${encodeURIComponent(currentFilters.city)}`;
-
-      const res = await fetch(`/api/listings?${qs}`);
-      if (!res.ok) { console.error('[MapPage] fetch failed', res.status); return; }
-      const data = await res.json();
-      const all = data.listings || [];
-
-      // Enrich listings that lack TRREB coordinates via Mapbox Geocoding
-      const enriched = await Promise.allSettled(
-        all.map(async l => {
-          if (l.Latitude && l.Longitude) return l;
-          const addr = [
-            l.StreetNumber, l.StreetName, l.City, l.PostalCode,
-          ].filter(Boolean).join(' ') || l.UnparsedAddress;
-          if (!addr) return null;
-          const coords = await geocodeAddress(addr, token);
-          if (!coords) return null;
-          return { ...l, Latitude: coords.lat, Longitude: coords.lng };
-        })
-      );
-
-      const withCoords = enriched
-        .filter(r => r.status === 'fulfilled' && r.value)
-        .map(r => r.value)
-        .filter(l => l.Latitude && l.Longitude);
-
-      console.log(`[MapPage] total=${all.length} withCoords=${withCoords.length}`, withCoords[0] ? `first=(${withCoords[0].Latitude},${withCoords[0].Longitude})` : '');
-      setListingCount(withCoords.length);
-      plotMarkers(withCoords);
-    } catch (err) {
-      console.error('[MapPage] fetch error', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [token, plotMarkers]);
-
-  // Keep ref in sync so the stable map init effect always calls the latest version
-  useEffect(() => { fetchAndPlotRef.current = fetchAndPlot; }, [fetchAndPlot]);
-
-  // ── Fetch token from server (avoids Vite build-time embedding issues) ────
+  // ── The map itself (once) ────────────────────────────────────────────────
   useEffect(() => {
-    fetch('/api/maptoken')
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(d => setToken(d.token || ''))
-      .catch(() => setTokenError(true));
-  }, []);
-
-  // ── Init map ─────────────────────────────────────────────────────────────
-  useEffect(() => {
-    console.log('[MapPage] init effect — token:', !!token, 'map.current:', !!map.current, 'container:', !!mapContainer.current);
-    if (!token || map.current) return;
-
-    if (!mapContainer.current) {
-      console.error('[MapPage] container ref is null — cannot init map');
-      return;
-    }
-
-    const el = mapContainer.current;
-    if (!el) { console.error('[MapPage] container ref null'); return; }
-
-    let cancelled = false;
-    const tid = setTimeout(() => {
-      if (cancelled || map.current) return;
-      console.log('[MapPage] container size at init:', el.offsetWidth, 'x', el.offsetHeight);
-      try {
-        mapboxgl.accessToken = token;
-        map.current = new mapboxgl.Map({
-          container: el,
-          style:     'mapbox://styles/mapbox/dark-v11',
-          center:    [-79.4, 43.7],
-          zoom:      10,
-        });
-        console.log('[MapPage] Map instance created');
-
-        map.current.on('error', err => console.error('[MapPage] map error:', err));
-        map.current.addControl(new mapboxgl.NavigationControl(), 'bottom-right');
-
-        map.current.on('load', () => {
-          console.log('[MapPage] map loaded, canvas:', map.current.getCanvas().offsetWidth, 'x', map.current.getCanvas().offsetHeight);
-          setFiltersState(f => { fetchAndPlotRef.current?.(map.current.getBounds(), f); return f; });
-        });
-
-        map.current.on('moveend', () => {
-          if (!map.current) return;
-          setFiltersState(f => { fetchAndPlotRef.current?.(map.current.getBounds(), f); return f; });
-        });
-      } catch (err) {
-        console.error('[MapPage] init error:', err);
-      }
-    }, 100);
-
-    return () => { cancelled = true; clearTimeout(tid); map.current?.remove(); map.current = null; };
+    if (!token || map.current) return undefined;
+    const m = L.map(box.current, { ...GTA, zoomControl: false, attributionControl: true });
+    map.current = m;
+    m.attributionControl.setPrefix(false);
+    L.control.zoom({ position: 'topright' }).addTo(m);
+    L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}@2x?access_token=${token}`, {
+      tileSize: 512, zoomOffset: -1, minZoom: 5, maxZoom: 19,
+      attribution: '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <a href="https://www.mapbox.com/map-feedback/">Improve this map</a>',
+    }).addTo(m);
+    const near = () => box.current?.classList.toggle('near', m.getZoom() >= 14);
+    m.on('zoomend', near); near();
+    setReady(true);
+    const ro = new ResizeObserver(() => m.invalidateSize()); ro.observe(box.current);
+    return () => { ro.disconnect(); m.remove(); map.current = null; };
   }, [token]);
 
-  // ── Re-fetch when filters applied ────────────────────────────────────────
-  const applyFilters = useCallback(() => {
-    setFiltersOpen(false);
-    if (map.current) fetchAndPlot(map.current.getBounds(), filters);
-  }, [filters, fetchAndPlot]);
+  // ── Load the homes for the current search ────────────────────────────────
+  const clearShape = useCallback(() => { shapeRef.current?.remove(); shapeRef.current = null; setArea(null); setTool(null); }, []);
 
-  const resetFilters = useCallback(() => {
-    setFiltersState(DEFAULT_FILTERS);
-    setFiltersOpen(false);
-    if (map.current) fetchAndPlot(map.current.getBounds(), DEFAULT_FILTERS);
-  }, [fetchAndPlot]);
+  useEffect(() => {
+    if (!ready) return undefined;
+    let live = true;
+    setHomes([]); setStatus({ state: 'loading', total: 0, loaded: 0 }); clearShape(); map.current.closePopup();
+    (async () => {
+      const f = Object.fromEntries(Object.entries(urlToApiFilters()).filter(([, v]) => v !== ''));
+      const page = async p => {
+        const r = await fetch(`/api/listings?${new URLSearchParams({ ...f, page: p, limit: 50 })}`);
+        if (!r.ok) throw new Error('listings');
+        return r.json();
+      };
+      const first = await page(1);
+      const rest  = await Promise.all(Array.from({ length: Math.min(first.pages, MAX_HOMES / 50) - 1 }, (_, i) => page(i + 2).catch(() => ({ listings: [] }))));
+      const all   = [...new Map([first, ...rest].flatMap(d => d.listings).map(l => [l.ListingKey, l])).values()];
+      if (!live) return;
+      setStatus({ state: 'placing', total: first.total, loaded: all.length });
 
-  if (tokenError) return (
-    <div style={{ background:'#0C0D10', color:'#fff', height:'100vh', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'DM Sans,sans-serif', flexDirection:'column', gap:12 }}>
-      <p style={{ color:'rgba(255,255,255,.5)', fontSize:14 }}>Map unavailable — VITE_MAPBOX_TOKEN not configured in Vercel.</p>
-      <button onClick={() => navigate('/')} style={{ background:'#00B4A8', color:'#fff', border:'none', padding:'10px 22px', borderRadius:7, cursor:'pointer', fontFamily:'inherit' }}>← Back to listings</button>
-    </div>
-  );
+      const placed = [];
+      for (let i = 0; i < all.length; i += 20) {
+        const spots = await Promise.all(all.slice(i, i + 20).map(async l => ({ l, at: await locate(l, token) })));
+        if (!live) return;
+        spots.forEach(({ l, at }) => at && placed.push({ l, ...at }));
+        setHomes([...placed]);
+        // Move to the results once there is something to see. With no place chosen, stay on the GTA.
+        if ((i === 0 || i + 20 >= all.length) && modal.place.label && placed.length) {
+          map.current.fitBounds(L.latLngBounds(placed.map(h => [h.lat, h.lng])).pad(0.08), { maxZoom: 15 });
+        }
+      }
+      setStatus({ state: 'done', total: first.total, loaded: all.length, missing: all.length - placed.length });
+    })().catch(() => live && setStatus({ state: 'error', total: 0, loaded: 0 }));
+    return () => { live = false; };
+  }, [ready, modal]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!token) return (
-    <div style={{ background:'#0C0D10', height:'100vh', display:'flex', alignItems:'center', justifyContent:'center' }}>
-      <div style={{ width:32, height:32, border:'2px solid rgba(0,180,168,.3)', borderTopColor:'#00B4A8', borderRadius:'50%', animation:'spin 0.8s linear infinite' }}/>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
-  );
+  // ── Pins, one per spot: homes in the same building share a pin ───────────
+  useEffect(() => {
+    if (!map.current) return;
+    pins.current.forEach(p => p.marker.remove());
+    const spots = new Map();
+    homes.forEach(h => { const k = `${h.lat.toFixed(5)},${h.lng.toFixed(5)}`; spots.set(k, [...(spots.get(k) || []), h]); });
+    pins.current = [...spots.values()].map(group => {
+      const label = group.length > 1 ? `${group.length} homes` : shortPrice(group[0].l.ListPrice);
+      const marker = L.marker([group[0].lat, group[0].lng], {
+        title: group.length > 1 ? label : `${price(group[0].l)}, ${formatAddress(group[0].l)}`,
+        icon: L.divIcon({ className: 'mp-pin', iconSize: [0, 0], html: `<i${group.length > 1 ? ' class="many"' : ''}>${group.length > 1 ? group.length : ''}</i><b>${label}</b>` }),
+      }).addTo(map.current);
+      marker.bindPopup(() => popupFor(group, k => navigate(`/listing/${k}`)), { minWidth: 230, maxWidth: 230, maxHeight: Math.min(340, box.current.clientHeight - 130), className: 'mp-popup', autoPanPaddingTopLeft: [12, 68], autoPanPaddingBottomRight: [60, 12] });
+      return { marker, homes: group };
+    });
+  }, [homes, navigate]);
+
+  // ── Drawn area ───────────────────────────────────────────────────────────
+  const shown = useMemo(() => (area ? homes.filter(h => area.has(h.lat, h.lng)) : homes), [homes, area]);
+  useEffect(() => {
+    pins.current.forEach(p => p.marker.getElement()?.classList.toggle('off', !!area && !area.has(p.homes[0].lat, p.homes[0].lng)));
+  }, [area, homes]);
+
+  // Press, drag, let go. Works the same with a mouse or a finger.
+  useEffect(() => {
+    const m = map.current, el = box.current;
+    if (!tool || !m) return undefined;
+    const lock = ['dragging', 'touchZoom', 'doubleClickZoom', 'scrollWheelZoom', 'boxZoom'];
+    lock.forEach(k => m[k]?.disable());
+    el.classList.add('drawing');
+    let start = null, pts = [], last = null, id = null;
+
+    const down = e => {
+      if (id !== null || e.button > 0 || e.target.closest('.leaflet-control')) return;
+      e.preventDefault();
+      id = e.pointerId; el.setPointerCapture?.(id);
+      start = m.mouseEventToLatLng(e); pts = [start]; last = [e.clientX, e.clientY];
+      shapeRef.current?.remove(); setArea(null);
+      shapeRef.current = (tool === 'circle' ? L.circle(start, { ...SHAPE, radius: 1 }) : L.polygon([start], SHAPE)).addTo(m);
+    };
+    const move = e => {
+      if (e.pointerId !== id) return;
+      const at = m.mouseEventToLatLng(e);
+      if (tool === 'circle') shapeRef.current.setRadius(Math.max(1, m.distance(start, at)));
+      else if (Math.hypot(e.clientX - last[0], e.clientY - last[1]) > 5) { pts.push(at); last = [e.clientX, e.clientY]; shapeRef.current.setLatLngs(pts); }
+    };
+    const up = e => {
+      if (e.pointerId !== id) return;
+      id = null;
+      const layer = shapeRef.current, b = layer.getBounds();
+      const px = m.latLngToContainerPoint(b.getNorthEast()).distanceTo(m.latLngToContainerPoint(b.getSouthWest()));
+      if (e.type === 'pointercancel' || px < 24) { layer.remove(); shapeRef.current = null; return; }   // a tap, not a shape
+      if (tool === 'circle') { const c = layer.getLatLng(), r = layer.getRadius(); setArea({ has: (lat, lng) => m.distance(c, [lat, lng]) <= r }); }
+      else { const ring = pts.map(p => [p.lng, p.lat]); setArea({ has: (lat, lng) => pip([lng, lat], ring) }); }
+      setTimeout(() => setTool(null), 0);
+    };
+    el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);     el.addEventListener('pointercancel', up);
+    return () => {
+      el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);     el.removeEventListener('pointercancel', up);
+      lock.forEach(k => m[k]?.enable());
+      setTimeout(() => el.classList.remove('drawing'), 60);   // so letting go does not also click a pin
+    };
+  }, [tool]);
+
+  // ── Search and filters ───────────────────────────────────────────────────
+  const apply = next => {
+    const qs = modalToURL(next, sortFromURL());
+    window.history.replaceState(window.history.state, '', qs ? `/map?${qs}` : '/map');
+    setModal(next);
+  };
+
+  const showOnMap = h => {
+    const pin = pins.current.find(p => p.homes.includes(h));
+    if (pin) { map.current.setView([h.lat, h.lng], Math.max(map.current.getZoom(), 15), { animate: false }); pin.marker.openPopup(); }
+  };
+
+  const done  = status.state === 'done';
+  const count = status.state === 'loading' ? 'Finding homes…'
+    : status.state === 'error' ? 'Homes could not be loaded. Please try again.'
+    : area ? `${shown.length} home${shown.length === 1 ? '' : 's'} in your area`
+    : `${status.total.toLocaleString('en-CA')} ${lease ? 'rentals' : 'homes'} ${placeText(modal.place)}`;
+  const note = status.state === 'placing' ? `Placing homes on the map: ${homes.length} of ${status.loaded}`
+    : done && status.total > status.loaded ? `Showing ${status.loaded} of ${status.total.toLocaleString('en-CA')}. Pick a neighbourhood or add filters to see the rest.`
+    : done && status.missing ? `${status.missing} could not be placed on the map.` : '';
 
   return (
-    <div style={{ position:'relative', width:'100%', height:'100vh', fontFamily:'DM Sans,system-ui,sans-serif' }}>
-      <style>{`
-        .mapboxgl-canvas { display: block !important; z-index: 0; }
-        .mapboxgl-marker { z-index: 10 !important; display: block !important; opacity: 1 !important; cursor: pointer; }
-        .mapboxgl-map { overflow: visible !important; }
-        .propedia-popup .mapboxgl-popup-content {
-          background: transparent; padding: 0; box-shadow: none; border-radius: 0;
-        }
-        .propedia-popup .mapboxgl-popup-tip { display: none; }
-        .propedia-popup .mapboxgl-popup-close-button {
-          color: rgba(255,255,255,.6); font-size: 18px; top: 6px; right: 8px;
-          background: rgba(0,0,0,.4); border-radius: 50%; width: 22px; height: 22px;
-          display: flex; align-items: center; justify-content: center; line-height: 1;
-        }
-      `}</style>
+    <div className="mp-page">
+      <header className="mp-bar">
+        <Link to={`/${window.location.search}`} className="mp-btn"><i className="ti ti-list" aria-hidden="true"/>List</Link>
+        <PlaceSearch value={modal.place.label} onPick={place => apply({ ...modal, place })}/>
+        <button className="mp-btn" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog"><i className="ti ti-adjustments-horizontal" aria-hidden="true"/>Filters</button>
+      </header>
 
-      {/* ── Map container ── */}
-      <div id="map-canvas" ref={mapContainer} style={{ width:'100%', height:'100%', position:'relative' }}/>
+      <div className="mp-body">
+        <section className="mp-side" aria-label="Homes on the map">
+          <div className="mp-count" aria-live="polite"><strong>{count}</strong>{note && <span>{note}</span>}</div>
+          <ul className="mp-cards">
+            {shown.map(h => (
+              <li key={h.l.ListingKey} className="mp-card">
+                <Link to={`/listing/${h.l.ListingKey}`}>
+                  <Photo listingKey={h.l.ListingKey} style={{ width: '100%', height: 116 }}/>
+                  <div className="mp-info">
+                    <strong>{price(h.l)}</strong><span>{formatAddress(h.l)}</span><span className="dim">{specs(h.l)}</span><span className="dim">{h.l.ListOfficeName}</span>
+                  </div>
+                </Link>
+                <button onClick={() => showOnMap(h)} aria-label={`Show ${formatAddress(h.l)} on the map`}><i className="ti ti-map-pin" aria-hidden="true"/></button>
+              </li>
+            ))}
+          </ul>
+          {done && !shown.length && <p className="mp-none">{area ? 'No homes in this area. Try drawing a bigger one.' : 'No homes match this search. Try fewer filters or a wider area.'}</p>}
+          <p className="mp-legal">Listing data provided by TRREB through PropTx. Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a></p>
+        </section>
 
-      {/* ── Top nav bar ── */}
-      <div style={{ position:'absolute', top:0, left:0, right:0, zIndex:200, height:46, background:'rgba(12,13,16,.92)', backdropFilter:'blur(8px)', borderBottom:'1px solid rgba(255,255,255,.07)', display:'flex', alignItems:'center', padding:'0 14px', gap:10 }}>
-        <Link to="/" style={{ fontSize:18, fontWeight:600, color:'#00B4A8', letterSpacing:'-.02em', textDecoration:'none', flexShrink:0 }}>Propedia</Link>
-        <span style={{ color:'rgba(255,255,255,.15)', fontSize:16 }}>›</span>
-        <span style={{ fontSize:12, color:'rgba(255,255,255,.5)' }}>Map</span>
-        <div style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:8 }}>
-          <span style={{ fontSize:11, color:'rgba(255,255,255,.35)' }}>
-            {loading ? 'Loading…' : `${listingCount} listing${listingCount !== 1 ? 's' : ''} in view`}
-          </span>
-          <button onClick={() => setFiltersOpen(o => !o)} style={{
-            height:30, padding:'0 12px', borderRadius:6, border:`1px solid ${filtersOpen ? '#00B4A8' : 'rgba(255,255,255,.18)'}`,
-            background: filtersOpen ? 'rgba(0,180,168,.12)' : 'rgba(255,255,255,.06)',
-            color: filtersOpen ? '#00B4A8' : 'rgba(255,255,255,.7)', fontSize:12, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5,
-          }}>
-            <i className="ti ti-adjustments-horizontal" style={{ fontSize:12 }}/>Filters
-          </button>
-          <button onClick={() => navigate('/')} style={{
-            height:30, padding:'0 12px', borderRadius:6, border:'1px solid rgba(255,255,255,.18)',
-            background:'rgba(255,255,255,.06)', color:'rgba(255,255,255,.7)', fontSize:12, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5,
-          }}>
-            <i className="ti ti-list" style={{ fontSize:12 }}/>List view
-          </button>
+        <div className="mp-map">
+          <div ref={box} className="mp-canvas"/>
+          <a className="mp-logo" href="https://www.mapbox.com/" target="_blank" rel="noopener noreferrer" aria-label="Mapbox"/>
+          {token === '' && <p className="mp-hint">The map is not available right now. <Link to={`/${window.location.search}`}>See these homes as a list</Link></p>}
+          {ready && (
+            <div className="mp-tools" role="group" aria-label="Draw on the map">
+              {area
+                ? <button onClick={clearShape}><i className="ti ti-x" aria-hidden="true"/>Clear drawing</button>
+                : <>
+                    <button disabled={!done || !homes.length} aria-pressed={tool === 'area'} onClick={() => setTool(t => (t === 'area' ? null : 'area'))}><i className="ti ti-pencil" aria-hidden="true"/>Draw area</button>
+                    <button disabled={!done || !homes.length} aria-pressed={tool === 'circle'} onClick={() => setTool(t => (t === 'circle' ? null : 'circle'))}><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>Circle</button>
+                  </>}
+            </div>
+          )}
+          {tool && <p className="mp-hint">{tool === 'circle' ? 'Press on the centre and drag outward' : 'Press and drag around the area you want'}</p>}
         </div>
       </div>
 
-      {/* ── Filter panel ── */}
-      {filtersOpen && (
-        <div style={{ position:'absolute', top:54, left:14, zIndex:300, width:320, maxHeight:'calc(100vh - 70px)', overflowY:'auto', borderRadius:10, boxShadow:'0 8px 32px rgba(0,0,0,.6)' }}>
-          <Filters
-            filters={filters}
-            setFilters={setFilters}
-            isCommercial={filters.propertyType === 'Commercial'}
-            applyFilters={applyFilters}
-            resetFilters={resetFilters}
-          />
-        </div>
-      )}
+      <FilterModal isOpen={filtersOpen} onClose={() => setFiltersOpen(false)} onApply={apply} initialValues={modal}/>
     </div>
   );
 }

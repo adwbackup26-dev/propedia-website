@@ -1,4 +1,4 @@
-// Compare up to 5 homes side by side. The homes are in the web address, so the page can be shared.
+// Compare up to 10 homes side by side. The homes are in the web address, so the page can be shared.
 
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -34,7 +34,7 @@ export default function ComparePage() {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const raw  = sp.get('keys') || '';
-  const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, 5);
+  const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, 10);
   const { saved, toggleSave } = useCompare();
   const [homes, setHomes] = useState({});   // key → listing, or null if it could not be loaded
   const [copied, setCopied] = useState(false);
@@ -81,7 +81,7 @@ export default function ComparePage() {
         <h1>Compare homes</h1>
         {keys.length === 0 ? (
           <div className="cmp-empty">
-            <p>No homes to compare yet. On any home, press the + button. Choose two to five, then press Compare.</p>
+            <p>No homes to compare yet. On any home, press Select. Choose two or more, then press Compare.</p>
             <Link to="/" className="cmp-btn">Browse homes</Link>
           </div>
         ) : (

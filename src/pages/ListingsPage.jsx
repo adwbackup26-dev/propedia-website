@@ -5,7 +5,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import FilterModal, { PROP_TYPES, DEFAULT_MODAL } from '../components/FilterModal.jsx';
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
-import CompareBar from '../components/CompareBar.jsx';
+import TourBar from '../components/TourBar.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import { DEFAULT_FILTERS, useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
@@ -167,7 +167,9 @@ function SortDropdown({ current, onChange }) {
 export default function ListingsPage() {
   const { listings, total, pages, page, filters, loading, error,
           applyWith, goToPage } = useListings(urlToApiFilters());
-  const { saved, toggleSave, isSaved, clearAll } = useCompare();
+  const { saved, full, toggleSave, isSaved, clearAll } = useCompare();
+  const [tip, setTip] = useState(() => { try { return !localStorage.getItem('propedia_tip'); } catch { return true; } });
+  const hideTip = () => { setTip(false); try { localStorage.setItem('propedia_tip', '1'); } catch { /* ignore */ } };
   const navigate = useNavigate();
 
   const [modalOpen,  setModalOpen]  = useState(false);
@@ -382,6 +384,13 @@ export default function ListingsPage() {
             </div>
           </div>
 
+          {tip && saved.length === 0 && (
+            <div className="tour-tip">
+              <p><strong>See several homes in one go.</strong> Tap Select on the homes you like, then book one tour.</p>
+              <button onClick={hideTip} aria-label="Hide this tip">×</button>
+            </div>
+          )}
+
           {/* Grid */}
           {error && !loading ? (
             <div className="listings-empty" role="alert">
@@ -422,7 +431,7 @@ export default function ListingsPage() {
       </div>
 
       {/* Compare bar */}
-      <CompareBar saved={saved} onRemove={toggleSave} onClear={clearAll}/>
+      <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll}/>
 
       {/* VOW wall */}
       {vowOpen && <VOWSignupWall trigger="general" onSuccess={handleVOWSuccess} onDismiss={() => setVowOpen(false)}/>}

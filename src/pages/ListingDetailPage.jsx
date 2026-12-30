@@ -8,6 +8,7 @@ import ListingCard from '../components/ListingCard.jsx';
 import PriceHistorySection from '../components/PriceHistorySection.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import Signal from '../components/Signal.jsx';
+import { TourSheet } from '../components/TourBar.jsx';
 import PriceSqFt from '../components/PriceSqFt.jsx';
 import { useCompare, getVOWSession } from '../hooks/useListings.js';
 import { formatPrice, formatAddress, propertyTypeLabel, mortgagePayment } from '../utils/format.js';
@@ -154,7 +155,8 @@ function SoldSummaryCard({ address, isLease }) {
 export default function ListingDetailPage() {
   const { listingKey } = useParams();
   const navigate = useNavigate();
-  const { toggleSave, isSaved } = useCompare();
+  const { saved: picks, full, toggleSave, isSaved } = useCompare();
+  const [tourOpen, setTourOpen] = useState(false);
   const [listing,      setListing]      = useState(null);
   const [photos,       setPhotos]       = useState([]);
   const [loading,      setLoading]      = useState(true);
@@ -263,10 +265,8 @@ export default function ListingDetailPage() {
       {/* Nav */}
       <header className="mp-nav">
         <Link to="/" className="wordmark">Propedia</Link>
-        <button className="mp-nav__link" onClick={()=>navigate(-1)}>← Back to homes</button>
-        <button className={`mp-nav__filters${saved?' active':''}`} style={{ marginLeft:'auto' }} onClick={()=>toggleSave(listing)}>
-          <i className={`ti ${saved?'ti-check':'ti-plus'}`} aria-hidden="true"/>{saved?'Saved':'Save'}
-        </button>
+        <button className="mp-nav__link" onClick={()=>navigate(-1)}>← Back<span className="wide-only"> to homes</span></button>
+        {picks.length > 0 && <button className="mp-nav__filters active" style={{ marginLeft:'auto' }} onClick={()=>setTourOpen(true)}>My tour ({picks.length})</button>}
       </header>
 
       {/* Mobile bottom CTA */}
@@ -356,9 +356,13 @@ export default function ListingDetailPage() {
                   <AvailableButton listing={listing}/>
                 </>
               )}
-              <button onClick={()=>toggleSave(listing)} style={{ width:'100%', height:36, border:'1px solid', borderRadius:7, fontSize:14, fontWeight:500, cursor:'pointer', fontFamily:'inherit', marginTop:8, display:'flex', alignItems:'center', justifyContent:'center', gap:6, transition:'all .2s', borderColor:saved?'#0F4C5C':'var(--line)', background:saved?'rgba(15,76,92,.12)':'none', color:saved?'#0F4C5C':'var(--text-2)' }}>
-                <i className={`ti ${saved?'ti-check':'ti-plus'}`} style={{ fontSize:14 }}/>{saved?'Saved':'Save this home'}
-              </button>
+              {!isSold && <>
+                <button className="available-btn available-btn--quiet" style={{ marginTop:10 }} aria-pressed={saved} onClick={()=>toggleSave(listing)}>
+                  <i className={`ti ${saved?'ti-check':'ti-plus'}`} aria-hidden="true"/>{saved?'In your tour':'Add to my tour'}
+                </button>
+                {full && <p role="alert" style={{ fontSize:14, marginTop:8 }}>10 homes is the most for one tour. Remove one to add this home.</p>}
+                {picks.length > 0 && <button className="tour-bar__quiet" style={{ width:'100%' }} onClick={()=>setTourOpen(true)}>Book a tour of {picks.length} home{picks.length===1?'':'s'}</button>}
+              </>}
             </div>
             <KeyFacts listing={listing}/>
           </div></div>
@@ -399,6 +403,8 @@ export default function ListingDetailPage() {
         </div>
         <p style={{ fontSize:14, color:'var(--text-2)', marginTop:16, lineHeight:1.6 }}>Data by TRREB through PropTx · IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage · RECO #6011384 · <a href="/anirudha" style={{ textDecoration:'underline' }}>About Anirudha</a> · <a href="/privacy" style={{ textDecoration:'underline' }}>Privacy</a> · <a href="/terms" style={{ textDecoration:'underline' }}>Terms</a></p>
       </div>
+
+      {tourOpen && <TourSheet homes={picks} onRemove={toggleSave} onClose={()=>setTourOpen(false)}/>}
 
       {/* Lightbox */}
       {lightbox && <Lightbox photos={photos} startIdx={photoIdx} onClose={()=>setLightbox(false)}/>}

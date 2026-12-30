@@ -12,6 +12,9 @@ import Photo, { firstPhoto } from '../components/Photo.jsx';
 import { formatAddress, formatPrice, propertyTypeLabel } from '../utils/format.js';
 import { SITE } from '../../lib/seo.js';
 import { locate } from '../utils/geocode.js';
+import TourBar from '../components/TourBar.jsx';
+import SelectButton from '../components/SelectButton.jsx';
+import { useCompare } from '../hooks/useListings.js';
 import { modalToURL, placeText, sortFromURL, urlToApiFilters, urlToModal } from '../utils/urlFilters.js';
 import '../styles/map.css';
 
@@ -60,6 +63,7 @@ export default function MapPage() {
   const [tool, setTool]     = useState(null);     // 'circle' | 'area' | null
   const [area, setArea]     = useState(null);     // { has(lat, lng) } | null
 
+  const { saved, full, toggleSave, isSaved, clearAll } = useCompare();
   const lease = modal.propType.endsWith('rent');
 
   useEffect(() => {
@@ -223,14 +227,15 @@ export default function MapPage() {
           <div className="mp-count" aria-live="polite"><strong>{count}</strong>{note && <span>{note}</span>}</div>
           <ul className="mp-cards">
             {shown.map(h => (
-              <li key={h.l.ListingKey} className="mp-card">
+              <li key={h.l.ListingKey} className={`mp-card${isSaved(h.l.ListingKey) ? ' is-picked' : ''}`}>
                 <Link to={`/listing/${h.l.ListingKey}`}>
                   <Photo listingKey={h.l.ListingKey} style={{ width: '100%', height: 116 }}/>
                   <div className="mp-info">
                     <strong>{price(h.l)}</strong><span>{formatAddress(h.l)}</span><span className="dim">{specs(h.l)}</span><span className="dim">{h.l.ListOfficeName}</span>
                   </div>
                 </Link>
-                <button onClick={() => showOnMap(h)} aria-label={`Show ${formatAddress(h.l)} on the map`}><i className="ti ti-map-pin" aria-hidden="true"/></button>
+                <SelectButton on={isSaved(h.l.ListingKey)} onToggle={() => toggleSave(h.l)} address={formatAddress(h.l)}/>
+                <button className="mp-find" onClick={() => showOnMap(h)} aria-label={`Show ${formatAddress(h.l)} on the map`}><i className="ti ti-map-pin" aria-hidden="true"/></button>
               </li>
             ))}
           </ul>
@@ -256,6 +261,7 @@ export default function MapPage() {
         </div>
       </div>
 
+      <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll}/>
       <FilterModal isOpen={filtersOpen} onClose={() => setFiltersOpen(false)} onApply={apply} initialValues={modal}/>
     </div>
   );

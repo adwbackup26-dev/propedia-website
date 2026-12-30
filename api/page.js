@@ -1,9 +1,10 @@
-// Serves /listing/... pages. It is the normal site page with this home's own title,
+// Serves /listing/... and /h/... (shared list) pages. It is the normal site page with this home's own title,
 // description and photo added, so WhatsApp, Facebook and Google see the right home.
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getListing, getPhotos, isKey } from '../lib/trreb.js';
+import { readList } from '../lib/links.js';
 import { listingMeta, SITE } from '../lib/seo.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -22,20 +23,36 @@ async function template(host) {
 }
 
 export default async function handler(req, res) {
-  const key = String(req.query.key || '');
+  const key = String(req.query.key || ''), code = String(req.query.list || '').slice(0, 900);
   let html;
   try { html = await template(req.headers.host); }
   catch (e) { console.error('[page]', e.message); return res.status(500).send('This page could not be loaded. Please try again.'); }
 
   let status = 404, keep = false, meta = { title: 'Home not found | Propedia', description: SITE.description, closed: true }, image = SITE.image;
-  if (isKey(key)) {
+  if (code) {
+    // A shared list: private to whoever has the link, so it is kept out of Google
+    meta = { title: 'Homes to look at | Propedia', description: SITE.description, closed: true };
+    const keys = await readList(code).catch(() => undefined);   // undefined = storage is down: still open the page
+    status = keys === null ? 404 : 200;
+    if (keys) {
+      meta.title = `${keys.length} home${keys.length === 1 ? '' : 's'} to look at | Propedia`;
+      meta.description = `See photos, prices and details${keys.length === 1 ? '' : ` of all ${keys.length} homes`} in one place, then book one tour. Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage.`;
+      // The first home's photo shows in the message, but only while that home is still for sale or lease
+      for (const k of keys.slice(0, 3)) {
+        const { listing } = await getListing(k);
+        if (!listing || listing.StandardStatus === 'Closed') continue;
+        const photo = (await getPhotos(k).catch(() => []))[0]?.thumb;
+        if (photo) { image = photo; break; }
+      }
+    }
+  } else if (isKey(key)) {
     const [found, photos] = await Promise.all([getListing(key), getPhotos(key).catch(() => [])]);
     if (found.listing) { status = 200; keep = photos.length > 0; meta = listingMeta(found.listing); image = photos[0]?.thumb || image; }
     // If TRREB is down, still open the page: the visitor's browser will try again
     else if (found.status === 502) { status = 200; meta = { title: SITE.title, description: SITE.description, closed: false }; }
   }
 
-  const url  = `https://propedia.ca/listing/${encodeURIComponent(key)}`;
+  const url  = `https://propedia.ca/${code ? 'h' : 'listing'}/${encodeURIComponent(code || key)}`;
   const tags = `<title>${esc(meta.title)}</title>
     <meta name="description" content="${esc(meta.description)}" />
     ${meta.closed ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${esc(url)}" />`}

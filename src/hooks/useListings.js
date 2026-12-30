@@ -99,13 +99,14 @@ export function getUserPrefs() {
 }
 
 // Homes picked for a tour or to compare. Kept on this device, so they are still there tomorrow.
-export const MAX_PICKS = 10;
+export const MAX_PICKS = 20;
 const PICKS = 'propedia_picks';
 const readPicks = () => { try { const v = JSON.parse(localStorage.getItem(PICKS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const PICK_FIELDS = ['ListingKey', 'ListingId', 'ListPrice', 'TransactionType', 'UnparsedAddress', 'StreetNumber', 'StreetName', 'UnitNumber', 'City', 'PostalCode', 'ListOfficeName'];
 
 export function useCompare() {
   const [saved, setSaved] = useState(readPicks);
+  const slim = l => Object.fromEntries(PICK_FIELDS.map(k => [k, l[k]]));
   const [full, setFull]   = useState(false);
   useEffect(() => { try { localStorage.setItem(PICKS, JSON.stringify(saved)); } catch { /* storage blocked: picks last until the page closes */ } }, [saved]);
   const isSaved = useCallback(key => saved.some(l => l.ListingKey === key), [saved]);
@@ -114,8 +115,12 @@ export function useCompare() {
     if (!has && saved.length >= MAX_PICKS) { setFull(true); return; }
     setFull(false);
     setSaved(has ? saved.filter(l => l.ListingKey !== listing.ListingKey)
-      : [...saved, Object.fromEntries(PICK_FIELDS.map(k => [k, listing[k]]))]);
+      : [...saved, slim(listing)]);
+  }, [saved]);
+  const addAll = useCallback(list => {
+    const next = [...saved, ...list.filter(l => !saved.some(s => s.ListingKey === l.ListingKey)).map(slim)];
+    setFull(next.length > MAX_PICKS); setSaved(next.slice(0, MAX_PICKS));
   }, [saved]);
   const clearAll = useCallback(() => { setFull(false); setSaved([]); }, []);
-  return { saved, full, toggleSave, isSaved, clearAll };
+  return { saved, full, toggleSave, isSaved, addAll, clearAll };
 }

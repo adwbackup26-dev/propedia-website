@@ -5,6 +5,7 @@ import ListingDetailPage from './pages/ListingDetailPage.jsx';
 
 // Loaded only when someone opens them, so the first page stays fast
 const MapPage     = lazy(() => import('./pages/MapPage.jsx'));
+const SharedPage  = lazy(() => import('./pages/SharedPage.jsx'));
 const ComparePage = lazy(() => import('./pages/ComparePage.jsx'));
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/listing/:listingKey" element={<ListingDetailPage />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/mapsearch" element={<Navigate to="/map" replace />} />
+        <Route path="/h/:code" element={<SharedPage />} />
         <Route path="/compare" element={<ComparePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

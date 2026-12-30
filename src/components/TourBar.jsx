@@ -1,9 +1,13 @@
 // Homes the visitor has selected: book one tour for all of them, or compare them.
 // The request goes to Anirudha as a WhatsApp message, which the visitor sees before sending.
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Photo from './Photo.jsx';
+import Sheet from './Sheet.jsx';
+import ShareSheet from './ShareSheet.jsx';
+import { useShareLink } from '../hooks/useShareLink.js';
+import { MAX_PICKS } from '../hooks/useListings.js';
 import { formatPrice, formatAddress } from '../utils/format.js';
 import '../styles/tour.css';
 
@@ -12,13 +16,14 @@ const TIMES = ['Morning', 'Afternoon', 'Evening'];
 const homesText = n => `${n} home${n === 1 ? '' : 's'}`;
 const priceText = l => `${formatPrice(l.ListPrice)}${l.TransactionType === 'For Lease' ? '/month' : ''}`;
 
-export function tourMessage(homes, { name, days, times, note }) {
+// One link instead of a long list. A single home links straight to its own page.
+export function tourMessage(homes, link, { name, days, times, note }) {
   const when = [days.join(', '), times.join(', ')].filter(Boolean).join(' / ');
+  const one  = homes.length === 1;
   return [
-    `Hi Anirudha${name.trim() ? `, I'm ${name.trim()}` : ''}. I'd like to tour ${homes.length === 1 ? 'this home' : `these ${homes.length} homes`} from Propedia:`,
-    homes.map((l, i) => `${i + 1}. ${formatAddress(l)}\n${priceText(l)}, MLS# ${l.ListingId || l.ListingKey}\nhttps://propedia.ca/listing/${l.ListingKey}`).join('\n\n'),
+    `Hi Anirudha${name.trim() ? `, I'm ${name.trim()}` : ''}. I'd like to tour ${one ? 'this home' : `these ${homes.length} homes`}:\n${one ? `https://propedia.ca/listing/${homes[0].ListingKey}` : link}`,
     [when && `Best times for me: ${when}`, note.trim() && `Note: ${note.trim()}`].filter(Boolean).join('\n'),
-    homes.length === 1 ? 'Is it available, and can you arrange a tour?' : 'Are they available, and can you arrange one tour?',
+    one ? 'Is it available?' : 'Are they available?',
   ].filter(Boolean).join('\n\n');
 }
 
@@ -36,33 +41,19 @@ function Picks({ label, options, value, onChange }) {
 }
 
 export function TourSheet({ homes, onRemove, onClose }) {
-  const box = useRef(null);
   const [name, setName]   = useState('');
   const [days, setDays]   = useState([]);
   const [times, setTimes] = useState([]);
   const [note, setNote]   = useState('');
   const [opened, setOpened] = useState(false);
 
-  useEffect(() => {
-    const before = document.activeElement;
-    box.current?.focus();
-    const key = e => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', key);
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = ''; before?.focus?.(); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!homes.length) onClose(); }, [homes.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const link = `https://wa.me/16478035288?text=${encodeURIComponent(tourMessage(homes, { name, days, times, note }))}`;
+  const { link: homesLink } = useShareLink(homes);
+  const link = `https://wa.me/16478035288?text=${encodeURIComponent(tourMessage(homes, homesLink, { name, days, times, note }))}`;
 
   return (
-    <div className="tour-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="tour-sheet" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabIndex={-1} ref={box}>
-        <header>
-          <h2 id="tour-title">Book a tour of {homesText(homes.length)}</h2>
-          <button onClick={onClose} aria-label="Close">×</button>
-        </header>
-
+    <Sheet title={`Book a tour of ${homesText(homes.length)}`} onClose={onClose}>
         <div className="tour-body">
           <ol className="tour-homes">
             {homes.map(l => (
@@ -85,16 +76,16 @@ export function TourSheet({ homes, onRemove, onClose }) {
           </a>
           <p role="status">{opened
             ? 'WhatsApp should now be open. Press send there to finish your request.'
-            : 'Opens WhatsApp with your list ready to send. We confirm which homes are available and the time.'}</p>
+            : 'Opens WhatsApp with one link to these homes, ready to send. We confirm which homes are available and the time.'}</p>
         </footer>
-      </div>
-    </div>
+    </Sheet>
   );
 }
 
 export default function TourBar({ saved, full, onRemove, onClear }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   if (!saved.length) return null;
   return (
     <>
@@ -103,12 +94,14 @@ export default function TourBar({ saved, full, onRemove, onClear }) {
         <div className="tour-bar__thumbs" aria-hidden="true">
           {saved.slice(-5).map(l => <Photo key={l.ListingKey} listingKey={l.ListingKey} style={{ width: 46, height: 46, borderRadius:10 }}/>)}
         </div>
-        <p aria-live="polite"><strong>{homesText(saved.length)} selected</strong><span className={full ? 'full' : undefined}>{full ? '10 is the most for one tour' : 'See them all in one tour'}</span></p>
+        <p aria-live="polite"><strong>{homesText(saved.length)} selected</strong><span className={full ? 'full' : undefined}>{full ? `${MAX_PICKS} is the most at one time` : 'Share them or see them in one tour'}</span></p>
         <button className="tour-bar__quiet" onClick={onClear}>Clear</button>
         {saved.length > 1 && <button className="tour-bar__quiet" onClick={() => navigate(`/compare?keys=${saved.map(l => l.ListingKey).join(',')}`)}>Compare</button>}
+        <button className="available-btn available-btn--quiet" onClick={() => setSharing(true)}>Share</button>
         <button className="available-btn" onClick={() => setOpen(true)}>Book a tour</button>
       </div>
       {open && <TourSheet homes={saved} onRemove={onRemove} onClose={() => setOpen(false)}/>}
+      {sharing && <ShareSheet homes={saved} onClose={() => setSharing(false)}/>}
     </>
   );
 }

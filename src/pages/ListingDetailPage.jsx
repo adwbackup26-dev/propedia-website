@@ -10,7 +10,7 @@ import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import Signal from '../components/Signal.jsx';
 import { TourSheet } from '../components/TourBar.jsx';
 import PriceSqFt from '../components/PriceSqFt.jsx';
-import { useCompare, getVOWSession } from '../hooks/useListings.js';
+import { MAX_PICKS, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { MonthlyLine, MonthlyCalculator } from '../components/MonthlyCost.jsx';
 import { monthlyCost, range } from '../utils/monthly.js';
 import '../styles/monthly.css';
@@ -290,7 +290,7 @@ export default function ListingDetailPage() {
                 <button className="available-btn available-btn--quiet" style={{ marginTop:10 }} aria-pressed={saved} onClick={()=>toggleSave(listing)}>
                   <i className={`ti ${saved?'ti-check':'ti-plus'}`} aria-hidden="true"/>{saved?'In your tour':'Add to my tour'}
                 </button>
-                {full && <p role="alert" style={{ fontSize:15, marginTop:8 }}>10 homes is the most for one tour. Remove one to add this home.</p>}
+                {full && <p role="alert" style={{ fontSize:15, marginTop:8 }}>{MAX_PICKS} homes is the most at one time. Remove one to add this home.</p>}
                 {picks.length > 0 && <button className="tour-bar__quiet" style={{ width:'100%' }} onClick={()=>setTourOpen(true)}>Book a tour of {picks.length} home{picks.length===1?'':'s'}</button>}
               </>}
             </div>

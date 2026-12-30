@@ -1,4 +1,4 @@
-// Compare up to 10 homes side by side. The homes are in the web address, so the page can be shared.
+// Compare up to 20 homes side by side. The homes are in the web address, so the page can be shared.
 
 import ListingNotice from '../components/ListingNotice.jsx';
 import React, { useEffect, useState } from 'react';
@@ -35,7 +35,7 @@ export default function ComparePage() {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const raw  = sp.get('keys') || '';
-  const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, 10);
+  const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, 20);
   const { saved, toggleSave } = useCompare();
   const [homes, setHomes] = useState({});   // key → listing, or null if it could not be loaded
   const [copied, setCopied] = useState(false);

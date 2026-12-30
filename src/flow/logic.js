@@ -53,7 +53,7 @@ export const isActive = l => l.stage !== 'closed' && l.stage !== 'lost';
 export const isRental = l => l.type === 'lease' || l.type === 'landlord';
 export const SOURCES = ['Propedia', 'Facebook Marketplace', 'Instagram', 'TikTok', 'YouTube', 'Referral', 'Past client', 'Open house', 'Other'];
 
-export const money = n => `$${Number(n).toLocaleString('en-CA', { maximumFractionDigits: 2 })}`;
+export const money = n => `$${Number(n).toLocaleString('en-CA', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 export const num = v => { const n = Number(String(v ?? '').replace(/[^0-9.]/g, '')); return n > 0 ? n : 0; };
 export function budgetText(l) {
   const a = num(l.budgetMin), b = num(l.budget);
@@ -62,12 +62,12 @@ export function budgetText(l) {
 }
 export const needsText = l => [budgetText(l), l.beds && `${l.beds} bed`, l.baths && `${l.baths} bath`, l.area, l.needs].filter(Boolean).join(', ');
 
-/** Anirudha's take-home: half a month's rent on rentals, 2.5% on sales. Both can be changed in Settings. */
-export const RATES = { rent: 50, sale: 2.5 };
+/** His side of the deal is half a month's rent, or 2.5% on sales. He keeps 90% of that and the brokerage 10%. HST is on top. All three can be changed in Settings. */
+export const RATES = { rent: 50, sale: 2.5, split: 90 };
 export function commission(l, rates = RATES) {
   const amount = l.stage === 'closed' ? num(l.closedAmount) || num(l.budget) : num(l.budget) || num(l.budgetMin);
   if (!amount || !l.type) return 0;
-  return Math.round(amount * (isRental(l) ? rates.rent : rates.sale)) / 100;
+  return Math.round(amount * (isRental(l) ? rates.rent : rates.sale) * rates.split / 100) / 100;
 }
 
 /** Late first, then by follow-up day, then leads with no next step; stars on top of each group. */

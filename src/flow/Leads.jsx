@@ -48,7 +48,7 @@ function Earned({ list }) {
   const sum = pre => list.filter(l => (l.closedAt || '').startsWith(pre)).reduce((t, l) => t + commission(l, rates), 0);
   const odd = list.filter(l => !commission(l, rates) || !l.closedAt).length;
   return <section className="earned"><dl><div><dt>This month</dt><dd>{money(sum(today.slice(0, 7)))}</dd></div><div><dt>This year</dt><dd>{money(sum(today.slice(0, 4)))}</dd></div></dl>
-    <p>Your share after the brokerage split. HST is not included.{odd > 0 && ` ${odd === 1 ? '1 deal is' : `${odd} deals are`} missing a type, amount or closing date.`}</p></section>;
+    <p>Your {rates.split}% after the brokerage’s share, plus HST.{odd > 0 && ` ${odd === 1 ? '1 deal is' : `${odd} deals are`} missing a type, amount or closing date.`}</p></section>;
 }
 
 export function LeadPage() {
@@ -79,7 +79,7 @@ export function LeadPage() {
             <div className="next__b">{(l.nextDate || l.nextStep) && <button className="btn gold" onClick={() => { s.saveLead(id, { nextStep: '', nextDate: '' }, `Done: ${l.nextStep || 'follow up'}`); show('next', { lead: { ...l, nextStep: '', nextDate: '' } }); }}>Done</button>}<button className="btn line" onClick={() => show('next', { lead: l })}>{l.nextDate || l.nextStep ? 'Change' : 'Set'}</button></div></section>}
         <section><h2>Details</h2>{need.length ? <dl className="facts">{need.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl> : <p className="quiet">Nothing saved yet. Tap Edit to add details.</p>}
           {l.needs && <p className="para">{l.needs}</p>}{l.notes && <p className="para">{l.notes}</p>}</section>
-        {earn > 0 && <section><h2>{l.stage === 'closed' ? 'You earned' : 'If this closes'}</h2><p className="earn">{money(earn)}</p><p className="quiet">Your share after the brokerage split. HST is not included.</p></section>}
+        {earn > 0 && <section><h2>{l.stage === 'closed' ? 'You earned' : 'If this closes'}</h2><p className="earn">{money(earn)}</p><p className="quiet">Your {s.rates.split}% after the brokerage’s share, plus HST.</p></section>}
       </div>
       <div className="one__b">
         <section><div className="row"><h2>Showings and tasks</h2><button className="textlink" onClick={() => show('event', { preset: { type: 'showing', leadId: id, title: l.name, date: s.today } })}>Add showing</button></div>

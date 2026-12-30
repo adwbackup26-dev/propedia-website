@@ -70,3 +70,5 @@
 }
 
 @media (max-width:760px) { .mp-bar { padding:10px 12px; gap:8px; min-height:0; } .mp-bar .wordmark { display:none; } }
+.leaflet-container .leaflet-control-attribution { background:rgba(255,255,255,.88); color:var(--ink); }
+.leaflet-container .leaflet-control-attribution a { color:var(--teal); }

@@ -35,7 +35,6 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
           const data = await res.json();
           setPhotos(data.photos || []);
         } else {
-          console.warn(`Failed to fetch photos for ${listing.ListingKey}:`, res.status);
           setPhotos([]);
         }
       } catch (err) {
@@ -49,7 +48,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
     fetchPhotos();
   }, [listing.ListingKey]);
 
-  const photo     = photos[photoIdx]?.url || null;
+  const photo     = photos[photoIdx]?.thumb || photos[photoIdx]?.url || null;
   const photoCount = photos.length;
 
   const price      = listing.ListPrice;

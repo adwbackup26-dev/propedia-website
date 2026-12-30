@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { listingMeta, SITE } from '../../lib/seo.js';
 import AvailableButton from '../components/AvailableButton.jsx';
 import ListingCard from '../components/ListingCard.jsx';
 import PriceHistorySection from '../components/PriceHistorySection.jsx';
@@ -180,6 +181,12 @@ export default function ListingDetailPage() {
   }, [listingKey]);
 
   useEffect(() => {
+    if (!listing) return undefined;
+    document.title = listingMeta(listing).title;
+    return () => { document.title = SITE.title; };
+  }, [listing]);
+
+  useEffect(() => {
     if (!listing) return;
     const params = new URLSearchParams({
       city:    listing.City            || '',
@@ -220,7 +227,7 @@ export default function ListingDetailPage() {
   const isLease = listing.TransactionType === 'For Lease';
   const isSold  = listing.StandardStatus === 'Closed';
   const closedLabel = isLease ? 'Leased' : 'Sold';
-  const currentPhoto = photos[photoIdx]?.url || null;
+  const currentPhoto = photos[photoIdx]?.large || photos[photoIdx]?.url || null;
   const photoCount   = photos.length;
 
   return (
@@ -301,7 +308,7 @@ export default function ListingDetailPage() {
             <div style={{ display:'flex', gap:6, padding:'10px 12px', background:'#111316', overflowX:'auto', borderBottom:'1px solid rgba(255,255,255,.06)' }}>
               {photos.map((m,i)=>(
                 <div key={i} onClick={()=>setPhotoIdx(i)} style={{ flexShrink:0, width:88, height:58, background:BG[i%BG.length], borderRadius:6, cursor:'pointer', border:`2px solid ${photoIdx===i?'#00B4A8':'transparent'}`, overflow:'hidden', position:'relative', transition:'border-color .2s' }}>
-                  {m.url&&<img src={m.url} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }} loading="lazy"/>}
+                  {m.url&&<img src={m.tiny||m.url} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }} loading="lazy"/>}
                   {photoIdx===i&&<div style={{ position:'absolute', bottom:0, left:0, right:0, height:3, background:'#00B4A8' }}/>}
                 </div>
               ))}
@@ -462,7 +469,7 @@ function Lightbox({ photos, startIdx, onClose }) {
     touchStart.current = null;
   };
 
-  const url = photos[idx]?.url;
+  const url = photos[idx]?.large || photos[idx]?.url;
 
   return (
     <div

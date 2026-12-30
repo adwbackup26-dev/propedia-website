@@ -13,22 +13,21 @@ export default async function handler(req, res) {
   const token = process.env.TRREB_IDX_TOKEN || process.env.TRREB_TOKEN;
   if (!token) return res.status(500).json({ error: 'TRREB token not configured' });
 
-  const { city = '', type = '', price = '', exclude = '', tx = 'For Sale', limit = '4' } = req.query;
+  const text  = v => String(Array.isArray(v) ? v[0] : v || '').trim().slice(0, 100);
+  const city  = text(req.query.city), type = text(req.query.type), exclude = text(req.query.exclude);
+  const price = parseInt(text(req.query.price), 10);
+  const limit = Math.min(Math.max(parseInt(text(req.query.limit), 10) || 4, 1), 8);
+  const q     = v => `'${v.replace(/'/g, "''")}'`;
 
   const filters = [
     'InternetEntireListingDisplayYN eq true',
     "StandardStatus eq 'Active'",
-    `TransactionType eq '${tx}'`,
+    `TransactionType eq ${text(req.query.tx) === 'For Lease' ? "'For Lease'" : "'For Sale'"}`,
   ];
-  if (city)  filters.push(`City eq '${city}'`);
-  if (type)  filters.push(`PropertySubType eq '${type}'`);
-  if (price) {
-    const p = parseInt(price);
-    filters.push(`ListPrice ge ${Math.floor(p * 0.75)}`);
-    filters.push(`ListPrice le ${Math.ceil(p * 1.30)}`);
-  }
-  // Exclude the current listing
-  if (exclude) filters.push(`ListingKey ne '${exclude}'`);
+  if (city)  filters.push(`City eq ${q(city)}`);
+  if (type)  filters.push(`startswith(PropertySubType,${q(type)})`);   // TRREB stores 'Semi-Detached ' with a space
+  if (price > 0) filters.push(`ListPrice ge ${Math.floor(price * 0.75)}`, `ListPrice le ${Math.ceil(price * 1.30)}`);
+  if (/^[A-Za-z0-9-]+$/.test(exclude)) filters.push(`ListingKey ne '${exclude}'`);
 
   const select = [
     'ListingKey','ListingId','ListPrice','TransactionType',
@@ -40,7 +39,7 @@ export default async function handler(req, res) {
 
   const qs = [
     `$filter=${encodeURIComponent(filters.join(' and '))}`,
-    `$top=${Math.min(parseInt(limit), 8)}`,
+    `$top=${limit}`,
     `$orderby=${encodeURIComponent('ModificationTimestamp desc')}`,
     `$select=${encodeURIComponent(select)}`,
   ].join('&');
@@ -50,11 +49,12 @@ export default async function handler(req, res) {
     const upstream = await fetch(apiUrl, {
       headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' },
     });
-    if (!upstream.ok) return res.status(upstream.status).json({ error: 'TRREB error' });
+    if (!upstream.ok) return res.status(502).json({ error: 'Similar homes are unavailable right now' });
     const data = await upstream.json();
-    const listings = (data.value || []).filter(l => l.InternetEntireListingDisplayYN === true);
+    const listings = (data.value || []).filter(l => l.InternetEntireListingDisplayYN === true)
+      .map(l => ({ ...l, PropertySubType: (l.PropertySubType || '').trim() }));
     return res.status(200).json({ listings });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: 'Similar homes are unavailable right now' });
   }
 }

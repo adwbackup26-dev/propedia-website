@@ -35,7 +35,15 @@ export default async function handler(req, res) {
 
   // Text inside a TRREB filter: a single quote is written as two
   const q     = v => `'${v.replace(/'/g, "''")}'`;
+  const num   = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : null; };
   const parts = v => v.split('|').map(t => t.trim()).filter(Boolean).slice(0, 20);
+  // TRREB finds nothing when a value contains an apostrophe, even an escaped one, so
+  // "Fletcher's Meadow" is matched by its pieces: contains 'Fletcher' and contains 's Meadow'
+  const has   = (field, v) => {
+    const bits = v.split(/['\u2018\u2019]/).map(b => b.trim()).filter(b => b.length > 1);
+    return bits.length ? `(${bits.map(b => `contains(${field},${q(b)})`).join(' and ')})` : "StandardStatus eq 'None'";
+  };
+  const is    = (field, v) => (/['\u2018\u2019]/.test(v) ? has(field, v) : `${field} eq ${q(v)}`);
   const anyOf = clauses => (clauses.length > 1 ? `(${clauses.join(' or ')})` : clauses[0]);
 
   const top  = Math.min(parseInt(limit) || 20, 50);
@@ -56,22 +64,22 @@ export default async function handler(req, res) {
     filters.push("PropertyType eq 'Commercial'");
   }
 
-  if (minPrice)   filters.push(`ListPrice ge ${parseInt(minPrice)}`);
-  if (maxPrice)   filters.push(`ListPrice le ${parseInt(maxPrice)}`);
-  if (minBeds)    filters.push(`BedroomsTotal ge ${parseInt(minBeds)}`);
-  if (minBaths)   filters.push(`BathroomsTotalInteger ge ${parseInt(minBaths)}`);
-  if (minParking) filters.push(`ParkingSpaces ge ${parseInt(minParking)}`);
+  if (num(minPrice) !== null)   filters.push(`ListPrice ge ${num(minPrice)}`);
+  if (num(maxPrice) !== null)   filters.push(`ListPrice le ${num(maxPrice)}`);
+  if (num(minBeds) !== null)    filters.push(`BedroomsTotal ge ${num(minBeds)}`);
+  if (num(minBaths) !== null)   filters.push(`BathroomsTotalInteger ge ${num(minBaths)}`);
+  if (num(minParking) !== null) filters.push(`ParkingSpaces ge ${num(minParking)}`);
   // Prefix match is needed for Toronto district codes and places like 'London North'.
   // These names are also the start of a different municipality, so they must match exactly.
   const EXACT = ['king', 'brock', 'hamilton', 'guelph', 'tay', 'tiny', 'midland', 'essa'];
   const cities = parts(city);
   if (cities.length) filters.push(anyOf(cities.map(c => (EXACT.includes(c.toLowerCase()) ? `City eq ${q(c)}` : `startswith(City,${q(c)})`))));
   const communities = parts(community);
-  if (communities.length) filters.push(anyOf(communities.map(c => `CityRegion eq ${q(c)}`)));
-  if (near)       filters.push(`(contains(StreetName,${q(near)}) or contains(CityRegion,${q(near)}))`);
+  if (communities.length) filters.push(anyOf(communities.map(c => is('CityRegion', c))));
+  if (near)       filters.push(`(${has('StreetName', near)} or ${has('CityRegion', near)})`);
   if (postalCode) filters.push(`startswith(PostalCode,${q(postalCode.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 3))})`);
-  if (search)     filters.push(`(StreetName eq ${q(search)} or startswith(StreetName,${q(search + ' ')}))`);
-  for (const st of parts(cross).slice(0, 2)) filters.push(`contains(CrossStreet,${q(st)})`);
+  if (search)     filters.push(`(${is('StreetName', search)} or startswith(StreetName,${q(search + ' ')}))`);
+  for (const st of parts(cross).slice(0, 2)) filters.push(has('CrossStreet', st));
 
   // Home types. These are the exact values TRREB returned on December 29, 2026.
   // 'Semi-Detached ' has a trailing space in TRREB, so it is matched by its start.

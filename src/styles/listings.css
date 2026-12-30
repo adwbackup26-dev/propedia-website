@@ -32,18 +32,22 @@
 .view-btn.active { background: var(--teal); color: #fff; }
 
 /* ── Homes: photo and facts straight on the page, no boxes ── */
-.listings-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 36px 24px; }
+.listings-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px 24px; }
 .listings-grid--list { grid-template-columns: 1fr; gap: 20px; }
 .listing-card { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
 .listing-card .card-photo { border-radius: 12px; }
 .listing-card:hover .card-street { text-decoration: underline; text-underline-offset: 3px; }
-.card-body { padding: 12px 0 0; min-width: 0; }
+.card-body { padding: 10px 0 0; min-width: 0; }
 .card-price { font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.15; }
 .card-street, .card-office { color: var(--text-2); overflow-wrap: anywhere; }
 /* Brokerage must match the other details in font and size: PropTx IDX agreement 6.3(c) */
 .card-specs, .card-street, .card-office { font-size: 13px; line-height: 1.55; }
 .badge-type { position: absolute; top: 40px; left: 10px; padding: 3px 9px; border-radius: 6px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; }
-.card-specs { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; font-weight: 700; }
+.card-specs { display: flex; flex-wrap: wrap; gap: 0 12px; font-weight: 700; }
+/* Two facts share a line when they fit; long ones drop to the next line */
+.card-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 14px; }
+.card-row + .card-row { margin-top: 3px; }
+.listing-card--list .card-row { flex-direction: column; }
 .card-mo { font-family: var(--sans); font-size: 15px; font-weight: 400; }
 /* Small button beside the price, with a full 44px touch area */
 .listing-card--list { flex-direction: row; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
@@ -100,7 +104,7 @@
   .listings-count { font-size: 22px; }
 }
 @media (max-width: 640px) {
-  .listings-grid { grid-template-columns: 1fr; gap: 28px; }
+  .listings-grid { grid-template-columns: 1fr; gap: 22px; }
   .listing-card--list { flex-wrap: wrap; padding-bottom: 14px; }
   .listing-card--list .card-photo { width: 36%; height: 112px; }
   .listing-card--list .badge-days, .listing-card--list .badge-count { display: none; }
@@ -119,3 +123,5 @@
   .listing-card--list .card-photo { height: 126px; }
   .listing-card--list .badge-type { top: 38px; }
 }
+/* Side by side cards: address and brokerage always stack, so every card in a row lines up */
+@media (min-width: 641px) { .card-row + .card-row { flex-direction: column; } }

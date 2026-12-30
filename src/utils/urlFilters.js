@@ -1,0 +1,78 @@
+// The web address holds the whole search, so the list, the map, Back and shared links all agree.
+
+import { PROP_TYPES } from '../components/FilterModal.jsx';
+import { DEFAULT_FILTERS as DEFAULT_FILTERS_SHAPE } from '../hooks/useListings.js';
+import { placeFromURL } from './places.js';
+
+// ── Sort options ──────────────────────────────────────────────────────────────
+export const SORT_OPTIONS = [
+  { id: 'relevance',  label: 'Recently updated',   sortBy: 'ModificationTimestamp',  sortDir: 'desc' },
+  { id: 'newest',     label: 'Newest listed',      sortBy: 'OriginalEntryTimestamp', sortDir: 'desc' },
+  { id: 'oldest',     label: 'Longest on market',  sortBy: 'OriginalEntryTimestamp', sortDir: 'asc'  },
+  { id: 'price-asc',  label: 'Price: low to high', sortBy: 'ListPrice',              sortDir: 'asc'  },
+  { id: 'price-desc', label: 'Price: high to low', sortBy: 'ListPrice',              sortDir: 'desc' },
+];
+// Older links used days-on-market sorts, which are the same two orders
+export const sortFromURL = () => {
+  const id = new URLSearchParams(window.location.search).get('sort') || 'relevance';
+  return { 'dom-asc': 'newest', 'dom-desc': 'oldest' }[id] || id;
+};
+
+// ── URL ↔ modal state helpers ─────────────────────────────────────────────────
+export function modalToURL(m, sort) {
+  const sp = new URLSearchParams();
+  if (m.propType   !== 'res-sale') sp.set('pt',       m.propType);
+  if (m.minPrice)                  sp.set('minPrice',  m.minPrice);
+  if (m.maxPrice)                  sp.set('maxPrice',  m.maxPrice);
+  if (m.beds)                      sp.set('beds',      m.beds);
+  if (m.baths)                     sp.set('baths',     m.baths);
+  if (m.parking)                   sp.set('parking',   m.parking);
+  if (m.structures.length)         sp.set('st',        m.structures.join(','));
+  if (m.place?.key)                sp.set('place',     m.place.key);
+  if (sort && sort !== 'relevance') sp.set('sort', sort);
+  return sp.toString();
+}
+
+export function urlToModal() {
+  const sp = new URLSearchParams(window.location.search);
+  const stRaw = sp.get('st') || '';
+  return {
+    propType:   sp.get('pt')       || 'res-sale',
+    minPrice:   sp.get('minPrice') || '',
+    maxPrice:   sp.get('maxPrice') || '',
+    beds:       sp.get('beds')     || '',
+    baths:      sp.get('baths')    || '',
+    parking:    sp.get('parking')  || '',
+    structures: stRaw ? stRaw.split(',').filter(Boolean) : [],
+    place:      placeFromURL(sp),
+  };
+}
+
+export function urlToApiFilters() {
+  const sp = new URLSearchParams(window.location.search);
+  const m  = urlToModal();
+  const pt = PROP_TYPES.find(p => p.id === m.propType) || PROP_TYPES[0];
+  const sortId  = sortFromURL();
+  const sortOpt = SORT_OPTIONS.find(o => o.id === sortId) || SORT_OPTIONS[0];
+  return {
+    ...DEFAULT_FILTERS_SHAPE,
+    transactionType: pt.tx,
+    propertyType:    pt.pt,
+    minPrice:        m.minPrice,
+    maxPrice:        m.maxPrice,
+    minBeds:         m.beds,
+    minBaths:        m.baths,
+    minParking:      m.parking,
+    structures:      m.structures.join(','),
+    ...m.place.patch,
+    sortBy:          sortOpt.sortBy,
+    sortDir:         sortOpt.sortDir,
+  };
+}
+
+// "in Port Credit, Mississauga", "near Yonge & Bloor", or "across Ontario" when no place is chosen
+export function placeText(p) {
+  if (!p?.label) return 'across Ontario';
+  return `${['road', 'intersection'].includes(p.type) ? 'near' : p.type === 'other' ? 'matching' : 'in'} ${p.type === 'hood' ? p.key : p.label}`;
+}
+

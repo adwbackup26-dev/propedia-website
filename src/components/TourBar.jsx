@@ -15,12 +15,17 @@ import '../styles/tour.css';
 const DAYS  = ['Weekdays', 'Saturday', 'Sunday'];
 const TIMES = ['Morning', 'Afternoon', 'Evening'];
 const homesText = n => `${n} home${n === 1 ? '' : 's'}`;
-const priceText = l => `${formatPrice(l.ListPrice)}${l.TransactionType === 'For Lease' ? '/month' : ''}`;
+const priceText = l => l.StandardStatus === 'Closed' ? (l.TransactionType === 'For Lease' ? 'Leased' : 'Sold') : `${formatPrice(l.ListPrice)}${l.TransactionType === 'For Lease' ? '/month' : ''}`;
 
 // One link instead of a long list. A single home links straight to its own page.
 export function tourMessage(homes, link, { name, days, times, note }, ask) {
   const when = [days.join(', '), times.join(', ')].filter(Boolean).join(' / ');
   const one  = homes.length === 1;
+  if (ask === 'similar') return [
+    `Hi Anirudha${name.trim() ? `, I'm ${name.trim()}` : ''}. This home has been ${homes[0].TransactionType === 'For Lease' ? 'leased' : 'sold'}:\nhttps://propedia.ca/listing/${homes[0].ListingKey}`,
+    note.trim() && `Note: ${note.trim()}`,
+    'Can you help me find similar homes?',
+  ].filter(Boolean).join('\n\n');
   return [
     `Hi Anirudha${name.trim() ? `, I'm ${name.trim()}` : ''}. ${ask ? "I'm interested in" : "I'd like to tour"} ${one ? 'this home' : `these ${homes.length} homes`}:\n${one ? `https://propedia.ca/listing/${homes[0].ListingKey}` : link}`,
     [when && `Best times for me: ${when}`, note.trim() && `Note: ${note.trim()}`].filter(Boolean).join('\n'),
@@ -54,8 +59,14 @@ function Field({ id, label, error, ...input }) {
   );
 }
 
-// ask: opened from "Is it available?" on one home's page
-export function TourSheet({ homes, onRemove, onClose, ask = false }) {
+// The same form, opened from different buttons. ask: which question it is, or empty for a tour request.
+const ASK = {
+  available: { title: 'Is it available?',      small: 'We check if it is available and offer you a time to see it.' },
+  compare:   { title: 'Ask about these homes', small: 'We check which homes are available and answer your questions.' },
+  similar:   { title: 'Find similar homes',    small: 'We look for homes like this one and send them to you.' },
+};
+
+export function TourSheet({ homes, onRemove, onClose, ask = '' }) {
   const [f, setF] = useState({ name: '', phone: '', email: '', contact: 'whatsapp', days: [], times: [], note: '', marketing: false, tour_check: '' });
   const [errors, setErrors] = useState({});
   const [state, setState]   = useState('form');   // form, saving, sent, failed
@@ -96,7 +107,7 @@ export function TourSheet({ homes, onRemove, onClose, ask = false }) {
       <Sheet title={state === 'sent' ? 'We have your request' : 'Please send it another way'} onClose={onClose}>
         <div className="tour-body tour-done" role="status">
           {state === 'sent'
-            ? <p>Thank you, {first}. Anirudha will check {homes.length === 1 ? 'if the home is' : 'which homes are'} available and reply by {text ? 'text' : f.contact === 'email' ? 'email' : 'WhatsApp'} to set a time.</p>
+            ? <p>Thank you, {first}. Anirudha will {ask === 'similar' ? 'look for similar homes' : `check ${homes.length === 1 ? 'if the home is' : 'which homes are'} available`} and reply by {text ? 'text' : f.contact === 'email' ? 'email' : 'WhatsApp'}.</p>
             : <p>Sorry, we couldn't save your request, so Anirudha has not seen it yet. Please send it to him directly. Your message is ready.</p>}
           {(state === 'failed' || f.contact !== 'email') && <>
             {state === 'sent' && <p>{text ? 'Your text message' : 'WhatsApp'} should open now, with your message ready. Press send there to start the chat.</p>}
@@ -110,7 +121,7 @@ export function TourSheet({ homes, onRemove, onClose, ask = false }) {
   }
 
   return (
-    <Sheet title={ask ? 'Is it available?' : `Book a tour of ${homesText(homes.length)}`} onClose={onClose}>
+    <Sheet title={ask ? ASK[ask].title : `Book a tour of ${homesText(homes.length)}`} onClose={onClose}>
       <form className="tour-form" onSubmit={submit} noValidate>
         <div className="tour-body">
           <ol className="tour-homes">
@@ -131,19 +142,21 @@ export function TourSheet({ homes, onRemove, onClose, ask = false }) {
               <label key={v} className={f.contact === v ? 'on' : ''}><input type="radio" name="tour-contact" checked={f.contact === v} onChange={() => set({ contact: v })}/>{label}</label>
             ))}
           </fieldset>
-          <Picks label="Which days work for you? (optional)" options={DAYS} value={f.days} onChange={days => set({ days })}/>
-          <Picks label="What time of day? (optional)" options={TIMES} value={f.times} onChange={times => set({ times })}/>
-          <Field id="tour-note" label="Anything we should know? (optional)" type="text" maxLength={300} value={f.note} onChange={e => set({ note: e.target.value })} placeholder="Move-in date, pets, parking"/>
+          {ask !== 'similar' && <>
+            <Picks label="Which days work for you? (optional)" options={DAYS} value={f.days} onChange={days => set({ days })}/>
+            <Picks label="What time of day? (optional)" options={TIMES} value={f.times} onChange={times => set({ times })}/>
+          </>}
+          <Field id="tour-note" label="Anything we should know? (optional)" type="text" maxLength={300} value={f.note} onChange={e => set({ note: e.target.value })} placeholder={ask === 'similar' ? 'Area, budget, bedrooms' : 'Move-in date, pets, parking'}/>
           <label className="tour-agree">
             <input type="checkbox" checked={f.marketing} onChange={e => set({ marketing: e.target.checked })}/>
             <span>Email me new listings and market updates from Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. Optional. I can unsubscribe at any time.</span>
           </label>
           <input className="tour-check" type="text" name="tour_check" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.tour_check} onChange={e => set({ tour_check: e.target.value })}/>
-          <p className="tour-small">We use your details to arrange this tour. 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · 647-803-5288 · adwpande@gmail.com · <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
+          <p className="tour-small">We use your details to answer this request. 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · 647-803-5288 · adwpande@gmail.com · <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
         </div>
         <footer>
           <button type="submit" className="available-btn" disabled={state === 'saving'}>{state === 'saving' ? 'Sending…' : ask ? 'Ask Anirudha' : 'Send tour request'}</button>
-          <p>{ask ? 'We check if it is available and offer you a time to see it.' : 'We confirm which homes are available and the time.'}</p>
+          <p>{ask ? ASK[ask].small : 'We confirm which homes are available and the time.'}</p>
         </footer>
       </form>
     </Sheet>

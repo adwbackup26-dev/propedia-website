@@ -12,12 +12,17 @@ export const SORT_OPTIONS = [
   { id: 'oldest',     label: 'Longest on market',  sortBy: 'OriginalEntryTimestamp', sortDir: 'asc'  },
   { id: 'price-asc',  label: 'Price: low to high', sortBy: 'ListPrice',              sortDir: 'asc'  },
   { id: 'price-desc', label: 'Price: high to low', sortBy: 'ListPrice',              sortDir: 'desc' },
+  { id: 'size-desc',  label: 'Size: largest first',  sortBy: 'Size',               sortDir: 'desc', homesOnly: true },
+  { id: 'size-asc',   label: 'Size: smallest first', sortBy: 'Size',               sortDir: 'asc',  homesOnly: true },
 ];
 // Older links used days-on-market sorts, which are the same two orders
 export const sortFromURL = () => {
   const id = new URLSearchParams(window.location.search).get('sort') || 'relevance';
   return { 'dom-asc': 'newest', 'dom-desc': 'oldest' }[id] || id;
 };
+
+// Commercial listings have no home size
+export const isHome = m => m.propType.startsWith('res-');
 
 // ── URL ↔ modal state helpers ─────────────────────────────────────────────────
 export function modalToURL(m, sort) {
@@ -29,6 +34,7 @@ export function modalToURL(m, sort) {
   if (m.baths)                     sp.set('baths',     m.baths);
   if (m.parking)                   sp.set('parking',   m.parking);
   if (m.entire && m.propType === 'res-rent') sp.set('entire', '1');
+  if (m.minSize && isHome(m))      sp.set('size',      m.minSize);
   if (m.structures.length)         sp.set('st',        m.structures.join(','));
   if (m.place?.key)                sp.set('place',     m.place.key);
   if (sort && sort !== 'relevance') sp.set('sort', sort);
@@ -46,6 +52,7 @@ export function urlToModal() {
     baths:      sp.get('baths')    || '',
     parking:    sp.get('parking')  || '',
     entire:     sp.get('entire') === '1',
+    minSize:    ['700', '1000', '1500', '2000', '2500'].includes(sp.get('size')) ? sp.get('size') : '',
     structures: stRaw ? stRaw.split(',').filter(Boolean) : [],
     place:      placeFromURL(sp),
   };
@@ -67,6 +74,7 @@ export function urlToApiFilters() {
     baths:           m.baths,
     parking:         m.parking,
     entire:          m.entire && m.propType === 'res-rent' ? '1' : '',
+    minSize:         isHome(m) ? m.minSize : '',
     structures:      m.structures.join(','),
     ...m.place.patch,
     sortBy:          sortOpt.sortBy,

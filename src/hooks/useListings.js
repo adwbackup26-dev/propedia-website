@@ -11,6 +11,7 @@ export const DEFAULT_FILTERS = {
   baths:           '',
   parking:         '',
   entire:          '',
+  minSize:         '',
   structures:      '',
   propertySubType: '',
   city:            '',

@@ -14,7 +14,7 @@ export default function AvailableButton({ listing }) {
         Is it available?
       </button>
       {/* Drawn at the end of the page: the button can sit inside a bar that would trap the panel */}
-      {open && createPortal(<TourSheet ask homes={[listing]} onClose={() => setOpen(false)}/>, document.body)}
+      {open && createPortal(<TourSheet ask="available" homes={[listing]} onClose={() => setOpen(false)}/>, document.body)}
     </>
   );
 }

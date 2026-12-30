@@ -1,3 +1,5 @@
+import { minSizeFilter, pageBySize } from '../lib/sizes.js';
+
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
 
 export default async function handler(req, res) {
@@ -22,6 +24,7 @@ export default async function handler(req, res) {
     baths           = '',   // '2,3+'
     parking         = '',   // '1,2'
     entire          = '',   // '1' with For Lease: the whole home, not one floor or the basement
+    minSize         = '',   // square feet, counted from the lower number of the range
     structures      = '',
     propertySubType = '',
     city            = '',   // several can be given: 'Ajax|Whitby'
@@ -81,6 +84,7 @@ export default async function handler(req, res) {
   if (entire === '1' && transactionType === 'For Lease' && propertyType !== 'Commercial') {
     filters.push("PortionPropertyLease/any(p:p eq 'Entire Property')");
   }
+  if (num(minSize) && propertyType !== 'Commercial') { const big = minSizeFilter(num(minSize)); if (big) filters.push(big); }
   // Prefix match is needed for Toronto district codes and places like 'London North'.
   // These names are also the start of a different municipality, so they must match exactly.
   const EXACT = ['king', 'brock', 'hamilton', 'guelph', 'tay', 'tiny', 'midland', 'essa'];
@@ -133,16 +137,15 @@ export default async function handler(req, res) {
   const SORTS   = ['ModificationTimestamp', 'OriginalEntryTimestamp', 'ListPrice'];
   const orderBy = `${SORTS.includes(sortBy) ? sortBy : SORTS[0]} ${sortDir === 'asc' ? 'asc' : 'desc'}`;
 
-  const qs = [
-    `$filter=${encodeURIComponent(filters.join(' and '))}`,
-    `$top=${top}`,
-    `$skip=${skip}`,
-    `$orderby=${encodeURIComponent(orderBy)}`,
-    `$select=${encodeURIComponent(select)}`,
-    `$count=true`,
-  ].join('&');
-
-  try {
+  const ask = async (filter, n, from, order) => {
+    const qs = [
+      `$filter=${encodeURIComponent(filter)}`,
+      `$top=${n}`,
+      `$skip=${from}`,
+      `$orderby=${encodeURIComponent(order)}`,
+      `$select=${encodeURIComponent(select)}`,
+      `$count=true`,
+    ].join('&');
     const r = await fetch(`${RESO_BASE}?${qs}`, {
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -151,29 +154,33 @@ export default async function handler(req, res) {
         'OData-Version': '4.0',
       },
     });
-
     if (!r.ok) {
-      const body = await r.text();
-      console.error('[listings] error:', r.status, body.slice(0, 500));
-      return res.status(502).json({
-        error: 'Listings are unavailable right now',
-      });
+      console.error('[listings] error:', r.status, (await r.text()).slice(0, 500));
+      throw Object.assign(new Error('TRREB error'), { trreb: true });
     }
+    const d = await r.json();
+    return { value: d.value || [], count: d['@odata.count'] ?? (d.value || []).length };
+  };
 
-    const data = await r.json();
-    const listings = (data.value || [])
+  try {
+    const filter = filters.join(' and ');
+    const data   = sortBy === 'Size' && propertyType !== 'Commercial'
+      ? await pageBySize(ask, filter, { top, skip, dir: sortDir === 'asc' ? 'asc' : 'desc' })
+      : await ask(filter, top, skip, orderBy);
+    const listings = data.value
       .filter(l => l.InternetEntireListingDisplayYN === true)
       .map(l => ({ ...l, PropertySubType: (l.PropertySubType || '').trim() }));
 
     return res.status(200).json({
       listings,
-      total: data['@odata.count'] ?? listings.length,
+      total: data.count,
       page:  parseInt(page),
       limit: top,
-      pages: Math.ceil((data['@odata.count'] ?? listings.length) / top),
+      pages: Math.ceil(data.count / top),
     });
 
   } catch (err) {
+    if (err.trreb) return res.status(502).json({ error: 'Listings are unavailable right now' });
     console.error('[listings] fetch error:', err);
     return res.status(500).json({
       error: 'Failed to reach TRREB API',

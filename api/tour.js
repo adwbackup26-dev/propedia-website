@@ -6,6 +6,7 @@ import { cleanKeys, saveList } from '../lib/links.js';
 import { isEmail, saveLead, text } from '../lib/leads.js';
 import { cleanPhone } from '../lib/phone.js';
 
+const ASK = { available: 'Is it available?', compare: 'Question from Compare', similar: 'Wants similar homes' };
 const CONTACT = { whatsapp: 'WhatsApp', text: 'Text', email: 'Email' };
 
 export default async function handler(req, res) {
@@ -34,7 +35,7 @@ export default async function handler(req, res) {
     when:    [lines(body.days), lines(body.times)].filter(Boolean).join(' / '),
     note:    text(body.note, 300),
     consent: body.marketing === true,
-    source:  body.ask === true ? 'Is it available? (1 home)' : `Tour request (${keys.length} home${keys.length === 1 ? '' : 's'})`,
+    source:  `${ASK[body.ask === true ? 'available' : String(body.ask)] || 'Tour request'} (${keys.length} home${keys.length === 1 ? '' : 's'})`,
   }, 'api/tour');
   return saved ? res.status(200).json({ success: true }) : res.status(502).json({ error: 'not saved' });
 }

@@ -8,6 +8,7 @@ import ListingCard from '../components/ListingCard.jsx';
 import PriceHistorySection from '../components/PriceHistorySection.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import Signal from '../components/Signal.jsx';
+import { createPortal } from 'react-dom';
 import { TourSheet } from '../components/TourBar.jsx';
 import PriceSqFt from '../components/PriceSqFt.jsx';
 import { MAX_PICKS, useCompare, getVOWSession } from '../hooks/useListings.js';
@@ -80,16 +81,17 @@ function KeyFacts({ listing }) {
 }
 
 // Sold homes: the sold price and date are VOW data, so they are never shown here.
-function SoldSummaryCard({ address, isLease }) {
-  const msg = encodeURIComponent(`Hi Anirudha, I saw ${address} on Propedia.ca. It has ${isLease ? 'been leased' : 'sold'}. Can you help me find similar homes?`);
+function SoldSummaryCard({ listing, isLease }) {
+  const [asking, setAsking] = useState(false);
   return (
     <div style={{ ...card, borderTop:0 }}>
       <h2 style={{ fontSize:16, fontWeight:600, margin:'0 0 6px' }}>{isLease ? 'This home has been leased' : 'This home has sold'}</h2>
       <p style={{ fontSize:15, color:'var(--text-2)', lineHeight:1.6, margin:'0 0 14px' }}>{isLease ? 'Message us and we can help you find similar homes for lease.' : "Sold prices aren't shown on Propedia yet. Message us and we can help you find similar homes for sale."}</p>
-      <a href={`https://wa.me/16478035288?text=${msg}`} target="_blank" rel="noopener noreferrer"
-        style={{ display:'inline-flex', alignItems:'center', minHeight:44, padding:'0 18px', borderRadius:10, background:'#0F4C5C', color:'#fff', fontSize:15, fontWeight:700, textDecoration:'none' }}>
+      <button onClick={() => setAsking(true)} aria-haspopup="dialog"
+        style={{ display:'inline-flex', alignItems:'center', minHeight:44, padding:'0 18px', borderRadius:10, background:'#0F4C5C', color:'#fff', fontSize:15, fontWeight:700 }}>
         Ask about similar homes
-      </a>
+      </button>
+      {asking && createPortal(<TourSheet ask="similar" homes={[listing]} onClose={() => setAsking(false)}/>, document.body)}
     </div>
   );
 }
@@ -299,7 +301,7 @@ export default function ListingDetailPage() {
 
           {/* LEFT */}
           <div className="detail-main">
-            {isSold && <SoldSummaryCard address={address} isLease={isLease}/>}
+            {isSold && <SoldSummaryCard listing={listing} isLease={isLease}/>}
 
             {/* What the home is comes first, then the numbers */}
             <div style={{ ...card, borderTop:0 }}>

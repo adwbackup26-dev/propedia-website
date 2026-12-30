@@ -10,7 +10,7 @@ import TourBar from '../components/TourBar.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import { DEFAULT_FILTERS, useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
-import { SORT_OPTIONS, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText } from '../utils/urlFilters.js';
+import { SORT_OPTIONS, isHome, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText } from '../utils/urlFilters.js';
 import '../styles/listings.css';
 
 // ── Icons ────────────────────────────────────────────────────────────────────
@@ -94,16 +94,17 @@ function countActive(m) {
   return [
     m.propType !== 'res-sale',
     !!m.minPrice, !!m.maxPrice,
-    !!m.beds, !!m.baths, !!m.parking, m.entire && m.propType === 'res-rent',
+    !!m.beds, !!m.baths, !!m.parking, m.entire && m.propType === 'res-rent', !!m.minSize && isHome(m),
     m.structures.length > 0,
   ].filter(Boolean).length;
 }
 
 // ── Sort dropdown ─────────────────────────────────────────────────────────────
-function SortDropdown({ current, onChange }) {
+function SortDropdown({ current, onChange, homes }) {
+  const options = SORT_OPTIONS.filter(o => homes || !o.homesOnly);
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const opt = SORT_OPTIONS.find(o => o.id === current) || SORT_OPTIONS[0];
+  const opt = options.find(o => o.id === current) || options[0];
 
   useEffect(() => {
     const h = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
@@ -137,7 +138,7 @@ function SortDropdown({ current, onChange }) {
           borderRadius:10, boxShadow:'0 8px 24px rgba(20,33,61,.18)',
           minWidth:200, overflow:'hidden',
         }}>
-          {SORT_OPTIONS.map((o, i) => {
+          {options.map((o, i) => {
             const active = o.id === current;
             return (
               <div
@@ -148,7 +149,7 @@ function SortDropdown({ current, onChange }) {
                   display:'flex', alignItems:'center', gap:8,
                   background: active ? 'rgba(15,76,92,.1)' : 'transparent',
                   color: active ? '#0F4C5C' : 'var(--text-2)',
-                  borderBottom: i < SORT_OPTIONS.length - 1 ? '1px solid var(--line)' : 'none',
+                  borderBottom: i < options.length - 1 ? '1px solid var(--line)' : 'none',
                   fontWeight: active ? 600 : 400,
                 }}
               >
@@ -245,6 +246,7 @@ export default function ListingsPage() {
       baths:           m.baths,
       parking:         m.parking,
       entire:          m.entire && m.propType === 'res-rent' ? '1' : '',
+      minSize:         isHome(m) ? m.minSize : '',
       structures:      m.structures.join(','),
       propertySubType: '',   // structures supersedes legacy propertySubType
       sortBy:          sortOpt.sortBy,
@@ -382,7 +384,7 @@ export default function ListingsPage() {
                   <i className="ti ti-map-2" style={{ fontSize:14 }}/>Map
                 </button>
               </div>
-              <SortDropdown current={sortId} onChange={handleSort}/>
+              <SortDropdown homes={isHome(modalValues)} current={sortId} onChange={handleSort}/>
             </div>
           </div>
 

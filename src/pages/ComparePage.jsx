@@ -4,6 +4,7 @@ import ListingNotice from '../components/ListingNotice.jsx';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
+import { TourSheet } from '../components/TourBar.jsx';
 import { useCompare } from '../hooks/useListings.js';
 import { bedsText, formatAddress, propertyTypeLabel, daysListed } from '../utils/format.js';
 import '../styles/compare.css';
@@ -39,6 +40,8 @@ export default function ComparePage() {
   const { saved, toggleSave } = useCompare();
   const [homes, setHomes] = useState({});   // key → listing, or null if it could not be loaded
   const [copied, setCopied] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const loaded = keys.map(k => homes[k]).filter(Boolean);
 
   useEffect(() => {
     let live = true;
@@ -120,10 +123,8 @@ export default function ComparePage() {
                 </tbody>
               </table>
             </div>
-            <a className="cmp-btn" target="_blank" rel="noopener noreferrer"
-              href={`https://wa.me/16478035288?text=${encodeURIComponent(`Hi Anirudha, I'm comparing these homes on Propedia: ${window.location.href}`)}`}>
-              Ask about these homes
-            </a>
+            {loaded.length > 0 && <button className="cmp-btn" onClick={() => setAsking(true)} aria-haspopup="dialog">Ask about {loaded.length === 1 ? 'this home' : 'these homes'}</button>}
+            {asking && <TourSheet ask="compare" homes={loaded} onClose={() => setAsking(false)}/>}
           </>
         )}
         <p className="cmp-legal">

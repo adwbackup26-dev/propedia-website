@@ -14,6 +14,7 @@ export const PROP_TYPES = [
 const BEDS     = ['1', '2', '3', '4+'];
 const BATHS    = ['1', '2', '3+'];
 const PARKING  = ['0', '1', '2', '3+'];
+const SIZES    = [['', 'Any'], ['700', '700+'], ['1000', '1,000+'], ['1500', '1,500+'], ['2000', '2,000+'], ['2500', '2,500+']];
 export const STRUCTURES = ['Freehold', 'Detached', 'Semi-Detached', 'Townhouse', 'Condo']; // 'Basement / Lower Unit' hidden pending TRREB data
 
 export const DEFAULT_MODAL = {
@@ -24,6 +25,7 @@ export const DEFAULT_MODAL = {
   baths:      '',
   parking:    '',
   entire:     false,
+  minSize:    '',
   structures: [],
   place:      EMPTY_PLACE,
 };
@@ -133,6 +135,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
     !!local.baths,
     !!local.parking,
     local.entire && local.propType === 'res-rent',
+    !!local.minSize && local.propType.startsWith('res-'),
     local.structures.length > 0,
     !!local.place.label,
   ].filter(Boolean).length;
@@ -148,6 +151,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
   if (local.baths) appliedLabels.push({ key: 'baths', label: `${listText(local.baths)} bath${local.baths !== '1' ? 's' : ''}` });
   if (local.parking) appliedLabels.push({ key: 'parking', label: `${listText(local.parking)} parking` });
   if (local.entire && local.propType === 'res-rent') appliedLabels.push({ key: 'entire', label: 'Entire home' });
+  if (local.minSize && local.propType.startsWith('res-')) appliedLabels.push({ key: 'size', label: `${Number(local.minSize).toLocaleString('en-CA')}+ sq ft` });
   if (local.structures.length > 0) appliedLabels.push({ key: 'struct', label: local.structures.join(', ') });
 
   return (
@@ -260,6 +264,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                       else if (f.key === 'baths') newLocal = { ...local, baths:'' };
                       else if (f.key === 'parking') newLocal = { ...local, parking:'' };
                       else if (f.key === 'entire') newLocal = { ...local, entire:false };
+                      else if (f.key === 'size') newLocal = { ...local, minSize:'' };
                       else if (f.key === 'struct') newLocal = { ...local, structures:[] };
                       setLocal(newLocal);
                       onApply(newLocal);
@@ -344,6 +349,15 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
             <span style={lbl}>Bathrooms<span style={hint}>Choose one or more</span></span>
             <Choices label="Bathrooms" options={BATHS} value={local.baths} onChange={v => set({ baths: v })}/>
           </section>
+
+          {local.propType.startsWith('res-') && (
+            <section style={{ marginBottom:28 }}>
+              <span style={lbl}>Minimum size<span style={hint}>Square feet</span></span>
+              <div role="group" aria-label="Minimum size in square feet" style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+                {SIZES.map(([v, l]) => <button type="button" key={v} aria-pressed={local.minSize === v} onClick={() => set({ minSize: v })} style={chip(local.minSize === v)}>{l}</button>)}
+              </div>
+            </section>
+          )}
 
           {/* ── Parking ───────────────────────────────────────────────── */}
           <section style={{ marginBottom:28 }}>

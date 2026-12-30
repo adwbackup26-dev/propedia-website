@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { daysListed, listedDate } from '../utils/format.js';
 
-const card = { background:'#161719', borderRadius:10, border:'1px solid rgba(255,255,255,.06)', padding:'15px 17px', marginBottom:11 };
-const sh   = { fontSize:9, fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase', color:'rgba(255,255,255,.28)', marginBottom:13, paddingBottom:9, borderBottom:'1px solid rgba(255,255,255,.05)', display:'flex', alignItems:'center', gap:7 };
-const shI  = { fontSize:13, color:'#00B4A8' };
+const card = { borderTop:'1px solid var(--line)', padding:'26px 0' };
+const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:14 };
 
 // Facts only: no opinions about the seller, no guesses about negotiating room.
 function buildFacts(listing, areaCount) {
@@ -11,7 +10,7 @@ function buildFacts(listing, areaCount) {
   const isLease = listing.TransactionType === 'For Lease';
   const days = daysListed(listing);
   if (days != null) facts.push({
-    icon: '📅',
+    icon: 'ti-calendar',
     label: days === 0 ? 'Listed today' : `Listed ${days} day${days === 1 ? '' : 's'} ago`,
     sub: `First listed ${listedDate(listing)}`,
   });
@@ -19,13 +18,13 @@ function buildFacts(listing, areaCount) {
     const diff = listing.ListPrice - listing.OriginalListPrice;
     const pct = Math.abs(diff) / listing.OriginalListPrice * 100;
     facts.push({
-      icon: '🏷️',
+      icon: 'ti-tag',
       label: `Asking price ${diff < 0 ? 'reduced' : 'increased'} ${pct < 0.1 ? 'slightly' : pct.toFixed(1) + '%'}`,
       sub: `From $${listing.OriginalListPrice.toLocaleString('en-CA')} to $${listing.ListPrice.toLocaleString('en-CA')}`,
     });
   }
   if (areaCount > 0) facts.push({
-    icon: '📍',
+    icon: 'ti-map-pin',
     label: `${areaCount.toLocaleString('en-CA')} ${areaCount === 1 ? 'home' : 'homes'} for ${isLease ? 'lease' : 'sale'} nearby`,
     sub: `Same postal area (${listing.PostalCode.replace(/\s/g, '').slice(0, 3).toUpperCase()})`,
   });
@@ -50,14 +49,14 @@ export default function Signal({ listing }) {
 
   return (
     <div style={card}>
-      <div style={sh}><i className="ti ti-bolt" style={shI}/>Market facts</div>
+      <h2 style={sh}>Market facts</h2>
       <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
         {signals.map((s, i) => (
-          <div key={i} style={{ display:'flex', alignItems:'center', gap:12, padding:'10px 12px', background:'rgba(255,255,255,.03)', borderRadius:8, border:'1px solid rgba(255,255,255,.06)' }}>
-            <div style={{ fontSize:22, flexShrink:0, width:32, textAlign:'center' }}>{s.icon}</div>
+          <div key={i} style={{ display:'flex', alignItems:'center', gap:12, padding:'6px 0' }}>
+            <i className={`ti ${s.icon}`} style={{ fontSize:22, color:'#0F4C5C', margin:'0 4px' }} aria-hidden="true"/>
             <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontSize:13, fontWeight:600, color:'rgba(255,255,255,.9)', marginBottom:2 }}>{s.label}</div>
-              <div style={{ fontSize:11, color:'rgba(255,255,255,.4)' }}>{s.sub}</div>
+              <div style={{ fontSize:14, fontWeight:600, color:'var(--ink)', marginBottom:2 }}>{s.label}</div>
+              <div style={{ fontSize:14, color:'var(--text-2)' }}>{s.sub}</div>
             </div>
           </div>
         ))}

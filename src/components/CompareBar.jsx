@@ -16,8 +16,8 @@ export default function CompareBar({ saved, onRemove, onClear }) {
   };
 
   return (
-    <div className={`compare-bar${isVisible ? ' visible' : ''}`} role="complementary" aria-label="Compare properties" aria-live="polite">
-      <span style={{ fontSize:10, fontWeight:600, color:'var(--text-4)', letterSpacing:'.08em', textTransform:'uppercase', flexShrink:0 }}>
+    <div className={`compare-bar${isVisible ? ' visible' : ''}`} role="complementary" aria-label="Compare properties" aria-live="polite" style={isVisible ? undefined : { visibility:'hidden' }}>
+      <span style={{ fontSize:12, fontWeight:600, color:'var(--text-4)', flexShrink:0 }}>
         Compare {saved.length}/5
       </span>
 
@@ -25,11 +25,11 @@ export default function CompareBar({ saved, onRemove, onClear }) {
         {saved.map(l => {
           const addr = l.UnparsedAddress || `${l.StreetNumber} ${l.StreetName}`;
           return (
-            <div key={l.ListingKey} style={{ display:'flex', alignItems:'center', gap:8, background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.1)', borderRadius:7, padding:'5px 9px', flexShrink:0 }}>
+            <div key={l.ListingKey} style={{ display:'flex', alignItems:'center', gap:8, background:'var(--cream)', border:'1px solid var(--line)', borderRadius:7, padding:'5px 9px', flexShrink:0 }}>
               <Photo listingKey={l.ListingKey} style={{ width:38, height:28, borderRadius:4, flexShrink:0 }}/>
               <div style={{ minWidth:0 }}>
-                <div style={{ fontSize:11, fontWeight:500, color:'#fff' }}>{formatPrice(l.ListPrice)}</div>
-                <div style={{ fontSize:10, color:'var(--text-4)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', maxWidth:100 }}>{l.City}</div>
+                <div style={{ fontSize:12, fontWeight:500, color:'var(--ink)' }}>{formatPrice(l.ListPrice)}</div>
+                <div style={{ fontSize:12, color:'var(--text-4)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', maxWidth:100 }}>{l.City}</div>
               </div>
               <button onClick={() => onRemove(l)} style={{ background:'none', border:'none', color:'var(--text-4)', fontSize:16, lineHeight:1, padding:'0 3px', cursor:'pointer' }} aria-label={`Remove ${addr}`}>×</button>
             </div>
@@ -38,7 +38,7 @@ export default function CompareBar({ saved, onRemove, onClear }) {
       </div>
 
       {saved.length > 0 && (
-        <button onClick={onClear} style={{ fontSize:11, color:'var(--text-4)', flexShrink:0, transition:'color .15s' }}
+        <button onClick={onClear} style={{ fontSize:12, color:'var(--text-4)', flexShrink:0, transition:'color .15s' }}
           onMouseEnter={e => e.currentTarget.style.color = 'var(--text-2)'}
           onMouseLeave={e => e.currentTarget.style.color = 'var(--text-4)'}>
           Clear all

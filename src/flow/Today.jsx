@@ -6,8 +6,10 @@ import { AddButton, ContactButtons, Header, Icon, TaskRow, useSheet } from './ui
 
 export default function Today() {
   const s = useStore(), show = useSheet(), go = useNavigate(), { today } = s;
-  const fresh = s.leads.filter(l => l.stage === 'new').sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-  const due = s.leads.filter(l => isActive(l) && l.stage !== 'new' && l.nextDate && l.nextDate <= today).sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+  // New people, and people he already knows who sent another request from the website
+  const since = l => l.asked || l.createdAt || '';
+  const fresh = s.leads.filter(l => l.stage === 'new' || (l.asked && isActive(l))).sort((a, b) => since(b).localeCompare(since(a)));
+  const due = s.leads.filter(l => isActive(l) && l.stage !== 'new' && !l.asked && l.nextDate && l.nextDate <= today).sort((a, b) => a.nextDate.localeCompare(b.nextDate));
   const noNext = s.leads.filter(l => isActive(l) && l.stage !== 'new' && !l.nextDate).length;
   const { timed, todo } = dayItems(s.events, today, today);
   const ask = openShowings(s.events, today, s.clock);
@@ -25,9 +27,11 @@ export default function Today() {
       {empty && <div className="empty"><h2>Bring your leads in</h2><p>Choose the backup file from your current InstantFlow, or tap + to add a lead.</p><Link className="btn gold" to="/settings">Bring in my backup</Link></div>}
       <div className="today__a">
         {fresh.map(l => <section className="newlead" key={l.id}>
-          <div className="row"><span className="tag tag--new">New lead, {ago(l.createdAt)}</span><b>{typeName(l.type)}</b></div>
-          <Link to={`/leads/${l.id}`}><h2>{l.name}</h2><p>{needsText(l) || 'No details yet'}</p></Link>
+          <div className="row"><span className="tag tag--new">{l.stage === 'new' ? 'New lead' : 'Asked again'}, {ago(since(l))}</span><b>{typeName(l.type)}</b></div>
+          <Link to={`/leads/${l.id}`}><h2>{l.name}</h2><p>{l.asked ? [l.askedText, needsText(l)].filter(Boolean).join('. ') : needsText(l) || 'No details yet'}</p></Link>
+          {l.homesLink && <a className="textlink" href={l.homesLink} target="_blank" rel="noreferrer">See the homes they picked</a>}
           <ContactButtons lead={l} />
+          {l.asked && l.stage !== 'new' && <button className="textlink" onClick={() => s.saveLead(l.id, { asked: '' })}>I have replied</button>}
         </section>)}
         <section>
           <h2>Follow up today</h2>

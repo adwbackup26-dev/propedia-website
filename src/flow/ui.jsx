@@ -124,6 +124,7 @@ function AfterContact({ lead, how, close }) {
     const what = how === 'call' ? (res === 'talked' ? 'Talked on the phone' : 'Called, no answer') : DONE[how];
     const patch = { nextStep: v.nextStep, ...(v.nextDate ? { nextDate: v.nextDate } : {}) };
     if (lead.stage === 'new' && res !== 'none') patch.stage = 'contacted';
+    if (lead.asked && res !== 'none') patch.asked = '';
     s.saveLead(lead.id, patch, v.note.trim() ? `${what}: ${v.note.trim()}` : what);
     s.say(v.nextDate ? `Saved. Next follow-up ${shortDay(v.nextDate)}.` : 'Saved.'); close();
   }

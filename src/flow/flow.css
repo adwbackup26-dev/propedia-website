@@ -93,6 +93,8 @@ small { font-size: 13px; }
 .note { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin: 8px 0; }
 .log li { display: flex; gap: 12px; padding: 7px 0; } .log time { width: 88px; flex-shrink: 0; font-size: 13px; color: var(--text-2); padding-top: 1px; } .log span { overflow-wrap: anywhere; min-width: 0; }
 .ends { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; }
+.home { display: flex; align-items: center; min-height: 48px; color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; overflow-wrap: anywhere; }
+.newlead .textlink { margin-top: -6px; } .newlead .touch + .textlink { margin: 4px 0 -8px; }
 
 /* To-dos and calendar */
 .tick { width: 44px; min-height: 46px; display: grid; place-items: center start; flex-shrink: 0; cursor: pointer; position: relative; }

@@ -63,9 +63,9 @@ export function LeadPage() {
   function stage(k) {
     if (k === l.stage) return;
     if (k === 'closed') return show('close', { lead: l });
-    s.saveLead(id, { stage: k }, `Moved to ${stageName(k)}`);
+    s.saveLead(id, { stage: k, ...(l.asked && k !== 'new' ? { asked: '' } : {}) }, `Moved to ${stageName(k)}`);
   }
-  const need = [[l.type === 'sell' ? 'Asking price' : isRental(l) ? 'Monthly rent' : 'Budget', budgetText(l).replace(' a month', '')], ['Beds', l.beds], ['Baths', l.baths], [l.type === 'sell' || l.type === 'landlord' ? 'Property' : 'Areas', l.area], [l.type === 'sell' || l.type === 'landlord' ? 'Ready from' : 'Move-in', fullDate(l.moveDate)], ['Came from', l.source], ['Phone', l.phone], ['Email', l.email]].filter(x => x[1]);
+  const need = [[l.type === 'sell' ? 'Asking price' : isRental(l) ? 'Monthly rent' : 'Budget', budgetText(l).replace(' a month', '')], ['Beds', l.beds], ['Baths', l.baths], [l.type === 'sell' || l.type === 'landlord' ? 'Property' : 'Areas', l.area], [l.type === 'sell' || l.type === 'landlord' ? 'Ready from' : 'Move-in', fullDate(l.moveDate)], ['Came from', l.source], ['Phone', l.phone], ['Email', l.email], ['Wants a reply by', l.replyBy], ['Marketing emails', l.emailOk && `Agreed ${fullDate(iso(new Date(l.emailOkAt)))}`]].filter(x => x[1]);
   return <>
     <Header title={l.name} sub={`${typeName(l.type)}, added ${fullDate(iso(new Date(l.createdAt || Date.now())))}`} back={['/leads', 'All leads']}>
       <button className="head__icon" aria-pressed={!!l.starred} aria-label="Star this lead" onClick={() => s.saveLead(id, { starred: !l.starred })}><Icon n="star" fill={l.starred} /></button><button className="head__btn" onClick={() => show('lead', { lead: l })}>Edit</button></Header>
@@ -79,6 +79,8 @@ export function LeadPage() {
             <div className="next__b">{(l.nextDate || l.nextStep) && <button className="btn gold" onClick={() => { s.saveLead(id, { nextStep: '', nextDate: '' }, `Done: ${l.nextStep || 'follow up'}`); show('next', { lead: { ...l, nextStep: '', nextDate: '' } }); }}>Done</button>}<button className="btn line" onClick={() => show('next', { lead: l })}>{l.nextDate || l.nextStep ? 'Change' : 'Set'}</button></div></section>}
         <section><h2>Details</h2>{need.length ? <dl className="facts">{need.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl> : <p className="quiet">Nothing saved yet. Tap Edit to add details.</p>}
           {l.needs && <p className="para">{l.needs}</p>}{l.notes && <p className="para">{l.notes}</p>}</section>
+        {l.homes?.length > 0 && <section><div className="row"><h2>Homes picked on Propedia</h2>{l.homesLink && <a className="textlink" href={l.homesLink} target="_blank" rel="noreferrer">Open latest list</a>}</div>
+          <ul className="list">{l.homes.map(h => <li key={h.key}><a className="home" href={`https://propedia.ca/listing/${h.key}`} target="_blank" rel="noreferrer">{h.text}</a></li>)}</ul></section>}
         {earn > 0 && <section><h2>{l.stage === 'closed' ? 'You earned' : 'If this closes'}</h2><p className="earn">{money(earn)}</p><p className="quiet">Your {s.rates.split}% after the brokerage’s share, plus HST.</p></section>}
       </div>
       <div className="one__b">

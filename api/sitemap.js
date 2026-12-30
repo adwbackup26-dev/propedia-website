@@ -1,6 +1,7 @@
 // /sitemap.xml: tells Google which pages exist. Main pages plus the newest homes shown on the site.
 
 import { odata } from '../lib/trreb.js';
+import { QUESTIONS } from '../qna/questions.js';
 
 const PAGE = 1000, PAGES = 5;
 
@@ -12,7 +13,8 @@ export default async function handler(req, res) {
   const homes = [...new Map(parts.flat().map(l => [l.ListingKey, l])).values()];
 
   const day  = t => { const d = new Date(t || NaN); return Number.isNaN(d.getTime()) ? '' : `<lastmod>${d.toISOString().slice(0, 10)}</lastmod>`; };
-  const urls = ['', 'map', 'anirudha', 'businesscard', 'privacy', 'terms'].map(p => `<url><loc>https://propedia.ca/${p}</loc></url>`)
+  const urls = ['', 'map', 'anirudha', 'businesscard', 'privacy', 'terms', 'qna'].map(p => `<url><loc>https://propedia.ca/${p}</loc></url>`)
+    .concat(QUESTIONS.map(x => `<url><loc>https://propedia.ca/qna/${x.slug}</loc><lastmod>${x.updated}</lastmod></url>`))
     .concat(homes.map(l => `<url><loc>https://propedia.ca/listing/${encodeURIComponent(l.ListingKey)}</loc>${day(l.ModificationTimestamp)}</url>`));
 
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');

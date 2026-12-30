@@ -32,17 +32,22 @@ export function locate(listing, token) {
       const point = (f, exact) => ({ lat: f.center[1], lng: f.center[0], exact });
       let f = address ? await ask(address, 'address', token) : null;
       if (f && f.relevance < 0.6) f = null;
-      // Streets repeat across Ontario, so a match must be in the listing's own postal area.
-      // When Mapbox does not say which postal area it found, check the distance instead.
+      const city   = (listing.UnparsedAddress || '').split(',')[1]?.trim().toLowerCase();
+      const inCity = g => !!g && !!city && `, ${g.place_name.toLowerCase()},`.includes(`, ${city},`);
+
+      // Best case: street, and the postal area Mapbox found, both agree with the listing
       const found = f?.place_name?.match(/\b([A-Z]\d[A-Z])\s?\d[A-Z]\d\b/)?.[1];
       if (found && found === postal.slice(0, 3)) return point(f, true);
+
       let p = postal.length === 6 ? await ask(`${postal.slice(0, 3)} ${postal.slice(3)}`, 'postcode', token) : null;
       // For a postal code it does not know, Mapbox returns a similar one from another city
       if (p && !p.place_name.toUpperCase().startsWith(postal.slice(0, 3))) p = null;
-      if (p) return f && km(f.center, p.center) < 3 ? point(f, true) : point(p, false);
-      // Some listings have a typo in the postal code: accept the street if the city is right
-      const city = (listing.UnparsedAddress || '').split(',')[1]?.trim().toLowerCase();
-      return f && city && f.place_name.toLowerCase().includes(`, ${city},`) ? point(f, true) : null;
+      if (f && p && km(f.center, p.center) < 3) return point(f, true);
+      // They disagree. Some listings have a typo in the postal code (a Hamilton code on a Milton
+      // home), so the street wins if only it is in the right city. Toronto has streets with the
+      // same name in different districts, so if both are in the city the postal code wins.
+      if (inCity(f) && !inCity(p)) return point(f, true);
+      return p ? point(p, false) : null;
     })().catch(() => { cache.delete(id); return null; }));
   }
   return cache.get(id);

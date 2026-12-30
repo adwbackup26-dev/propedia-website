@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     when:    [lines(body.days), lines(body.times)].filter(Boolean).join(' / '),
     note:    text(body.note, 300),
     consent: body.marketing === true,
-    source:  `Tour request (${keys.length} home${keys.length === 1 ? '' : 's'})`,
+    source:  body.ask === true ? 'Is it available? (1 home)' : `Tour request (${keys.length} home${keys.length === 1 ? '' : 's'})`,
   }, 'api/tour');
   return saved ? res.status(200).json({ success: true }) : res.status(502).json({ error: 'not saved' });
 }

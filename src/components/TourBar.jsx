@@ -18,11 +18,11 @@ const homesText = n => `${n} home${n === 1 ? '' : 's'}`;
 const priceText = l => `${formatPrice(l.ListPrice)}${l.TransactionType === 'For Lease' ? '/month' : ''}`;
 
 // One link instead of a long list. A single home links straight to its own page.
-export function tourMessage(homes, link, { name, days, times, note }) {
+export function tourMessage(homes, link, { name, days, times, note }, ask) {
   const when = [days.join(', '), times.join(', ')].filter(Boolean).join(' / ');
   const one  = homes.length === 1;
   return [
-    `Hi Anirudha${name.trim() ? `, I'm ${name.trim()}` : ''}. I'd like to tour ${one ? 'this home' : `these ${homes.length} homes`}:\n${one ? `https://propedia.ca/listing/${homes[0].ListingKey}` : link}`,
+    `Hi Anirudha${name.trim() ? `, I'm ${name.trim()}` : ''}. ${ask ? "I'm interested in" : "I'd like to tour"} ${one ? 'this home' : `these ${homes.length} homes`}:\n${one ? `https://propedia.ca/listing/${homes[0].ListingKey}` : link}`,
     [when && `Best times for me: ${when}`, note.trim() && `Note: ${note.trim()}`].filter(Boolean).join('\n'),
     one ? 'Is it available?' : 'Are they available?',
   ].filter(Boolean).join('\n\n');
@@ -54,7 +54,8 @@ function Field({ id, label, error, ...input }) {
   );
 }
 
-export function TourSheet({ homes, onRemove, onClose }) {
+// ask: opened from "Is it available?" on one home's page
+export function TourSheet({ homes, onRemove, onClose, ask = false }) {
   const [f, setF] = useState({ name: '', phone: '', email: '', contact: 'whatsapp', days: [], times: [], note: '', marketing: false, tour_check: '' });
   const [errors, setErrors] = useState({});
   const [state, setState]   = useState('form');   // form, saving, sent, failed
@@ -63,7 +64,7 @@ export function TourSheet({ homes, onRemove, onClose }) {
   useEffect(() => { if (!homes.length) onClose(); }, [homes.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { link } = useShareLink(homes);
-  const message  = encodeURIComponent(tourMessage(homes, link, f));
+  const message  = encodeURIComponent(tourMessage(homes, link, f, ask));
   const whatsapp = `https://wa.me/${PHONE}?text=${message}`;
   const sms      = `sms:+${PHONE}?&body=${message}`;
   const first    = f.name.trim().split(/\s+/)[0];
@@ -80,7 +81,7 @@ export function TourSheet({ homes, onRemove, onClose }) {
     setState('saving');
     const ok = await fetch('/api/tour', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...f, keys: homes.map(l => l.ListingKey), homes: homes.map(l => `${formatAddress(l)} (${priceText(l)})`).join('; ') }),
+      body: JSON.stringify({ ...f, ask, keys: homes.map(l => l.ListingKey), homes: homes.map(l => `${formatAddress(l)} (${priceText(l)})`).join('; ') }),
     }).then(r => r.ok).catch(() => false);
     setState(ok ? 'sent' : 'failed');
     if (!ok || f.contact === 'email') return;
@@ -95,7 +96,7 @@ export function TourSheet({ homes, onRemove, onClose }) {
       <Sheet title={state === 'sent' ? 'We have your request' : 'Please send it another way'} onClose={onClose}>
         <div className="tour-body tour-done" role="status">
           {state === 'sent'
-            ? <p>Thank you, {first}. Anirudha will check which homes are available and reply by {text ? 'text' : f.contact === 'email' ? 'email' : 'WhatsApp'} to set a time.</p>
+            ? <p>Thank you, {first}. Anirudha will check {homes.length === 1 ? 'if the home is' : 'which homes are'} available and reply by {text ? 'text' : f.contact === 'email' ? 'email' : 'WhatsApp'} to set a time.</p>
             : <p>Sorry, we couldn't save your request, so Anirudha has not seen it yet. Please send it to him directly. Your message is ready.</p>}
           {(state === 'failed' || f.contact !== 'email') && <>
             {state === 'sent' && <p>{text ? 'Your text message' : 'WhatsApp'} should open now, with your message ready. Press send there to start the chat.</p>}
@@ -109,7 +110,7 @@ export function TourSheet({ homes, onRemove, onClose }) {
   }
 
   return (
-    <Sheet title={`Book a tour of ${homesText(homes.length)}`} onClose={onClose}>
+    <Sheet title={ask ? 'Is it available?' : `Book a tour of ${homesText(homes.length)}`} onClose={onClose}>
       <form className="tour-form" onSubmit={submit} noValidate>
         <div className="tour-body">
           <ol className="tour-homes">
@@ -117,7 +118,7 @@ export function TourSheet({ homes, onRemove, onClose }) {
               <li key={l.ListingKey}>
                 <Photo listingKey={l.ListingKey} style={{ width: 68, height: 50, borderRadius:10, flexShrink: 0 }}/>
                 <span><strong>{priceText(l)}</strong>{formatAddress(l)}{l.ListOfficeName && <em>{l.ListOfficeName}</em>}</span>
-                <button type="button" onClick={() => onRemove(l)} aria-label={`Remove ${formatAddress(l)}`}>×</button>
+                {onRemove && <button type="button" onClick={() => onRemove(l)} aria-label={`Remove ${formatAddress(l)}`}>×</button>}
               </li>
             ))}
           </ol>
@@ -141,8 +142,8 @@ export function TourSheet({ homes, onRemove, onClose }) {
           <p className="tour-small">We use your details to arrange this tour. 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · 647-803-5288 · adwpande@gmail.com · <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
         </div>
         <footer>
-          <button type="submit" className="available-btn" disabled={state === 'saving'}>{state === 'saving' ? 'Sending…' : 'Send tour request'}</button>
-          <p>We confirm which homes are available and the time.</p>
+          <button type="submit" className="available-btn" disabled={state === 'saving'}>{state === 'saving' ? 'Sending…' : ask ? 'Ask Anirudha' : 'Send tour request'}</button>
+          <p>{ask ? 'We check if it is available and offer you a time to see it.' : 'We confirm which homes are available and the time.'}</p>
         </footer>
       </form>
     </Sheet>

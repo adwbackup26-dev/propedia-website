@@ -71,6 +71,7 @@ export default function ComparePage() {
   return (
     <div className="cmp-page">
       <header className="cmp-head">
+        <Link to="/" className="wordmark">Propedia</Link>
         {/* Go back to the same search if they came from one */}
         <button className="cmp-back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}>← Back to homes</button>
         {keys.length > 1 && <button className="cmp-copy" onClick={copy} aria-live="polite">{copied ? 'Link copied' : 'Copy link to share'}</button>}
@@ -120,13 +121,13 @@ export default function ComparePage() {
             </div>
             <a className="cmp-btn" target="_blank" rel="noopener noreferrer"
               href={`https://wa.me/16478035288?text=${encodeURIComponent(`Hi Anirudha, I'm comparing these homes on Propedia: ${window.location.href}`)}`}>
-              Ask Anirudha about these homes
+              Ask about these homes
             </a>
           </>
         )}
         <p className="cmp-legal">
           Listing data provided by TRREB through PropTx. Deemed reliable but not guaranteed, so confirm details before you decide.
-          Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+          Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/anirudha">About Anirudha</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
         </p>
       </main>
     </div>

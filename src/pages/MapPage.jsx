@@ -17,7 +17,7 @@ import '../styles/map.css';
 
 const GTA = { center: [43.7, -79.5], zoom: 10 };
 const MAX_HOMES = 200;
-const SHAPE = { color: '#2BD4C7', weight: 3, fillColor: '#2BD4C7', fillOpacity: 0.12 };
+const SHAPE = { color: '#0F4C5C', weight: 3, fillColor: '#0F4C5C', fillOpacity: 0.12 };
 
 const shortPrice = n => (!n ? '–' : n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 2).replace(/\.?0+$/, '')}M` : n >= 1e4 ? `$${Math.round(n / 1e3)}K` : `$${n.toLocaleString('en-CA')}`);
 const specs = l => [l.BedroomsTotal != null && `${l.BedroomsTotal} bed`, l.BathroomsTotalInteger != null && `${l.BathroomsTotalInteger} bath`, propertyTypeLabel(l.PropertySubType)].filter(Boolean).join(' · ');
@@ -75,7 +75,7 @@ export default function MapPage() {
     map.current = m;
     m.attributionControl.setPrefix(false);
     L.control.zoom({ position: 'topright' }).addTo(m);
-    L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}@2x?access_token=${token}`, {
+    L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/light-v11/tiles/512/{z}/{x}/{y}@2x?access_token=${token}`, {
       tileSize: 512, zoomOffset: -1, minZoom: 5, maxZoom: 19,
       attribution: '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <a href="https://www.mapbox.com/map-feedback/">Improve this map</a>',
     }).addTo(m);
@@ -212,6 +212,7 @@ export default function MapPage() {
   return (
     <div className="mp-page">
       <header className="mp-bar">
+        <Link to="/" className="wordmark">Propedia</Link>
         <Link to={`/${window.location.search}`} className="mp-btn"><i className="ti ti-list" aria-hidden="true"/>List</Link>
         <PlaceSearch value={modal.place.label} onPick={place => apply({ ...modal, place })}/>
         <button className="mp-btn" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog"><i className="ti ti-adjustments-horizontal" aria-hidden="true"/>Filters</button>

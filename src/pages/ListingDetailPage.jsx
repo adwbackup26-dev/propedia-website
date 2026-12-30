@@ -9,7 +9,6 @@ import PriceHistorySection from '../components/PriceHistorySection.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import Signal from '../components/Signal.jsx';
 import PriceSqFt from '../components/PriceSqFt.jsx';
-import propediaLogo from '/ITERATION-LOGO.png';
 import { useCompare, getVOWSession } from '../hooks/useListings.js';
 import { formatPrice, formatAddress, propertyTypeLabel, mortgagePayment } from '../utils/format.js';
 import '../styles/listings.css';
@@ -21,12 +20,11 @@ async function getMapboxToken() {
   return _mapboxToken;
 }
 
-const card = { background:'#161719', borderRadius:10, border:'1px solid rgba(255,255,255,.06)', padding:'15px 17px', marginBottom:11 };
-const sh   = { fontSize:9, fontWeight:600, letterSpacing:'.12em', textTransform:'uppercase', color:'rgba(255,255,255,.28)', marginBottom:13, paddingBottom:9, borderBottom:'1px solid rgba(255,255,255,.05)', display:'flex', alignItems:'center', gap:7 };
-const shI  = { fontSize:13, color:'#00B4A8' };
+const card = { borderTop:'1px solid var(--line)', padding:'26px 0' };
+const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:14 };
 const fmtM = n => '$' + Math.round(n).toLocaleString() + '/mo';
 const fmt  = p => p >= 1e6 ? '$' + (p/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M' : '$' + Math.round(p).toLocaleString();
-const BG   = ['#1A2A26','#24221C','#182230','#2C1E1E','#1E2818','#281C28','#16203A','#2C2218'];
+const BG   = ['#F7F1E6'];
 
 // Monthly cost calculator. Every figure comes from the visitor: we don't suggest a
 // rate, rental income or running costs, because those vary by buyer and by home.
@@ -44,44 +42,44 @@ function Calculator({ price }) {
   const mortgage = downAmt >= price ? 0 : rateOk ? mortgagePayment(price-downAmt, r, amort) : null;
   const extras   = Object.values(costs).reduce((s,v)=>s+num(v), 0);
   const tooLow   = downAmt < minDown;
-  const inp = { width:'100%', height:44, boxSizing:'border-box', background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.2)', borderRadius:7, padding:'0 12px', fontSize:16, color:'#fff', fontFamily:'inherit' };
-  const lbl = { fontSize:12, color:'rgba(255,255,255,.65)', display:'block', marginBottom:5 };
+  const inp = { width:'100%', height:44, boxSizing:'border-box', background:'#fff', border:'1px solid var(--border-md)', borderRadius:10, padding:'0 12px', fontSize:16, color:'var(--ink)', fontFamily:'inherit' };
+  const lbl = { fontSize:14, color:'var(--text-2)', display:'block', marginBottom:5 };
   const field = (id, label, value, set, ph) => (
     <div key={id}><label htmlFor={id} style={lbl}>{label}</label>
       <input id={id} type="number" inputMode="decimal" min="0" value={value} placeholder={ph} onChange={e=>set(e.target.value)} style={inp}/></div>
   );
   return (
     <div style={card}>
-      <div style={sh}>Monthly cost calculator</div>
+      <h2 style={sh}>Monthly cost calculator</h2>
       <div style={{ display:'flex', gap:6, marginBottom:12, flexWrap:'wrap' }}>
         {[5,10,15,20,25].map(p => { const on = Math.abs(downPct-p) < 0.05; return (
-          <button key={p} type="button" onClick={()=>setDown(String(Math.round(price*p/100)))} aria-pressed={on} aria-label={`${p}% down`} style={{ flex:'1 0 52px', minHeight:40, border:`1.5px solid ${on?'#00B4A8':'rgba(255,255,255,.2)'}`, borderRadius:20, fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit', background:on?'#00B4A8':'transparent', color:on?'#06201E':'rgba(255,255,255,.7)' }}>{p}%</button>
+          <button key={p} type="button" onClick={()=>setDown(String(Math.round(price*p/100)))} aria-pressed={on} aria-label={`${p}% down`} style={{ flex:'1 0 52px', minHeight:40, border:`1.5px solid ${on?'#0F4C5C':'var(--line)'}`, borderRadius:20, fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:'inherit', background:on?'#0F4C5C':'transparent', color:on?'#fff':'var(--text-2)' }}>{p}%</button>
         ); })}
       </div>
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))', gap:12 }}>
         {field('calc-down', `Down payment ($), ${downPct.toFixed(1)}%`, down, setDown)}
         {field('calc-rate', 'Your mortgage rate (%)', rate, setRate, 'From your lender')}
         <div><label htmlFor="calc-amort" style={lbl}>Amortization</label>
-          <select id="calc-amort" value={amort} onChange={e=>setAmort(+e.target.value)} style={{ ...inp, background:'#23252A' }}>
+          <select id="calc-amort" value={amort} onChange={e=>setAmort(+e.target.value)} style={inp}>
             {[15,20,25,30].map(y=><option key={y} value={y}>{y} years</option>)}
           </select></div>
       </div>
-      {tooLow && <p style={{ fontSize:12, color:'#F59E0B', margin:'10px 0 0', lineHeight:1.5 }}>The usual minimum down payment on a {fmt(price)} home is {fmt(minDown)} ({(minDown/price*100).toFixed(1)}%). Please confirm with your lender.</p>}
+      {tooLow && <p style={{ fontSize:14, color:'#14213D', margin:'10px 0 0', lineHeight:1.5 }}>The usual minimum down payment on a {fmt(price)} home is {fmt(minDown)} ({(minDown/price*100).toFixed(1)}%). Please confirm with your lender.</p>}
       <p style={{ ...lbl, margin:'16px 0 8px' }}>Other monthly costs, if you know them (optional)</p>
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))', gap:12 }}>
         {[['tax','Property tax ($)'],['ins','Home insurance ($)'],['fees','Condo fees or upkeep ($)'],['util','Utilities ($)']].map(([k,l]) =>
           field(`calc-${k}`, l, costs[k], v=>setCosts(c=>({ ...c, [k]:v }))))}
       </div>
-      <div style={{ borderTop:'1px solid rgba(255,255,255,.12)', marginTop:16, paddingTop:14 }} aria-live="polite">
+      <div style={{ borderTop:'1px solid var(--line)', marginTop:16, paddingTop:14 }} aria-live="polite">
         {mortgage == null
-          ? <p style={{ fontSize:14, color:'rgba(255,255,255,.75)', margin:0 }}>Enter your mortgage rate to see the monthly cost.</p>
+          ? <p style={{ fontSize:14, color:'var(--text-2)', margin:0 }}>Enter your mortgage rate to see the monthly cost.</p>
           : <>
-              <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, color:'rgba(255,255,255,.65)', marginBottom:6 }}><span>Mortgage payment</span><span>{fmtM(mortgage)}</span></div>
-              {extras > 0 && <div style={{ display:'flex', justifyContent:'space-between', fontSize:13, color:'rgba(255,255,255,.65)', marginBottom:6 }}><span>Other costs you entered</span><span>{fmtM(extras)}</span></div>}
+              <div style={{ display:'flex', justifyContent:'space-between', fontSize:14, color:'var(--text-2)', marginBottom:6 }}><span>Mortgage payment</span><span>{fmtM(mortgage)}</span></div>
+              {extras > 0 && <div style={{ display:'flex', justifyContent:'space-between', fontSize:14, color:'var(--text-2)', marginBottom:6 }}><span>Other costs you entered</span><span>{fmtM(extras)}</span></div>}
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', fontWeight:600 }}><span style={{ fontSize:14 }}>Monthly cost</span><span style={{ fontSize:20 }}>{fmtM(mortgage+extras)}</span></div>
             </>}
       </div>
-      <p style={{ fontSize:12, color:'rgba(255,255,255,.5)', margin:'12px 0 0', lineHeight:1.6 }}>
+      <p style={{ fontSize:14, color:'var(--text-2)', margin:'12px 0 0', lineHeight:1.6 }}>
         Based only on the numbers you enter. Assumes a fixed rate compounded twice a year. {downPct < 20 ? 'With less than 20% down, mortgage default insurance is usually added and is not included here. ' : ''}Not financial advice.
       </p>
     </div>
@@ -95,19 +93,19 @@ function PropertyMap({ listing }) {
   React.useEffect(() => {
     if (!lat || !lng) return;
     getMapboxToken().then(tok => {
-      if (tok) setMapUrl(`https://api.mapbox.com/styles/v1/mapbox/dark-v11/static/pin-s+00B4A8(${lng},${lat})/${lng},${lat},14,0/800x280?access_token=${tok}`);
+      if (tok) setMapUrl(`https://api.mapbox.com/styles/v1/mapbox/light-v11/static/pin-s+0F4C5C(${lng},${lat})/${lng},${lat},14,0/800x280?access_token=${tok}`);
     });
   }, [lat, lng]);
   return (
     <div style={card}>
-      <div style={sh}>Property location</div>
+      <h2 style={sh}>Location</h2>
       {/* No map picture is shown unless TRREB gives real coordinates */}
       {mapUrl && <img src={mapUrl} alt={`Map showing ${formatAddress(listing)}`} style={{ width:'100%', height:240, objectFit:'cover', display:'block', borderRadius:8, marginBottom:10 }} loading="lazy"/>}
-      <p style={{ fontSize:13, color:'rgba(255,255,255,.7)', margin:'0 0 10px' }}>{formatAddress(listing)}</p>
+      <p style={{ fontSize:14, color:'var(--text-2)', margin:'0 0 10px' }}>{formatAddress(listing)}</p>
       <a href={`https://www.google.com/maps/search/${encodeURIComponent([listing.UnparsedAddress, listing.City, listing.PostalCode].filter(Boolean).join(', '))}`}
         target="_blank" rel="noopener noreferrer"
-        style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:44, borderRadius:8, textDecoration:'none', background:'rgba(0,180,168,.15)', border:'1px solid #00B4A8', color:'#00B4A8', fontSize:13, fontWeight:600 }}>
-        See schools, transit and shops on Google Maps →
+        style={{ display:'flex', alignItems:'center', justifyContent:'center', minHeight:44, borderRadius:8, textDecoration:'none', background:'#fff', border:'1.5px solid #0F4C5C', color:'#0F4C5C', fontSize:14, fontWeight:600 }}>
+        See schools, transit and shops on Google Maps
       </a>
     </div>
   );
@@ -115,17 +113,22 @@ function PropertyMap({ listing }) {
 
 function KeyFacts({ listing }) {
   const rows = [
+    ['Bedrooms',       listing.BedroomsTotal || null],
+    ['Bathrooms',      listing.BathroomsTotalInteger || null],
     ['Type',           propertyTypeLabel(listing.PropertySubType)],
     ['Size',           listing.LivingAreaRange ? `${listing.LivingAreaRange} sq ft` : null],
-    ['Parking',        listing.ParkingTotal ? `${listing.ParkingTotal} spaces` : null],
+    ['Parking',        listing.ParkingTotal ? `${listing.ParkingTotal} space${listing.ParkingTotal === 1 ? '' : 's'}` : null],
+    ['Year built',     listing.YearBuilt || null],
+    ['Status',         listing.StandardStatus === 'Closed' ? (listing.TransactionType === 'For Lease' ? 'Leased' : 'Sold') : listing.StandardStatus],
+    ['MLS® number',    listing.ListingId || listing.ListingKey],
   ].filter(([,v]) => v);
   if (!rows.length) return null;
   return (
-    <div style={{ ...card, padding:'13px 15px' }}>
-      <div style={sh}>Key facts</div>
+    <div className="rail-facts">
+      <h2 className="sr">Key facts</h2>
       {rows.map(([l,v])=>(
-        <div key={l} style={{ display:'flex', justifyContent:'space-between', gap:10, padding:'6px 0', borderBottom:'1px solid rgba(255,255,255,.04)', fontSize:12 }}>
-          <span style={{ color:'rgba(255,255,255,.55)' }}>{l}</span>
+        <div key={l} style={{ display:'flex', justifyContent:'space-between', gap:10, padding:'6px 0', borderBottom:'1px solid var(--line)', fontSize:14 }}>
+          <span style={{ color:'var(--text-2)' }}>{l}</span>
           <span style={{ fontWeight:600, textAlign:'right' }}>{v}</span>
         </div>
       ))}
@@ -137,11 +140,11 @@ function KeyFacts({ listing }) {
 function SoldSummaryCard({ address, isLease }) {
   const msg = encodeURIComponent(`Hi Anirudha, I saw ${address} on Propedia.ca. It has ${isLease ? 'been leased' : 'sold'}. Can you help me find similar homes?`);
   return (
-    <div style={{ ...card, borderColor:'rgba(248,113,113,.3)' }}>
+    <div style={{ ...card, borderTop:0 }}>
       <h2 style={{ fontSize:17, fontWeight:600, margin:'0 0 6px' }}>{isLease ? 'This home has been leased' : 'This home has sold'}</h2>
-      <p style={{ fontSize:13, color:'rgba(255,255,255,.7)', lineHeight:1.6, margin:'0 0 14px' }}>{isLease ? 'Message Anirudha and he can help you find similar homes for lease.' : "Sold prices aren't shown on Propedia yet. Message Anirudha and he can help you find similar homes for sale."}</p>
+      <p style={{ fontSize:14, color:'var(--text-2)', lineHeight:1.6, margin:'0 0 14px' }}>{isLease ? 'Message us and we can help you find similar homes for lease.' : "Sold prices aren't shown on Propedia yet. Message us and we can help you find similar homes for sale."}</p>
       <a href={`https://wa.me/16478035288?text=${msg}`} target="_blank" rel="noopener noreferrer"
-        style={{ display:'inline-flex', alignItems:'center', minHeight:44, padding:'0 18px', borderRadius:8, background:'#00B4A8', color:'#06201E', fontSize:14, fontWeight:700, textDecoration:'none' }}>
+        style={{ display:'inline-flex', alignItems:'center', minHeight:44, padding:'0 18px', borderRadius:8, background:'#0F4C5C', color:'#fff', fontSize:14, fontWeight:700, textDecoration:'none' }}>
         Ask about similar homes
       </a>
     </div>
@@ -203,21 +206,21 @@ export default function ListingDetailPage() {
   }, [listing]);
 
   if (loading) return (
-    <div style={{ background:'#0C0D10', minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'DM Sans,system-ui,sans-serif', color:'#fff' }}>
+    <div style={{ background:'#fff', minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--sans)', color:'var(--ink)' }}>
       <div style={{ textAlign:'center' }}>
         <i className="ti ti-loader-2" style={{ fontSize:32, display:'block', marginBottom:12, opacity:.5, animation:'spin 1s linear infinite' }}/>
-        <p style={{ color:'rgba(255,255,255,.4)', fontSize:14 }}>Loading listing…</p>
+        <p style={{ color:'var(--text-2)', fontSize:14 }}>Loading listing…</p>
       </div>
       <style>{`@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}`}</style>
     </div>
   );
 
   if (error||!listing) return (
-    <div style={{ background:'#0C0D10', minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'DM Sans,system-ui,sans-serif', color:'#fff' }}>
+    <div style={{ background:'#fff', minHeight:'100vh', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--sans)', color:'var(--ink)' }}>
       <div style={{ textAlign:'center' }}>
-        <i className="ti ti-home-off" style={{ fontSize:48, display:'block', marginBottom:16, color:'rgba(255,255,255,.2)' }}/>
+        <i className="ti ti-home-off" style={{ fontSize:48, display:'block', marginBottom:16, color:'var(--text-2)' }}/>
         <h1 style={{ fontSize:24, fontWeight:500, marginBottom:8 }}>{error||'Listing not found'}</h1>
-        <button onClick={()=>navigate(-1)} style={{ marginTop:20, padding:'12px 28px', background:'#00B4A8', color:'#fff', border:'none', borderRadius:7, fontSize:14, fontWeight:500, cursor:'pointer' }}>← Back to Listings</button>
+        <button onClick={()=>navigate(-1)} style={{ marginTop:20, padding:'12px 28px', background:'#0F4C5C', color:'var(--ink)', border:'none', borderRadius:7, fontSize:14, fontWeight:500, cursor:'pointer' }}>← Back to homes</button>
       </div>
     </div>
   );
@@ -231,13 +234,16 @@ export default function ListingDetailPage() {
   const photoCount   = photos.length;
 
   return (
-    <div style={{ background:'#0C0D10', minHeight:'100vh', fontFamily:'DM Sans,system-ui,sans-serif', color:'#fff', fontSize:13, lineHeight:1.5 }}>
+    <div style={{ background:'#fff', minHeight:'100vh', fontFamily:'var(--sans)', color:'var(--ink)', fontSize:14, lineHeight:1.5 }}>
       <style>{`
         @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
-        .detail-grid { display:grid; grid-template-columns:1fr 212px; gap:12px; }
+        .detail-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; margin-top:16px; }
         .mobile-cta  { display:none; }
+        .detail-stick { position:sticky; top:76px; }
         @media(max-width:768px){
-          .detail-grid  { grid-template-columns:1fr !important; }
+          .detail-grid  { grid-template-columns:minmax(0,1fr) !important; }
+          .detail-stick { position:static; }
+          .mobile-cta .available-btn { width:auto; }
           .detail-right > * { width:100%; }
           .detail-hero  { height:260px !important; }
           .intel-strip  { display:none !important; }
@@ -255,25 +261,21 @@ export default function ListingDetailPage() {
       `}</style>
 
       {/* Nav */}
-      <header style={{ position:'sticky', top:0, zIndex:200, height:46, background:'#0C0D10', borderBottom:'1px solid rgba(255,255,255,.07)', display:'flex', alignItems:'center', padding:'0 16px', gap:10 }}>
-        <Link to="/" style={{ display:'flex', alignItems:'center', gap:8, textDecoration:'none', flexShrink:0 }}>
-          <img src={propediaLogo} alt="Propedia" style={{ height:36, width:'auto', display:'block' }} />
-          <span style={{ fontSize:17, fontWeight:700, color:'#00B4A8', letterSpacing:'-.02em' }}>Propedia</span>
-        </Link>
-        <span style={{ color:'rgba(255,255,255,.15)', fontSize:16 }}>›</span>
-        <button onClick={()=>navigate(-1)} style={{ fontSize:12, color:'rgba(255,255,255,.5)', background:'none', border:'none', cursor:'pointer', fontFamily:'inherit' }}>← Back to Listings</button>
-        <button onClick={()=>toggleSave(listing)} style={{ marginLeft:'auto', height:32, padding:'0 14px', border:'1px solid', borderRadius:6, fontSize:12, fontWeight:500, cursor:'pointer', fontFamily:'inherit', flexShrink:0, borderColor:saved?'#00B4A8':'rgba(255,255,255,.14)', background:saved?'rgba(0,180,168,.12)':'none', color:saved?'#00B4A8':'rgba(255,255,255,.55)', display:'flex', alignItems:'center', gap:5, transition:'all .2s' }}>
-          <i className={`ti ${saved?'ti-check':'ti-plus'}`} style={{ fontSize:12 }}/>{saved?'Saved':'Save'}
+      <header className="mp-nav">
+        <Link to="/" className="wordmark">Propedia</Link>
+        <button className="mp-nav__link" onClick={()=>navigate(-1)}>← Back to homes</button>
+        <button className={`mp-nav__filters${saved?' active':''}`} style={{ marginLeft:'auto' }} onClick={()=>toggleSave(listing)}>
+          <i className={`ti ${saved?'ti-check':'ti-plus'}`} aria-hidden="true"/>{saved?'Saved':'Save'}
         </button>
       </header>
 
       {/* Mobile bottom CTA */}
-      <div className="mobile-cta" style={{ position:'fixed', bottom:0, left:0, right:0, zIndex:300, background:'#0C0D10', borderTop:'1px solid rgba(255,255,255,.1)', padding:'10px 16px', gap:10, alignItems:'center' }}>
+      <div className="mobile-cta" style={{ position:'fixed', bottom:0, left:0, right:0, zIndex:300, background:'#fff', borderTop:'1px solid var(--line)', padding:'10px 16px', gap:10, alignItems:'center' }}>
         <div style={{ flex:1 }}>
           <div style={{ fontSize:16, fontWeight:600 }}>
-            {isSold ? <span style={{ color:'#F87171' }}>{closedLabel}</span> : fmt(listing.ListPrice)}
+            {isSold ? <span style={{ color:'#B42318' }}>{closedLabel}</span> : fmt(listing.ListPrice)}
           </div>
-          <div style={{ fontSize:10, color:'rgba(255,255,255,.4)' }}>{listing.BedroomsTotal}bd · {listing.BathroomsTotalInteger}ba</div>
+          <div style={{ fontSize:14, color:'var(--text-2)' }}>{listing.BedroomsTotal}bd · {listing.BathroomsTotalInteger}ba</div>
         </div>
         {!isSold && <AvailableButton listing={listing}/>}
       </div>
@@ -292,24 +294,24 @@ export default function ListingDetailPage() {
               <button onClick={()=>setPhotoIdx(i=>(i+1)%photoCount)} style={{ position:'absolute', right:0, top:0, bottom:0, width:52, background:'rgba(0,0,0,0)', border:'none', color:'rgba(255,255,255,0)', fontSize:28, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .2s,color .2s' }} onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,0,0,.4)';e.currentTarget.style.color='rgba(255,255,255,.9)'}} onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,0,0,0)';e.currentTarget.style.color='rgba(255,255,255,0)'}}>›</button>
             </>}
             <div style={{ position:'absolute', top:14, left:14, display:'flex', gap:8 }}>
-              <span style={{ fontSize:10, fontWeight:700, letterSpacing:'.1em', textTransform:'uppercase', padding:'4px 11px', borderRadius:5, background:isSold?'rgba(248,113,113,.85)':isLease?'rgba(59,130,246,.85)':'rgba(16,185,129,.85)', color:'#fff' }}>{isSold?closedLabel:listing.TransactionType}</span>
-              {!isSold&&listing.OriginalListPrice>listing.ListPrice&&<span style={{ fontSize:10, fontWeight:700, padding:'4px 11px', borderRadius:5, background:'rgba(239,68,68,.8)', color:'#fff' }}>Price Reduced {fmt(listing.OriginalListPrice-listing.ListPrice)}</span>}
+              <span style={{ fontSize:14, fontWeight:700, padding:'4px 11px', borderRadius:5, background:isSold?'var(--ink)':isLease?'var(--gold)':'#0F4C5C', color:isLease&&!isSold?'var(--ink)':'#fff' }}>{isSold?closedLabel:listing.TransactionType}</span>
+              {!isSold&&listing.OriginalListPrice>listing.ListPrice&&<span style={{ fontSize:14, fontWeight:700, padding:'4px 11px', borderRadius:5, background:'var(--gold-lt)', color:'var(--ink)' }}>Price reduced {fmt(listing.OriginalListPrice-listing.ListPrice)}</span>}
             </div>
-            {photoCount>0&&<button onClick={()=>setLightbox(true)} className="view-all-photos-btn" style={{ position:'absolute', bottom:72, right:14, height:30, padding:'0 12px', background:'rgba(0,0,0,.6)', border:'1px solid rgba(255,255,255,.18)', borderRadius:7, color:'rgba(255,255,255,.8)', fontSize:11, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
-              <i className="ti ti-camera" style={{ fontSize:11 }}/>View all {photoCount} photos
+            {photoCount>0&&<button onClick={()=>setLightbox(true)} className="view-all-photos-btn" style={{ position:'absolute', bottom:72, right:14, height:30, padding:'0 12px', background:'rgba(0,0,0,.6)', border:'1px solid rgba(255,255,255,.18)', borderRadius:7, color:'rgba(255,255,255,.8)', fontSize:14, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
+              <i className="ti ti-camera" style={{ fontSize:14 }}/>View all {photoCount} photos
             </button>}
             <div style={{ position:'absolute', bottom:10, left:'50%', transform:'translateX(-50%)', display:'flex', gap:6 }}>
               {Array.from({ length:Math.min(photoCount,8) }).map((_,i)=>(
-                <div key={i} onClick={()=>setPhotoIdx(i)} style={{ width:photoIdx===i?22:7, height:7, borderRadius:4, background:photoIdx===i?'#00B4A8':'rgba(255,255,255,.35)', cursor:'pointer', transition:'all .25s' }}/>
+                <div key={i} onClick={()=>setPhotoIdx(i)} style={{ width:photoIdx===i?22:7, height:7, borderRadius:4, background:photoIdx===i?'#0F4C5C':'rgba(255,255,255,.35)', cursor:'pointer', transition:'all .25s' }}/>
               ))}
             </div>
           </div>
           {photoCount>0&&(
-            <div style={{ display:'flex', gap:6, padding:'10px 12px', background:'#111316', overflowX:'auto', borderBottom:'1px solid rgba(255,255,255,.06)' }}>
+            <div style={{ display:'flex', gap:6, padding:'10px 12px', background:'#fff', overflowX:'auto', scrollbarWidth:'thin', borderBottom:'1px solid var(--line)' }}>
               {photos.map((m,i)=>(
-                <div key={i} onClick={()=>setPhotoIdx(i)} style={{ flexShrink:0, width:88, height:58, background:BG[i%BG.length], borderRadius:6, cursor:'pointer', border:`2px solid ${photoIdx===i?'#00B4A8':'transparent'}`, overflow:'hidden', position:'relative', transition:'border-color .2s' }}>
+                <div key={i} onClick={()=>setPhotoIdx(i)} style={{ flexShrink:0, width:88, height:58, background:BG[i%BG.length], borderRadius:6, cursor:'pointer', border:`2px solid ${photoIdx===i?'#0F4C5C':'transparent'}`, overflow:'hidden', position:'relative', transition:'border-color .2s' }}>
                   {m.url&&<img src={m.tiny||m.url} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }} loading="lazy"/>}
-                  {photoIdx===i&&<div style={{ position:'absolute', bottom:0, left:0, right:0, height:3, background:'#00B4A8' }}/>}
+                  {photoIdx===i&&<div style={{ position:'absolute', bottom:0, left:0, right:0, height:3, background:'#0F4C5C' }}/>}
                 </div>
               ))}
             </div>
@@ -322,71 +324,44 @@ export default function ListingDetailPage() {
           {/* LEFT */}
           <div>
             {isSold && <SoldSummaryCard address={address} isLease={isLease}/>}
+
+            {/* What the home is comes first, then the numbers */}
+            <div style={{ ...card, borderTop:0 }}>
+              {listing.PublicRemarks && <>
+                <h2 style={sh}>About this home</h2>
+                <p style={{ fontSize:15, color:'var(--ink)', lineHeight:1.7, marginBottom:16 }}>{listing.PublicRemarks}</p>
+              </>}
+              <p style={{ fontSize:14, color:'var(--text-2)' }}>Listed by <strong style={{ color:'var(--ink)' }}>{listing.ListOfficeName||'—'}</strong> · MLS® {listing.ListingId||listing.ListingKey}</p>
+            </div>
+
             {!isSold && <Signal listing={listing}/>}
             {!isSold&&!isLease&&<PriceSqFt listing={listing}/>}
             {!isSold&&!isLease&&listing.ListPrice>0&&<Calculator key={listing.ListingKey} price={listing.ListPrice}/>}
             <PropertyMap listing={listing}/>
-
-            {/* Property details */}
-            <div style={card}>
-              <div style={sh}><i className="ti ti-list-details" style={shI}/>Property details</div>
-              <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'10px 14px' }}>
-                {[
-                  ['MLS Number',    listing.ListingId||listing.ListingKey],
-                  ['Year Built',    listing.YearBuilt],
-                  ['Property Type', propertyTypeLabel(listing.PropertySubType)],
-                  ['Bedrooms',      listing.BedroomsTotal],
-                  ['Bathrooms',     listing.BathroomsTotalInteger],
-                  ['Parking',       listing.ParkingTotal?`${listing.ParkingTotal} spaces`:null],
-                  ['Status',        isSold?closedLabel:listing.StandardStatus],
-                ].filter(([,v])=>v!=null).map(([l,v])=>(
-                  <div key={l}>
-                    <div style={{ fontSize:9, fontWeight:600, letterSpacing:'.08em', textTransform:'uppercase', color:'rgba(255,255,255,.28)', marginBottom:2 }}>{l}</div>
-                    <div style={{ fontSize:12, fontWeight:500, color:'rgba(255,255,255,.8)' }}>{v}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Description */}
-            {listing.PublicRemarks&&(
-              <div style={card}>
-                <div style={sh}><i className="ti ti-file-text" style={shI}/>About this property</div>
-                <p style={{ fontSize:12, color:'rgba(255,255,255,.6)', lineHeight:1.75, marginBottom:14 }}>{listing.PublicRemarks}</p>
-                <div style={{ background:'rgba(255,255,255,.04)', borderRadius:7, padding:'12px 14px', border:'1px solid rgba(255,255,255,.06)', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                  <div>
-                    <div style={{ fontSize:11, fontWeight:600, textTransform:'uppercase', letterSpacing:'.08em', color:'rgba(255,255,255,.3)', marginBottom:3 }}>Listing Brokerage</div>
-                    <div style={{ fontSize:12, fontWeight:500, color:'rgba(255,255,255,.75)' }}>{listing.ListOfficeName||'—'}</div>
-                  </div>
-                  <span style={{ fontSize:10, color:'rgba(255,255,255,.25)' }}>MLS® {listing.ListingId||listing.ListingKey}</span>
-                </div>
-                <p style={{ fontSize:10, color:'rgba(255,255,255,.18)', marginTop:10, lineHeight:1.6 }}>Data by TRREB through PropTx · IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage · RECO #6011384 · <a href="/privacy" style={{ color:'inherit' }}>Privacy</a> · <a href="/terms" style={{ color:'inherit' }}>Terms</a></p>
-              </div>
-            )}
           </div>
 
           {/* RIGHT */}
-          <div className="detail-right">
+          <div className="detail-right"><div className="detail-stick">
 
-            <div style={{ ...card, padding:'14px 15px' }}>
+            <div className="rail-box">
               {isSold ? (
                 <>
-                  <div style={{ fontSize:20, fontWeight:600, color:'#F87171', marginBottom:2 }}>{closedLabel}</div>
-                  <div style={{ fontSize:11, color:'rgba(255,255,255,.4)', marginBottom:10 }}>{address}</div>
+                  <div className="serif" style={{ fontSize:26, color:'#B42318', marginBottom:4 }}>{closedLabel}</div>
+                  <h1 style={{ fontSize:14, fontWeight:500, color:'var(--ink)', marginBottom:14 }}>{address}</h1>
                 </>
               ) : (
                 <>
-                  <div style={{ fontSize:20, fontWeight:600, letterSpacing:'-.025em', marginBottom:2 }}>{fmt(listing.ListPrice)}</div>
-                  <div style={{ fontSize:11, color:'rgba(255,255,255,.4)', marginBottom:12 }}>{address}</div>
+                  <div className="serif" style={{ fontSize:30, marginBottom:4 }}>{fmt(listing.ListPrice)}{isLease && <span style={{ fontSize:14, fontFamily:'var(--sans)', fontWeight:400 }}>/month</span>}</div>
+                  <h1 style={{ fontSize:14, fontWeight:500, color:'var(--ink)', marginBottom:14 }}>{address}</h1>
                   <AvailableButton listing={listing}/>
                 </>
               )}
-              <button onClick={()=>toggleSave(listing)} style={{ width:'100%', height:36, border:'1px solid', borderRadius:7, fontSize:12, fontWeight:500, cursor:'pointer', fontFamily:'inherit', marginTop:8, display:'flex', alignItems:'center', justifyContent:'center', gap:6, transition:'all .2s', borderColor:saved?'#00B4A8':'rgba(255,255,255,.14)', background:saved?'rgba(0,180,168,.12)':'none', color:saved?'#00B4A8':'rgba(255,255,255,.5)' }}>
-                <i className={`ti ${saved?'ti-check':'ti-plus'}`} style={{ fontSize:13 }}/>{saved?'Saved':'Save this home'}
+              <button onClick={()=>toggleSave(listing)} style={{ width:'100%', height:36, border:'1px solid', borderRadius:7, fontSize:14, fontWeight:500, cursor:'pointer', fontFamily:'inherit', marginTop:8, display:'flex', alignItems:'center', justifyContent:'center', gap:6, transition:'all .2s', borderColor:saved?'#0F4C5C':'var(--line)', background:saved?'rgba(15,76,92,.12)':'none', color:saved?'#0F4C5C':'var(--text-2)' }}>
+                <i className={`ti ${saved?'ti-check':'ti-plus'}`} style={{ fontSize:14 }}/>{saved?'Saved':'Save this home'}
               </button>
             </div>
-            {!isSold && <KeyFacts listing={listing}/>}
-          </div>
+            <KeyFacts listing={listing}/>
+          </div></div>
         </div>
 
         <PriceHistorySection
@@ -398,7 +373,7 @@ export default function ListingDetailPage() {
         {/* Similar Properties */}
         {similar.length > 0 && (
           <div style={{ marginTop:24 }}>
-            <div style={{ ...sh, marginBottom:14 }}><i className="ti ti-home-search" style={shI}/>Similar properties</div>
+            <h2 style={sh}>Similar homes</h2>
             <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:10 }} className="similar-grid">
               {similar.map(l => (
                 <ListingCard key={l.ListingKey} listing={l} isSaved={isSaved(l.ListingKey)} onSave={()=>toggleSave(l)}/>
@@ -408,23 +383,21 @@ export default function ListingDetailPage() {
         )}
 
         {/* Bottom CTA */}
-        <div style={{ marginTop:20, background:'#111316', borderRadius:12, padding:'28px 24px', textAlign:'center', border:'1px solid rgba(255,255,255,.06)' }}>
+        <div className="detail-end">
           {isSold ? (
             <>
-              <div style={{ fontSize:15, fontWeight:500, color:'rgba(255,255,255,.7)', marginBottom:6 }}>Looking for similar properties?</div>
-              <div style={{ fontSize:12, color:'rgba(255,255,255,.3)', marginBottom:18 }}>This property has {isLease ? 'been leased' : 'sold'}. Contact us to find comparable active listings.</div>
+              <div className="serif" style={{ fontSize:24, marginBottom:6 }}>Looking for similar properties?</div>
+              <div style={{ fontSize:14, color:'var(--text-2)', marginBottom:18 }}>This property has {isLease ? 'been leased' : 'sold'}. Message us to find similar homes.</div>
             </>
           ) : (
             <>
-              <div style={{ fontSize:15, fontWeight:500, color:'rgba(255,255,255,.7)', marginBottom:6 }}>Ready to take the next step?</div>
-              <div style={{ fontSize:12, color:'rgba(255,255,255,.3)', marginBottom:18 }}>Book a showing at {address}</div>
+              <div className="serif" style={{ fontSize:24, marginBottom:6 }}>Want to see this home?</div>
+              <div style={{ fontSize:14, color:'var(--text-2)', marginBottom:18 }}>Book a showing at {address}</div>
               <AvailableButton listing={listing}/>
             </>
           )}
-          <div style={{ fontSize:11, color:'rgba(255,255,255,.22)', marginTop:12 }}>
-            <strong style={{ color:'rgba(255,255,255,.35)' }}>Anirudha Warhadpande</strong>, Salesperson · HomeLife Miracle Realty Ltd., Brokerage · 647-803-5288 · RECO #6011384
-          </div>
         </div>
+        <p style={{ fontSize:14, color:'var(--text-2)', marginTop:16, lineHeight:1.6 }}>Data by TRREB through PropTx · IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage · RECO #6011384 · <a href="/anirudha" style={{ textDecoration:'underline' }}>About Anirudha</a> · <a href="/privacy" style={{ textDecoration:'underline' }}>Privacy</a> · <a href="/terms" style={{ textDecoration:'underline' }}>Terms</a></p>
       </div>
 
       {/* Lightbox */}
@@ -486,7 +459,7 @@ function Lightbox({ photos, startIdx, onClose }) {
       <div style={{ flex:1, width:'100%', display:'flex', alignItems:'center', justifyContent:'center', padding:'60px 70px' }}>
         {url
           ? <img key={idx} src={url} alt={`Photo ${idx+1}`} style={{ maxWidth:'100%', maxHeight:'100%', objectFit:'contain', borderRadius:6, animation:'lb-fade .18s ease' }}/>
-          : <i className="ti ti-photo-off" style={{ fontSize:64, color:'rgba(255,255,255,.15)' }}/>
+          : <i className="ti ti-photo-off" style={{ fontSize:64, color:'rgba(255,255,255,.66)' }}/>
         }
       </div>
 
@@ -497,7 +470,7 @@ function Lightbox({ photos, startIdx, onClose }) {
       </>}
 
       {/* Counter */}
-      <div style={{ position:'absolute', bottom:20, left:'50%', transform:'translateX(-50%)', fontSize:13, color:'rgba(255,255,255,.45)', background:'rgba(0,0,0,.5)', padding:'5px 14px', borderRadius:20 }}>
+      <div style={{ position:'absolute', bottom:20, left:'50%', transform:'translateX(-50%)', fontSize:13, color:'rgba(255,255,255,.66)', background:'rgba(0,0,0,.5)', padding:'5px 14px', borderRadius:20 }}>
         {idx + 1} / {total}
       </div>
 

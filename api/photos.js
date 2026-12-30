@@ -73,6 +73,7 @@ export default async function handler(req, res) {
     // ── Process media records ────────────────────────────────────────────
     // TRREB returns 5 variants per photo (original, -l, -m, -nw, -t)
     // Only keep the ORIGINAL (no suffix) — discard all size variants
+    const byKey  = new Map((data.value || []).map(m => [m.MediaKey, m.MediaURL]));
     const photos = (data.value || [])
       .filter(m => {
         if (m.MediaCategory !== 'Photo') return false;
@@ -89,6 +90,7 @@ export default async function handler(req, res) {
       .map(m => ({
         mediaKey: m.MediaKey,
         url: m.MediaURL,
+        thumb: byKey.get(`${m.MediaKey}-m`) || byKey.get(`${m.MediaKey}-l`) || m.MediaURL,
         order: m.Order,
         preferred: m.PreferredPhotoYN,
         category: m.MediaCategory,

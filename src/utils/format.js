@@ -91,9 +91,16 @@ export function mortgagePayment(principal, annualRatePct, years) {
  * Property type → human label.
  */
 export function propertyTypeLabel(subType) {
+  subType = (subType || '').trim();
   const map = {
+    'Att/Row/Townhouse': 'Townhouse',
+    'Condo Apartment': 'Condo',
+    'Co-op Apartment': 'Co-op',
+    'Co-Ownership Apartment': 'Co-ownership',
+    'Store W Apt/Office': 'Mixed Use',
+    'MobileTrailer': 'Mobile home',
     'Detached': 'Detached',
-    'Semi-Detached': 'Semi-Det.',
+    'Semi-Detached': 'Semi-Detached',
     'Att/Row/Twnhouse': 'Townhouse',
     'Condo Apt': 'Condo',
     'Condo Townhouse': 'Condo Town',

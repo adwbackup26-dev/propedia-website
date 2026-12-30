@@ -8,8 +8,9 @@ import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx'
 import CompareBar from '../components/CompareBar.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import propediaLogo from '/ITERATION-LOGO.png';
-import { useListings, useCompare, getVOWSession, DEFAULT_FILTERS as DEFAULT_FILTERS_SHAPE } from '../hooks/useListings.js';
+import { useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
+import { SORT_OPTIONS, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText } from '../utils/urlFilters.js';
 import '../styles/listings.css';
 
 // ── Icons ────────────────────────────────────────────────────────────────────
@@ -88,64 +89,6 @@ function Pagination({ page, pages, onPageChange }) {
   );
 }
 
-// ── URL ↔ modal state helpers ─────────────────────────────────────────────────
-function modalToURL(m, sort) {
-  const sp = new URLSearchParams();
-  if (m.propType   !== 'res-sale') sp.set('pt',       m.propType);
-  if (m.minPrice)                  sp.set('minPrice',  m.minPrice);
-  if (m.maxPrice)                  sp.set('maxPrice',  m.maxPrice);
-  if (m.beds)                      sp.set('beds',      m.beds);
-  if (m.baths)                     sp.set('baths',     m.baths);
-  if (m.parking)                   sp.set('parking',   m.parking);
-  if (m.structures.length)         sp.set('st',        m.structures.join(','));
-  if (m.place?.key)                sp.set('place',     m.place.key);
-  if (sort && sort !== 'relevance') sp.set('sort', sort);
-  return sp.toString();
-}
-
-function urlToModal() {
-  const sp = new URLSearchParams(window.location.search);
-  const stRaw = sp.get('st') || '';
-  return {
-    propType:   sp.get('pt')       || 'res-sale',
-    minPrice:   sp.get('minPrice') || '',
-    maxPrice:   sp.get('maxPrice') || '',
-    beds:       sp.get('beds')     || '',
-    baths:      sp.get('baths')    || '',
-    parking:    sp.get('parking')  || '',
-    structures: stRaw ? stRaw.split(',').filter(Boolean) : [],
-    place:      placeFromURL(sp),
-  };
-}
-
-function urlToApiFilters() {
-  const sp = new URLSearchParams(window.location.search);
-  const m  = urlToModal();
-  const pt = PROP_TYPES.find(p => p.id === m.propType) || PROP_TYPES[0];
-  const sortId  = sortFromURL();
-  const sortOpt = SORT_OPTIONS.find(o => o.id === sortId) || SORT_OPTIONS[0];
-  return {
-    ...DEFAULT_FILTERS_SHAPE,
-    transactionType: pt.tx,
-    propertyType:    pt.pt,
-    minPrice:        m.minPrice,
-    maxPrice:        m.maxPrice,
-    minBeds:         m.beds,
-    minBaths:        m.baths,
-    minParking:      m.parking,
-    structures:      m.structures.join(','),
-    ...m.place.patch,
-    sortBy:          sortOpt.sortBy,
-    sortDir:         sortOpt.sortDir,
-  };
-}
-
-// "in Port Credit, Mississauga", "near Yonge & Bloor", or "across Ontario" when no place is chosen
-function placeText(p) {
-  if (!p?.label) return 'across Ontario';
-  return `${['road', 'intersection'].includes(p.type) ? 'near' : p.type === 'other' ? 'matching' : 'in'} ${p.type === 'hood' ? p.key : p.label}`;
-}
-
 // ── active filter count for Filters button badge ──────────────────────────────
 function countActive(m) {
   return [
@@ -155,20 +98,6 @@ function countActive(m) {
     m.structures.length > 0,
   ].filter(Boolean).length;
 }
-
-// ── Sort options ──────────────────────────────────────────────────────────────
-const SORT_OPTIONS = [
-  { id: 'relevance',  label: 'Recently updated',   sortBy: 'ModificationTimestamp',  sortDir: 'desc' },
-  { id: 'newest',     label: 'Newest listed',      sortBy: 'OriginalEntryTimestamp', sortDir: 'desc' },
-  { id: 'oldest',     label: 'Longest on market',  sortBy: 'OriginalEntryTimestamp', sortDir: 'asc'  },
-  { id: 'price-asc',  label: 'Price: low to high', sortBy: 'ListPrice',              sortDir: 'asc'  },
-  { id: 'price-desc', label: 'Price: high to low', sortBy: 'ListPrice',              sortDir: 'desc' },
-];
-// Older links used days-on-market sorts, which are the same two orders
-const sortFromURL = () => {
-  const id = new URLSearchParams(window.location.search).get('sort') || 'relevance';
-  return { 'dom-asc': 'newest', 'dom-desc': 'oldest' }[id] || id;
-};
 
 // ── Sort dropdown ─────────────────────────────────────────────────────────────
 function SortDropdown({ current, onChange }) {
@@ -460,11 +389,8 @@ export default function ListingsPage() {
               <div className="view-toggle" role="group" aria-label="View mode">
                 <button className={`view-btn${viewMode==='grid'?' active':''}`} onClick={() => setViewMode('grid')} aria-label="Grid view" aria-pressed={viewMode==='grid'} title="Grid"><GridIcon /></button>
                 <button className={`view-btn${viewMode==='list'?' active':''}`} onClick={() => setViewMode('list')} aria-label="List view" aria-pressed={viewMode==='list'} title="List"><ListIcon /></button>
-                <button className="view-btn" onClick={() => navigate('/map')} aria-label="Map view" title="Map" style={{ display:'flex', alignItems:'center', gap:4, width:'auto', padding:'0 10px', fontSize:11, whiteSpace:'nowrap' }}>
-                  <i className="ti ti-map-2" style={{ fontSize:13 }}/>Map
-                </button>
-                <button className="view-btn" onClick={() => navigate('/mapsearch')} aria-label="Draw map search" title="Draw to search" style={{ display:'flex', alignItems:'center', gap:4, width:'auto', padding:'0 10px', fontSize:11, whiteSpace:'nowrap' }}>
-                  <i className="ti ti-pencil" style={{ fontSize:13 }}/>Draw
+                <button className="view-btn" onClick={() => navigate(`/map${window.location.search}`)} aria-label="Map view" title="See these homes on a map" style={{ display:'flex', alignItems:'center', gap:4, width:'auto', padding:'0 12px', fontSize:12, color:'var(--text-2)' }}>
+                  <i className="ti ti-map-2" style={{ fontSize:14 }}/>Map
                 </button>
               </div>
               <SortDropdown current={sortId} onChange={handleSort}/>

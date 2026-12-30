@@ -1,5 +1,3 @@
-import { saysPartOnly, wholeHomeFilters } from '../lib/wholehome.js';
-
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
 
 export default async function handler(req, res) {
@@ -78,8 +76,11 @@ export default async function handler(req, res) {
   picks(beds,    (n, op) => `(BedroomsAboveGrade ${op} ${n} or ((BedroomsAboveGrade eq null or BedroomsAboveGrade eq 0) and BedroomsTotal ${op} ${n}))`);
   picks(baths,   (n, op) => `BathroomsTotalInteger ${op} ${n}`);
   picks(parking, (n, op) => `ParkingTotal ${op} ${n}`);   // garage and driveway together
-  const wholeOnly = entire === '1' && transactionType === 'For Lease' && propertyType !== 'Commercial';
-  if (wholeOnly) filters.push(...wholeHomeFilters());
+  // The same answer REALM uses. No space after "p:", or TRREB says the address is malformed.
+  // The public feed can search this field but does not send its value back.
+  if (entire === '1' && transactionType === 'For Lease' && propertyType !== 'Commercial') {
+    filters.push("PortionPropertyLease/any(p:p eq 'Entire Property')");
+  }
   // Prefix match is needed for Toronto district codes and places like 'London North'.
   // These names are also the start of a different municipality, so they must match exactly.
   const EXACT = ['king', 'brock', 'hamilton', 'guelph', 'tay', 'tiny', 'midland', 'essa'];
@@ -127,7 +128,6 @@ export default async function handler(req, res) {
     'ModificationTimestamp',
     'Latitude', 'Longitude',
     'ParkingTotal',
-    ...(wholeOnly ? ['PublicRemarks'] : []),
   ].join(',');
 
   const SORTS   = ['ModificationTimestamp', 'OriginalEntryTimestamp', 'ListPrice'];
@@ -163,20 +163,14 @@ export default async function handler(req, res) {
     const data = await r.json();
     const listings = (data.value || [])
       .filter(l => l.InternetEntireListingDisplayYN === true)
-      .filter(l => !wholeOnly || !saysPartOnly(l.PublicRemarks))
-      .map(({ PublicRemarks, ...l }) => ({ ...l, PropertySubType: (l.PropertySubType || '').trim() }));
-    // Descriptions can only be checked after TRREB answers, so with "entire home" a page can hold a
-    // few homes fewer, and the count over several pages is an estimate.
-    const count  = data['@odata.count'] ?? listings.length;
-    const approx = wholeOnly && count > top;
+      .map(l => ({ ...l, PropertySubType: (l.PropertySubType || '').trim() }));
 
     return res.status(200).json({
       listings,
-      total: wholeOnly && !approx ? listings.length : count,
-      approx,
+      total: data['@odata.count'] ?? listings.length,
       page:  parseInt(page),
       limit: top,
-      pages: Math.ceil(count / top),
+      pages: Math.ceil((data['@odata.count'] ?? listings.length) / top),
     });
 
   } catch (err) {

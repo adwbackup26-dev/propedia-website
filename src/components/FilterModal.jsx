@@ -327,7 +327,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                   style={{ width:20, height:20, margin:'2px 0 0', flexShrink:0, accentColor:'#0F4C5C' }}/>
                 <span>
                   <span style={{ display:'block', fontSize:16, fontWeight:600, color:'var(--ink)' }}>Entire home only</span>
-                  <span style={{ display:'block', fontSize:13, color:'var(--text-2)', marginTop:2, lineHeight:1.5 }}>Leaves out basements, single floors and rooms, using the listing's details. Some listings don't say, so please confirm with us.</span>
+                  <span style={{ display:'block', fontSize:13, color:'var(--text-2)', marginTop:2, lineHeight:1.5 }}>The whole property is for lease, as entered by the listing brokerage. No separate basement, floor or room rentals.</span>
                 </span>
               </label>
             </section>

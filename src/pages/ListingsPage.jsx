@@ -166,7 +166,7 @@ function SortDropdown({ current, onChange }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function ListingsPage() {
-  const { listings, approx, total, pages, page, filters, loading, error,
+  const { listings, total, pages, page, filters, loading, error,
           applyWith, goToPage } = useListings(urlToApiFilters());
   const { saved, full, toggleSave, isSaved, clearAll } = useCompare();
   const [tip, setTip] = useState(() => { try { return !localStorage.getItem('propedia_tip'); } catch { return true; } });
@@ -371,7 +371,7 @@ export default function ListingsPage() {
             <h1 className="listings-count">
               {loading ? 'Searching…'
                 : error   ? 'Homes could not load'
-                : <>{approx && 'About '}<strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
+                : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
               }
             </h1>
             <div style={{ display:'flex', alignItems:'center', gap:8 }}>

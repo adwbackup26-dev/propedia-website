@@ -18,10 +18,10 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .bar{background:var(--teal);color:#fff}.bar .in{display:flex;align-items:center;justify-content:space-between;min-height:68px}
 .bar a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;font-size:16px}.bar .w{font:700 27px/1 var(--serif)}
 .hero{background:var(--teal);color:#fff;overflow:hidden}
-.hero .in{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;align-items:end}
+.hero .in{max-width:none;padding:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 .hero h1{font-size:clamp(44px,6.6vw,80px);letter-spacing:-.02em;line-height:.98}
-.say{padding-block:44px 64px;align-self:center}.say p{margin-top:22px;font-size:20px;line-height:1.5;max-width:34ch}.say .b{font-size:17px;color:#E6EEF0;margin-top:14px;max-width:none}
-.pic{position:relative;padding-top:20px}.pic::before{content:"";position:absolute;left:50%;bottom:-14%;width:min(104%,460px);aspect-ratio:1;border-radius:50%;background:var(--gold);transform:translateX(-50%)}.pic img{position:relative;width:min(92%,410px);margin:auto}
+.say{padding:56px 40px 60px max(24px,calc((100vw - 1120px)/2 + 24px));align-self:center}.say p{margin-top:22px;font-size:20px;line-height:1.5;max-width:34ch}.say .b{font-size:17px;color:#E6EEF0;margin-top:14px;max-width:none}
+.pic{position:relative;min-height:500px;overflow:hidden;background:linear-gradient(#EEF3F4,#D3DFE2)}.pic img{position:absolute;left:0;bottom:0;width:100%;height:95%;object-fit:cover;object-position:46% 0}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:20px 48px;padding-block:60px;border-bottom:1px solid #14213d29}.row:last-child{border:0}
 .row h2{font-size:clamp(28px,3.4vw,40px);color:var(--teal)}.row p{max-width:62ch}.row p+p{margin-top:18px}.row .lead{font-size:22px;line-height:1.5}
 dl{display:grid;gap:24px}dt{font-weight:700;font-size:20px}dd{margin-top:2px;max-width:58ch}
@@ -32,7 +32,7 @@ dl{display:grid;gap:24px}dt{font-weight:700;font-size:20px}dd{margin-top:2px;max
 .act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 14px}.act a,.book{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 20px;border-radius:10px;font-weight:700;text-decoration:none}.act a{background:var(--gold);color:var(--ink)}.act a:hover{background:var(--light)}
 .book{display:inline-flex;border:1.5px solid #ffffff8c}.book:hover{background:#fff;color:var(--teal)}
 .legal{margin-top:44px;font-size:15px;color:#E6EEF0;line-height:1.6}
-@media(max-width:760px){body{font-size:17px}.in{padding-inline:18px}.hero .in{grid-template-columns:minmax(0,1fr);gap:0}.say{padding-block:22px 8px}.pic::before{width:300px;bottom:-34px}.pic img{width:270px}.row{grid-template-columns:minmax(0,1fr);padding-block:40px}.quote .in,.soc,.reach{padding-block:44px}.g,.act{grid-template-columns:repeat(2,minmax(0,1fr))}.g{gap:22px 14px}.book{display:flex}}
+@media(max-width:760px){body{font-size:17px}.in{padding-inline:18px}.hero .in{grid-template-columns:minmax(0,1fr)}.say{padding:26px 18px 28px}.pic{min-height:340px}.row{grid-template-columns:minmax(0,1fr);padding-block:40px}.quote .in,.soc,.reach{padding-block:44px}.g,.act{grid-template-columns:repeat(2,minmax(0,1fr))}.g{gap:22px 14px}.book{display:flex}}
 </style></head><body>
 <nav class="bar"><div class="in"><a class="w" href="/">Propedia</a><a href="/">Search homes</a></div></nav>
 <header class="hero"><div class="in"><div class="say"><h1>Anirudha Warhadpande</h1>

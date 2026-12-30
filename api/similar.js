@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   const select = [
     'ListingKey','ListingId','ListPrice','TransactionType',
     'UnparsedAddress','StreetNumber','StreetName','City','PostalCode',
-    'BedroomsTotal','BathroomsTotalInteger','LivingAreaRange',
+    'BedroomsTotal','BedroomsAboveGrade','BedroomsBelowGrade','BathroomsTotalInteger','LivingAreaRange',
     'PropertyType','PropertySubType','DaysOnMarket',
     'InternetEntireListingDisplayYN','ListAgentFullName','ListOfficeName',
   ].join(',');

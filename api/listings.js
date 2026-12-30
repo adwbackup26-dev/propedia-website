@@ -1,3 +1,5 @@
+import { saysPartOnly, wholeHomeFilters } from '../lib/wholehome.js';
+
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
 
 export default async function handler(req, res) {
@@ -18,9 +20,10 @@ export default async function handler(req, res) {
     propertyType    = '',
     minPrice        = '',
     maxPrice        = '',
-    minBeds         = '',
-    minBaths        = '',
-    minParking      = '',
+    beds            = '',   // one or more choices: '2,3,4+' is 2, 3, or 4 and up
+    baths           = '',   // '2,3+'
+    parking         = '',   // '1,2'
+    entire          = '',   // '1' with For Lease: the whole home, not one floor or the basement
     structures      = '',
     propertySubType = '',
     city            = '',   // several can be given: 'Ajax|Whitby'
@@ -66,9 +69,17 @@ export default async function handler(req, res) {
 
   if (num(minPrice) !== null)   filters.push(`ListPrice ge ${num(minPrice)}`);
   if (num(maxPrice) !== null)   filters.push(`ListPrice le ${num(maxPrice)}`);
-  if (num(minBeds) !== null)    filters.push(`BedroomsTotal ge ${num(minBeds)}`);
-  if (num(minBaths) !== null)   filters.push(`BathroomsTotalInteger ge ${num(minBaths)}`);
-  if (num(minParking) !== null) filters.push(`ParkingSpaces ge ${num(minParking)}`);
+  const picks = (v, test) => {
+    const list = v.split(',').map(t => t.trim()).filter(t => /^\d\+?$/.test(t)).slice(0, 8);
+    if (list.length) filters.push(anyOf(list.map(t => test(t[0], t.endsWith('+') ? 'ge' : 'eq'))));
+  };
+  // TRREB's total counts a "3+1" home as 4. People call it a 3 bedroom, so the main bedrooms are
+  // matched first. The total is used only when all the bedrooms are below ground (basement units).
+  picks(beds,    (n, op) => `(BedroomsAboveGrade ${op} ${n} or ((BedroomsAboveGrade eq null or BedroomsAboveGrade eq 0) and BedroomsTotal ${op} ${n}))`);
+  picks(baths,   (n, op) => `BathroomsTotalInteger ${op} ${n}`);
+  picks(parking, (n, op) => `ParkingTotal ${op} ${n}`);   // garage and driveway together
+  const wholeOnly = entire === '1' && transactionType === 'For Lease' && propertyType !== 'Commercial';
+  if (wholeOnly) filters.push(...wholeHomeFilters());
   // Prefix match is needed for Toronto district codes and places like 'London North'.
   // These names are also the start of a different municipality, so they must match exactly.
   const EXACT = ['king', 'brock', 'hamilton', 'guelph', 'tay', 'tiny', 'midland', 'essa'];
@@ -108,14 +119,15 @@ export default async function handler(req, res) {
     'ListPrice', 'OriginalListPrice',
     'UnparsedAddress', 'StreetNumber', 'StreetName', 'UnitNumber',
     'City', 'StateOrProvince', 'PostalCode',
-    'BedroomsTotal', 'BathroomsTotalInteger',
+    'BedroomsTotal', 'BedroomsAboveGrade', 'BedroomsBelowGrade', 'BathroomsTotalInteger',
     'PropertyType', 'PropertySubType',
     'LivingAreaRange', 'OriginalEntryTimestamp', 'CityRegion',
     'InternetEntireListingDisplayYN',
     'ListAgentFullName', 'ListOfficeName',
     'ModificationTimestamp',
     'Latitude', 'Longitude',
-    'ParkingSpaces',
+    'ParkingTotal',
+    ...(wholeOnly ? ['PublicRemarks'] : []),
   ].join(',');
 
   const SORTS   = ['ModificationTimestamp', 'OriginalEntryTimestamp', 'ListPrice'];
@@ -151,14 +163,20 @@ export default async function handler(req, res) {
     const data = await r.json();
     const listings = (data.value || [])
       .filter(l => l.InternetEntireListingDisplayYN === true)
-      .map(l => ({ ...l, PropertySubType: (l.PropertySubType || '').trim() }));
+      .filter(l => !wholeOnly || !saysPartOnly(l.PublicRemarks))
+      .map(({ PublicRemarks, ...l }) => ({ ...l, PropertySubType: (l.PropertySubType || '').trim() }));
+    // Descriptions can only be checked after TRREB answers, so with "entire home" a page can hold a
+    // few homes fewer, and the count over several pages is an estimate.
+    const count  = data['@odata.count'] ?? listings.length;
+    const approx = wholeOnly && count > top;
 
     return res.status(200).json({
       listings,
-      total: data['@odata.count'] ?? listings.length,
+      total: wholeOnly && !approx ? listings.length : count,
+      approx,
       page:  parseInt(page),
       limit: top,
-      pages: Math.ceil((data['@odata.count'] ?? listings.length) / top),
+      pages: Math.ceil(count / top),
     });
 
   } catch (err) {

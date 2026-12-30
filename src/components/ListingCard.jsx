@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import SelectButton from './SelectButton.jsx';
-import { formatPrice, formatAddress, formatCityLine, daysListed,
+import { bedsText, formatPrice, formatAddress, formatCityLine, daysListed,
          propertyTypeLabel } from '../utils/format.js';
 
 export function ListingCardSkeleton() {
@@ -153,7 +153,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
         <p className="card-price">{formatPrice(price)}{isLease && <span className="card-mo">/mo</span>}</p>
         <p className="card-specs">
           {[
-            listing.BedroomsTotal > 0 && `${listing.BedroomsTotal} bed`,
+            listing.BedroomsTotal > 0 && `${bedsText(listing)} bed`,
             listing.BathroomsTotalInteger > 0 && `${listing.BathroomsTotalInteger} bath`,
             listing.LivingAreaRange && `${listing.LivingAreaRange} sq ft`,
           ].filter(Boolean).map(t => <span key={t}>{t}</span>)}

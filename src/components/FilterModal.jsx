@@ -10,9 +10,10 @@ export const PROP_TYPES = [
   { id: 'com-rent',  label: 'Commercial Rent', sub: 'Commercial Lease',   tx: 'For Lease', pt: 'Commercial'  },
 ];
 
-const BEDS     = [{ v:'', l:'Any' }, { v:'1', l:'1' }, { v:'2', l:'2' }, { v:'3', l:'3' }, { v:'4', l:'4+' }];
-const BATHS    = [{ v:'', l:'Any' }, { v:'1', l:'1' }, { v:'2', l:'2' }, { v:'3', l:'3+' }];
-const PARKING  = [{ v:'', l:'Any' }, { v:'0', l:'0' }, { v:'1', l:'1' }, { v:'2', l:'2' }, { v:'3', l:'3+' }];
+// Several can be chosen, and they are kept as text: '2,3,4+'. Empty means any.
+const BEDS     = ['1', '2', '3', '4+'];
+const BATHS    = ['1', '2', '3+'];
+const PARKING  = ['0', '1', '2', '3+'];
 export const STRUCTURES = ['Freehold', 'Detached', 'Semi-Detached', 'Townhouse', 'Condo']; // 'Basement / Lower Unit' hidden pending TRREB data
 
 export const DEFAULT_MODAL = {
@@ -22,6 +23,7 @@ export const DEFAULT_MODAL = {
   beds:       '',
   baths:      '',
   parking:    '',
+  entire:     false,
   structures: [],
   place:      EMPTY_PLACE,
 };
@@ -50,6 +52,20 @@ const inp = {
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
   width: '100%',
 };
+
+// Any, or one or more of the choices.
+function Choices({ label, options, value, onChange }) {
+  const on = value ? value.split(',') : [];
+  const toggle = o => onChange(options.filter(x => (x === o) !== on.includes(x)).join(','));
+  return (
+    <div role="group" aria-label={`${label}, choose one or more`} style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+      <button type="button" aria-pressed={!on.length} onClick={() => onChange('')} style={chip(!on.length)}>Any</button>
+      {options.map(o => <button type="button" key={o} aria-pressed={on.includes(o)} onClick={() => toggle(o)} style={chip(on.includes(o))}>{o}</button>)}
+    </div>
+  );
+}
+const listText = v => v.split(',').join(', ');
+const hint = { fontWeight:400, fontSize:13, color:'var(--text-2)', marginLeft:8 };
 
 // ── component ─────────────────────────────────────────────────────────────────
 export default function FilterModal({ isOpen, onClose, onApply, initialValues }) {
@@ -116,6 +132,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
     !!local.beds,
     !!local.baths,
     !!local.parking,
+    local.entire && local.propType === 'res-rent',
     local.structures.length > 0,
     !!local.place.label,
   ].filter(Boolean).length;
@@ -127,9 +144,10 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
     const priceLabel = [local.minPrice || '—', local.maxPrice || '—'].join('–');
     appliedLabels.push({ key: 'price', label: `$${priceLabel}` });
   }
-  if (local.beds) appliedLabels.push({ key: 'beds', label: `${local.beds} bed${local.beds !== '1' ? 's' : ''}` });
-  if (local.baths) appliedLabels.push({ key: 'baths', label: `${local.baths} bath${local.baths !== '1' ? 's' : ''}` });
-  if (local.parking) appliedLabels.push({ key: 'parking', label: `${local.parking} parking` });
+  if (local.beds) appliedLabels.push({ key: 'beds', label: `${listText(local.beds)} bed${local.beds !== '1' ? 's' : ''}` });
+  if (local.baths) appliedLabels.push({ key: 'baths', label: `${listText(local.baths)} bath${local.baths !== '1' ? 's' : ''}` });
+  if (local.parking) appliedLabels.push({ key: 'parking', label: `${listText(local.parking)} parking` });
+  if (local.entire && local.propType === 'res-rent') appliedLabels.push({ key: 'entire', label: 'Entire home' });
   if (local.structures.length > 0) appliedLabels.push({ key: 'struct', label: local.structures.join(', ') });
 
   return (
@@ -241,6 +259,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                       else if (f.key === 'beds') newLocal = { ...local, beds:'' };
                       else if (f.key === 'baths') newLocal = { ...local, baths:'' };
                       else if (f.key === 'parking') newLocal = { ...local, parking:'' };
+                      else if (f.key === 'entire') newLocal = { ...local, entire:false };
                       else if (f.key === 'struct') newLocal = { ...local, structures:[] };
                       setLocal(newLocal);
                       onApply(newLocal);
@@ -301,34 +320,35 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
             </div>
           </section>
 
+          {local.propType === 'res-rent' && (
+            <section style={{ marginBottom:28 }}>
+              <label style={{ display:'flex', alignItems:'flex-start', gap:12, minHeight:44, cursor:'pointer' }}>
+                <input type="checkbox" checked={!!local.entire} onChange={e => set({ entire: e.target.checked })}
+                  style={{ width:20, height:20, margin:'2px 0 0', flexShrink:0, accentColor:'#0F4C5C' }}/>
+                <span>
+                  <span style={{ display:'block', fontSize:16, fontWeight:600, color:'var(--ink)' }}>Entire home only</span>
+                  <span style={{ display:'block', fontSize:13, color:'var(--text-2)', marginTop:2, lineHeight:1.5 }}>Leaves out basements, single floors and rooms, using the listing's details. Some listings don't say, so please confirm with us.</span>
+                </span>
+              </label>
+            </section>
+          )}
+
           {/* ── Bedrooms ──────────────────────────────────────────────── */}
           <section style={{ marginBottom:28 }}>
-            <span style={lbl}>Bedrooms</span>
-            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-              {BEDS.map(b => (
-                <button key={b.v} onClick={() => set({ beds: b.v })} style={chip(local.beds === b.v)}>{b.l}</button>
-              ))}
-            </div>
+            <span style={lbl}>Bedrooms<span style={hint}>Choose one or more</span></span>
+            <Choices label="Bedrooms" options={BEDS} value={local.beds} onChange={v => set({ beds: v })}/>
           </section>
 
           {/* ── Bathrooms ─────────────────────────────────────────────── */}
           <section style={{ marginBottom:28 }}>
-            <span style={lbl}>Bathrooms</span>
-            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-              {BATHS.map(b => (
-                <button key={b.v} onClick={() => set({ baths: b.v })} style={chip(local.baths === b.v)}>{b.l}</button>
-              ))}
-            </div>
+            <span style={lbl}>Bathrooms<span style={hint}>Choose one or more</span></span>
+            <Choices label="Bathrooms" options={BATHS} value={local.baths} onChange={v => set({ baths: v })}/>
           </section>
 
           {/* ── Parking ───────────────────────────────────────────────── */}
           <section style={{ marginBottom:28 }}>
-            <span style={lbl}>Parking spaces</span>
-            <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-              {PARKING.map(p => (
-                <button key={p.v} onClick={() => set({ parking: p.v })} style={chip(local.parking === p.v)}>{p.l}</button>
-              ))}
-            </div>
+            <span style={lbl}>Parking spaces<span style={hint}>Choose one or more</span></span>
+            <Choices label="Parking spaces" options={PARKING} value={local.parking} onChange={v => set({ parking: v })}/>
             <p style={{ margin:'8px 0 0', fontSize:13, color:'var(--text-2)' }}>
               Not all listings include parking data
             </p>

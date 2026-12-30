@@ -145,3 +145,6 @@ export function matchLabel(score) {
   if (score === null || score === undefined) return null;
   return `${score}% Match`;
 }
+
+/** TRREB's total counts a basement bedroom like any other. "3+1" is how listings are normally written. */
+export const bedsText = l => (l.BedroomsAboveGrade > 0 && l.BedroomsBelowGrade > 0 ? `${l.BedroomsAboveGrade}+${l.BedroomsBelowGrade}` : `${l.BedroomsTotal}`);

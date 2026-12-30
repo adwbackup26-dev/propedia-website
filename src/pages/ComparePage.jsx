@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
 import { useCompare } from '../hooks/useListings.js';
-import { formatAddress, propertyTypeLabel, daysListed } from '../utils/format.js';
+import { bedsText, formatAddress, propertyTypeLabel, daysListed } from '../utils/format.js';
 import '../styles/compare.css';
 
 const money = n => `$${Math.round(n).toLocaleString('en-CA')}`;
@@ -13,7 +13,7 @@ const money = n => `$${Math.round(n).toLocaleString('en-CA')}`;
 // [label, value]. A null value shows as "Not given", never as a guess.
 const ROWS = [
   ['Type',           l => (l.PropertySubType ? propertyTypeLabel(l.PropertySubType) : null)],
-  ['Bedrooms',       l => l.BedroomsTotal],
+  ['Bedrooms',       l => (l.BedroomsTotal == null ? null : bedsText(l))],
   ['Bathrooms',      l => l.BathroomsTotalInteger],
   ['Size',           l => (l.LivingAreaRange ? `${l.LivingAreaRange} sq ft` : null)],
   ['Parking',        l => (l.ParkingTotal == null ? null : l.ParkingTotal === 0 ? 'None' : `${l.ParkingTotal} space${l.ParkingTotal === 1 ? '' : 's'}`)],

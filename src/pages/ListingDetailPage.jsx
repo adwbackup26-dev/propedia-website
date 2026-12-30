@@ -15,7 +15,7 @@ import { MonthlyLine, MonthlyCalculator } from '../components/MonthlyCost.jsx';
 import { monthlyCost, range } from '../utils/monthly.js';
 import '../styles/monthly.css';
 import ListingNotice from '../components/ListingNotice.jsx';
-import { formatPrice, formatAddress, propertyTypeLabel } from '../utils/format.js';
+import { bedsText, formatPrice, formatAddress, propertyTypeLabel } from '../utils/format.js';
 import '../styles/listings.css';
 
 let _mapboxToken = null;
@@ -56,7 +56,7 @@ function PropertyMap({ listing }) {
 
 function KeyFacts({ listing }) {
   const rows = [
-    ['Bedrooms',       listing.BedroomsTotal || null],
+    ['Bedrooms',       listing.BedroomsTotal ? bedsText(listing) : null],
     ['Bathrooms',      listing.BathroomsTotalInteger || null],
     ['Type',           propertyTypeLabel(listing.PropertySubType)],
     ['Size',           listing.LivingAreaRange ? `${listing.LivingAreaRange} sq ft` : null],
@@ -223,7 +223,7 @@ export default function ListingDetailPage() {
           <div style={{ fontSize:16, fontWeight:600 }}>
             {isSold ? <span style={{ color:'#B42318' }}>{closedLabel}</span> : fmt(listing.ListPrice)}
           </div>
-          <div style={{ fontSize:13, color:'var(--text-2)' }}>{monthly ? `${range(monthly.total)}/mo` : `${listing.BedroomsTotal} bed, ${listing.BathroomsTotalInteger} bath`}</div>
+          <div style={{ fontSize:13, color:'var(--text-2)' }}>{monthly ? `${range(monthly.total)}/mo` : `${bedsText(listing)} bed, ${listing.BathroomsTotalInteger} bath`}</div>
         </div>
         {!isSold && <AvailableButton listing={listing}/>}
       </div>

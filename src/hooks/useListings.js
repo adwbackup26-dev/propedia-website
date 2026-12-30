@@ -7,9 +7,10 @@ export const DEFAULT_FILTERS = {
   propertyType:    'Residential',
   minPrice:        '',
   maxPrice:        '',
-  minBeds:         '',
-  minBaths:        '',
-  minParking:      '',
+  beds:            '',
+  baths:           '',
+  parking:         '',
+  entire:          '',
   structures:      '',
   propertySubType: '',
   city:            '',
@@ -31,6 +32,7 @@ export function useListings(initialFilters = DEFAULT_FILTERS) {
   const [listings, setListings]      = useState([]);
   const [total, setTotal]            = useState(0);
   const [pages, setPages]            = useState(0);
+  const [approx, setApprox]          = useState(false);
   const [loading, setLoading]        = useState(false);
   const [error, setError]            = useState(null);
   const abortRef = useRef(null);
@@ -49,6 +51,7 @@ export function useListings(initialFilters = DEFAULT_FILTERS) {
       setListings(data.listings || []);
       setTotal(data.total || 0);
       setPages(data.pages || 0);
+      setApprox(!!data.approx);
     } catch (e) {
       if (e.name === 'AbortError') return;
       setError(e.message); setListings([]);
@@ -66,7 +69,7 @@ export function useListings(initialFilters = DEFAULT_FILTERS) {
   const resetFilters = useCallback(() => { setFiltersState(DEFAULT_FILTERS); setApplied(DEFAULT_FILTERS); setPage(1); }, []);
   const goToPage = useCallback(p => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
 
-  return { listings, total, pages, page, filters, loading, error, setFilters, applyFilters, applyWith, resetFilters, goToPage };
+  return { listings, approx, total, pages, page, filters, loading, error, setFilters, applyFilters, applyWith, resetFilters, goToPage };
 }
 
 export function getVOWSession() {

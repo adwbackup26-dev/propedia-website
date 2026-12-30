@@ -94,7 +94,7 @@ function countActive(m) {
   return [
     m.propType !== 'res-sale',
     !!m.minPrice, !!m.maxPrice,
-    !!m.beds, !!m.baths, !!m.parking,
+    !!m.beds, !!m.baths, !!m.parking, m.entire && m.propType === 'res-rent',
     m.structures.length > 0,
   ].filter(Boolean).length;
 }
@@ -166,7 +166,7 @@ function SortDropdown({ current, onChange }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function ListingsPage() {
-  const { listings, total, pages, page, filters, loading, error,
+  const { listings, approx, total, pages, page, filters, loading, error,
           applyWith, goToPage } = useListings(urlToApiFilters());
   const { saved, full, toggleSave, isSaved, clearAll } = useCompare();
   const [tip, setTip] = useState(() => { try { return !localStorage.getItem('propedia_tip'); } catch { return true; } });
@@ -241,9 +241,10 @@ export default function ListingsPage() {
       propertyType:    pt.pt,
       minPrice:        m.minPrice,
       maxPrice:        m.maxPrice,
-      minBeds:         m.beds,
-      minBaths:        m.baths,
-      minParking:      m.parking,
+      beds:            m.beds,
+      baths:           m.baths,
+      parking:         m.parking,
+      entire:          m.entire && m.propType === 'res-rent' ? '1' : '',
       structures:      m.structures.join(','),
       propertySubType: '',   // structures supersedes legacy propertySubType
       sortBy:          sortOpt.sortBy,
@@ -370,7 +371,7 @@ export default function ListingsPage() {
             <h1 className="listings-count">
               {loading ? 'Searching…'
                 : error   ? 'Homes could not load'
-                : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
+                : <>{approx && 'About '}<strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
               }
             </h1>
             <div style={{ display:'flex', alignItems:'center', gap:8 }}>

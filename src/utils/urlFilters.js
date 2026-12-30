@@ -28,6 +28,7 @@ export function modalToURL(m, sort) {
   if (m.beds)                      sp.set('beds',      m.beds);
   if (m.baths)                     sp.set('baths',     m.baths);
   if (m.parking)                   sp.set('parking',   m.parking);
+  if (m.entire && m.propType === 'res-rent') sp.set('entire', '1');
   if (m.structures.length)         sp.set('st',        m.structures.join(','));
   if (m.place?.key)                sp.set('place',     m.place.key);
   if (sort && sort !== 'relevance') sp.set('sort', sort);
@@ -44,6 +45,7 @@ export function urlToModal() {
     beds:       sp.get('beds')     || '',
     baths:      sp.get('baths')    || '',
     parking:    sp.get('parking')  || '',
+    entire:     sp.get('entire') === '1',
     structures: stRaw ? stRaw.split(',').filter(Boolean) : [],
     place:      placeFromURL(sp),
   };
@@ -61,9 +63,10 @@ export function urlToApiFilters() {
     propertyType:    pt.pt,
     minPrice:        m.minPrice,
     maxPrice:        m.maxPrice,
-    minBeds:         m.beds,
-    minBaths:        m.baths,
-    minParking:      m.parking,
+    beds:            m.beds,
+    baths:           m.baths,
+    parking:         m.parking,
+    entire:          m.entire && m.propType === 'res-rent' ? '1' : '',
     structures:      m.structures.join(','),
     ...m.place.patch,
     sortBy:          sortOpt.sortBy,

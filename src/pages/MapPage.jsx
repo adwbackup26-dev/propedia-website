@@ -10,7 +10,7 @@ import FilterModal from '../components/FilterModal.jsx';
 import PlaceSearch from '../components/PlaceSearch.jsx';
 import Photo, { firstPhoto } from '../components/Photo.jsx';
 import ListingNotice from '../components/ListingNotice.jsx';
-import { formatAddress, formatPrice, propertyTypeLabel } from '../utils/format.js';
+import { bedsText, formatAddress, formatPrice, propertyTypeLabel } from '../utils/format.js';
 import { SITE } from '../../lib/seo.js';
 import { locate } from '../utils/geocode.js';
 import TourBar from '../components/TourBar.jsx';
@@ -23,7 +23,7 @@ const GTA = { center: [43.7, -79.5], zoom: 10 };
 const MAX_HOMES = 200;
 const SHAPE = { color: '#0F4C5C', weight: 3, fillColor: '#0F4C5C', fillOpacity: 0.12 };
 
-const specs = l => [l.BedroomsTotal != null && `${l.BedroomsTotal} bed`, l.BathroomsTotalInteger != null && `${l.BathroomsTotalInteger} bath`, propertyTypeLabel(l.PropertySubType)].filter(Boolean).join(' · ');
+const specs = l => [l.BedroomsTotal != null && `${bedsText(l)} bed`, l.BathroomsTotalInteger != null && `${l.BathroomsTotalInteger} bath`, propertyTypeLabel(l.PropertySubType)].filter(Boolean).join(' · ');
 const price = l => `${formatPrice(l.ListPrice)}${l.TransactionType === 'For Lease' ? '/mo' : ''}`;
 
 // Popup built from elements, not HTML text, so listing data can never run as code
@@ -108,7 +108,7 @@ export default function MapPage() {
       const rest  = await Promise.all(Array.from({ length: Math.min(first.pages, MAX_HOMES / 50) - 1 }, (_, i) => page(i + 2).catch(() => ({ listings: [] }))));
       const all   = [...new Map([first, ...rest].flatMap(d => d.listings).map(l => [l.ListingKey, l])).values()];
       if (!live) return;
-      setStatus({ state: 'placing', total: first.total, loaded: all.length });
+      setStatus({ state: 'placing', approx: first.approx, total: first.total, loaded: all.length });
 
       const placed = [];
       for (let i = 0; i < all.length; i += 20) {
@@ -121,7 +121,7 @@ export default function MapPage() {
           map.current.fitBounds(L.latLngBounds(placed.map(h => [h.lat, h.lng])).pad(0.08), { maxZoom: 15 });
         }
       }
-      setStatus({ state: 'done', total: first.total, loaded: all.length, missing: all.length - placed.length });
+      setStatus({ state: 'done', approx: first.approx, total: first.total, loaded: all.length, missing: all.length - placed.length });
     })().catch(() => live && setStatus({ state: 'error', total: 0, loaded: 0 }));
     return () => { live = false; };
   }, [ready, modal]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -208,9 +208,9 @@ export default function MapPage() {
   const count = status.state === 'loading' ? 'Finding homes…'
     : status.state === 'error' ? 'Homes could not be loaded. Please try again.'
     : area ? `${shown.length} home${shown.length === 1 ? '' : 's'} in your area`
-    : `${status.total.toLocaleString('en-CA')} ${lease ? 'rentals' : 'homes'} ${placeText(modal.place)}`;
+    : `${status.approx ? 'About ' : ''}${status.total.toLocaleString('en-CA')} ${lease ? 'rentals' : 'homes'} ${placeText(modal.place)}`;
   const note = status.state === 'placing' ? `Placing homes on the map: ${homes.length} of ${status.loaded}`
-    : done && status.total > status.loaded ? `Showing ${status.loaded} of ${status.total.toLocaleString('en-CA')}. Pick a neighbourhood or add filters to see the rest.`
+    : done && status.total > status.loaded ? `Showing ${status.loaded} of ${status.approx ? 'about ' : ''}${status.total.toLocaleString('en-CA')}. Pick a neighbourhood or add filters to see the rest.`
     : done && status.missing ? `${status.missing} could not be placed on the map.` : '';
 
   return (

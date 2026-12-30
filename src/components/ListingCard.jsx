@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AvailableButton from './AvailableButton.jsx';
-import { formatPrice, formatAddress, formatCityLine, formatDOM, domIsHigh,
+import { formatPrice, formatAddress, formatCityLine, daysListed,
          propertyTypeLabel } from '../utils/format.js';
 
 export function ListingCardSkeleton() {
@@ -55,8 +55,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
   const price      = listing.ListPrice;
   const address    = formatAddress(listing);
   const cityLine   = formatCityLine(listing);
-  const dom        = listing.DaysOnMarket;
-  const domHigh    = domIsHigh(dom);
+  const dom        = daysListed(listing);
   const subType    = propertyTypeLabel(listing.PropertySubType);
   const isLease    = listing.TransactionType === 'For Lease';
 
@@ -129,8 +128,8 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
         {/* DOM badge */}
         {dom !== null && dom !== undefined && (
-          <span style={{ position:'absolute', top:10, right:42, fontSize:9, fontWeight:600, padding:'3px 7px', borderRadius:4, background: domHigh ? 'rgba(239,68,68,.7)' : 'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
-            {dom === 0 ? 'New' : `${dom}d`}
+          <span style={{ position:'absolute', top:10, right:42, fontSize:9, fontWeight:600, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
+            {dom === 0 ? 'New' : `${dom} day${dom === 1 ? '' : 's'}`}
           </span>
         )}
 

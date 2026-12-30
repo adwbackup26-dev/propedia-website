@@ -1,0 +1,54 @@
+/* Selecting homes and booking one tour */
+.select-btn { position: absolute; top: 6px; right: 6px; min-height: 40px; padding: 0 14px 0 10px; border-radius: 20px; background: #fff; color: var(--teal); font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+.select-btn i { width: 19px; height: 19px; border: 2px solid var(--teal); border-radius: 50%; display: grid; place-items: center; }
+.select-btn[aria-pressed=true] { background: var(--teal); color: #fff; }
+.select-btn[aria-pressed=true] i { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.select-btn svg { display: none; }
+.select-btn[aria-pressed=true] svg { display: block; }
+.listing-card.is-picked .card-photo, .mp-card.is-picked { box-shadow: 0 0 0 3px var(--gold); }
+.listing-card--list .select-btn { top: auto; bottom: 6px; }
+
+.tour-tip { display: flex; align-items: center; gap: 12px 16px; background: var(--cream); border-radius: 12px; padding: 10px 8px 10px 16px; margin-bottom: 18px; font-size: 15px; line-height: 1.45; }
+.tour-tip p { flex: 1; }
+.tour-tip button { min-width: 44px; min-height: 44px; font-size: 22px; color: var(--teal); }
+
+.tour-spacer { height: 84px; }
+.tour-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 300; display: flex; align-items: center; gap: 10px 14px; padding: 11px 24px max(11px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--border-md); box-shadow: 0 -6px 20px rgba(20,33,61,.12); }
+.tour-bar__thumbs { display: flex; gap: 6px; }
+.tour-bar p { margin-right: auto; line-height: 1.3; }
+.tour-bar p span { display: block; font-size: 13px; color: var(--text-2); }
+.tour-bar .available-btn { width: auto; min-height: 46px; }
+.tour-bar__quiet { min-height: 44px; padding: 0 8px; font-size: 15px; font-weight: 600; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+
+.tour-overlay { position: fixed; inset: 0; z-index: 1100; background: rgba(20,33,61,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.tour-sheet { background: #fff; color: var(--ink); border-radius: 14px; width: 100%; max-width: 540px; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; outline: none; }
+.tour-sheet header { display: flex; align-items: center; justify-content: space-between; padding: 14px 10px 12px 22px; border-bottom: 1px solid var(--line); }
+.tour-sheet h2 { font-family: var(--serif); font-size: 24px; line-height: 1.2; }
+.tour-sheet header button, .tour-homes button { width: 44px; height: 44px; font-size: 24px; color: var(--text-2); flex-shrink: 0; }
+.tour-body { overflow-y: auto; padding: 6px 22px 18px; display: grid; gap: 18px; }
+.tour-homes { list-style: none; }
+.tour-homes li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.tour-homes span { flex: 1; min-width: 0; font-size: 14px; line-height: 1.4; }
+.tour-homes strong { display: block; font-size: 16px; }
+.tour-field, .tour-picks legend { font-size: 15px; font-weight: 600; }
+.tour-field input { display: block; width: 100%; height: 46px; margin-top: 6px; padding: 0 13px; border: 1px solid var(--border-md); border-radius: 10px; background: #fff; color: var(--ink); font-size: 16px; }
+.tour-picks { border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tour-picks legend { margin-bottom: 7px; }
+.tour-picks label { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-md); border-radius: 10px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.tour-picks label.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.tour-picks input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.tour-picks label:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tour-sheet footer { padding: 14px 22px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.tour-sheet footer p { margin-top: 9px; font-size: 13px; line-height: 1.45; color: var(--text-2); text-align: center; }
+
+@media (max-width: 768px) {
+  .tour-bar { padding: 9px 12px max(9px, env(safe-area-inset-bottom)); gap: 4px; }
+  .tour-bar__thumbs { display: none; }
+  .tour-bar p { font-size: 15px; }
+  .tour-bar p span { display: none; }
+  .tour-bar p span.full { display: block; color: var(--red); font-weight: 600; }
+  .tour-bar .available-btn { padding: 0 15px; }
+  .tour-bar__quiet { padding: 0 7px; font-size: 14px; }
+  .tour-overlay { align-items: flex-end; padding: 0; }
+  .tour-sheet { border-radius: 14px 14px 0 0; }
+}

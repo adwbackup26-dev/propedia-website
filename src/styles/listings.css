@@ -77,11 +77,6 @@
 .pagination__btn:disabled { opacity: .4; cursor: not-allowed; }
 .pagination__ellipsis { width: 24px; text-align: center; }
 
-.compare-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 300; background: #fff; border-top: 1px solid var(--border-md); box-shadow: 0 -6px 20px rgba(20,33,61,.12); display: flex; align-items: center; gap: 12px; padding: 11px 24px; transform: translateY(100%); transition: transform .3s cubic-bezier(0,.55,.45,1); }
-.compare-bar.visible { transform: translateY(0); }
-.compare-bar__btn { min-height: 44px; padding: 0 18px; background: var(--gold); color: var(--ink); border-radius: 10px; font-size: 15px; font-weight: 700; flex-shrink: 0; }
-.compare-bar__btn:hover { background: var(--gold-lt); }
-.compare-bar__btn:disabled { background: var(--cream); color: var(--text-2); cursor: not-allowed; }
 
 .mp-compliance { border-top: 1px solid var(--line); padding: 20px 0 28px; margin-top: 12px; display: grid; gap: 8px; }
 .mp-compliance p { font-size: 13px; color: var(--text-2); line-height: 1.6; max-width: 100ch; }
@@ -108,7 +103,6 @@
   .listings-main { padding: 14px; }
   .listings-toolbar { gap: 10px; margin-bottom: 14px; }
   .listings-count { font-size: 21px; }
-  .compare-bar { padding: 10px 14px; gap: 8px; }
   .detail-right { order: -1; }
 }
 @media (max-width: 640px) {
@@ -123,3 +117,4 @@
   .vow-modal { padding: 24px 20px; }
 }
 @media (max-width: 480px) { .sort-word { display: none; } .view-btn { width: 40px; } }
+@media (max-width: 480px) { .wide-only { display: none; } }

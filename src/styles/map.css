@@ -19,7 +19,7 @@
 .mp-info { display:flex; flex-direction:column; gap:3px; padding:10px 12px 12px; font-size:13px; }
 .mp-info strong { color:var(--ink); font-family:var(--serif); font-size:19px; }
 .mp-info span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.mp-card > button { position:absolute; top:8px; right:8px; width:40px; height:40px; border-radius:50%; background:#fff; color:#0F4C5C; font-size:18px; display:flex; align-items:center; justify-content:center; }
+.mp-card > .mp-find { position:absolute; top:6px; left:6px; width:40px; height:40px; border-radius:50%; background:#fff; color:#0F4C5C; font-size:18px; display:flex; align-items:center; justify-content:center; }
 .mp-none { padding:8px 16px; line-height:1.5; }
 .mp-legal { padding:8px 16px 24px; margin:0; color:var(--text-2); font-size:12px; line-height:1.55; }
 .mp-legal a, .mp-hint a { color:#0F4C5C; }

@@ -36,9 +36,13 @@ export function locate(listing, token) {
       // When Mapbox does not say which postal area it found, check the distance instead.
       const found = f?.place_name?.match(/\b([A-Z]\d[A-Z])\s?\d[A-Z]\d\b/)?.[1];
       if (found && found === postal.slice(0, 3)) return point(f, true);
-      const p = postal.length === 6 ? await ask(`${postal.slice(0, 3)} ${postal.slice(3)}`, 'postcode', token) : null;
-      if (!p) return null;                       // cannot be confirmed, so it is not shown
-      return f && !found && km(f.center, p.center) < 3 ? point(f, true) : point(p, false);
+      let p = postal.length === 6 ? await ask(`${postal.slice(0, 3)} ${postal.slice(3)}`, 'postcode', token) : null;
+      // For a postal code it does not know, Mapbox returns a similar one from another city
+      if (p && !p.place_name.toUpperCase().startsWith(postal.slice(0, 3))) p = null;
+      if (p) return f && km(f.center, p.center) < 3 ? point(f, true) : point(p, false);
+      // Some listings have a typo in the postal code: accept the street if the city is right
+      const city = (listing.UnparsedAddress || '').split(',')[1]?.trim().toLowerCase();
+      return f && city && f.place_name.toLowerCase().includes(`, ${city},`) ? point(f, true) : null;
     })().catch(() => { cache.delete(id); return null; }));
   }
   return cache.get(id);

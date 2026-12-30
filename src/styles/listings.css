@@ -32,28 +32,31 @@
 .view-btn.active { background: var(--teal); color: #fff; }
 
 /* ── Homes: photo and facts straight on the page, no boxes ── */
-.listings-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 26px 24px; }
+.listings-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 36px 24px; }
 .listings-grid--list { grid-template-columns: 1fr; gap: 20px; }
 .listing-card { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
 .listing-card .card-photo { border-radius: 12px; }
 .listing-card:hover .card-street { text-decoration: underline; text-underline-offset: 3px; }
-.card-body { padding: 8px 0 0; min-width: 0; }
-.card-price { font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.1; }
-.card-street { font-size: 15px; font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-city { font-weight: 400; color: var(--text-2); }
-.card-specs { display: flex; gap: 0 14px; font-size: 15px; line-height: 1.5; white-space: nowrap; overflow: hidden; }
-.card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
-.card-mo { font-family: var(--sans); font-size: 15px; font-weight: 400; }
+.card-body { padding: 14px 0 0; min-width: 0; }
+.card-price { font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -.01em; }
+.card-street { margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-type { font-size: 15px; color: var(--text-2); white-space: nowrap; }
+.card-specs { display: flex; gap: 0 18px; margin-top: 8px; font-size: 15px; line-height: 1.5; white-space: nowrap; overflow: hidden; }
+.card-specs b { font-weight: 600; }
+.card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.card-mo { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
 /* Small button beside the price, with a full 44px touch area */
-.card-top .available-btn { position: relative; width: auto; min-height: 34px; padding: 0 12px; gap: 6px; font-size: 15px; border-radius: 17px; }
-.card-top .available-btn::after { content: ""; position: absolute; inset: -6px; }
-.card-top .available-btn .ti { font-size: 17px; }
-.card-foot { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 0; }
+.card-foot .available-btn { position: relative; flex-shrink: 0; width: auto; min-height: 34px; padding: 0 12px; gap: 6px; font-size: 15px; border-radius: 17px; }
+.card-foot .available-btn::after { content: ""; position: absolute; inset: -6px; }
+.card-foot .available-btn .ti { font-size: 17px; }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0 0; }
+.card-office { min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text-4); overflow-wrap: anywhere; }
 .listing-card--list { flex-direction: row; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .listing-card--list .card-photo { width: 270px; height: 180px; }
 .listing-card--list .card-body { flex: 1; padding: 0 0 0 20px; }
 .listing-card--list .card-top { justify-content: flex-start; gap: 20px; }
-.listing-card--list .card-foot { flex-direction: column; justify-content: flex-end; gap: 2px; text-align: right; }
+.listing-card--list .card-foot { flex-direction: column; justify-content: space-between; align-items: flex-end; max-width: 260px; }
+.listing-card--list .card-office { max-width: 100%; order: 2; }
 
 /* ── WhatsApp button: gold for the main action, outline on cards ── */
 .available-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 20px; border-radius: 10px; border: 1.5px solid var(--gold); background: var(--gold); color: var(--ink); font-size: 16px; font-weight: 700; white-space: nowrap; }
@@ -105,14 +108,15 @@
   .listings-count { font-size: 22px; }
 }
 @media (max-width: 640px) {
-  .listings-grid { grid-template-columns: 1fr; gap: 20px; }
+  .listings-grid { grid-template-columns: 1fr; gap: 28px; }
   .listing-card--list { flex-wrap: wrap; padding-bottom: 14px; }
   .listing-card--list .card-photo { width: 36%; height: 112px; }
   .listing-card--list .badge-days, .listing-card--list .badge-count { display: none; }
   .listing-card--list .card-body { padding-left: 12px; }
   .listing-card--list .card-top { flex-wrap: wrap; gap: 0 10px; }
   .listing-card--list .card-specs { flex-wrap: wrap; }
-  .listing-card--list .card-foot { flex: 1 0 100%; flex-direction: row; justify-content: space-between; }
+  .listing-card--list .card-foot { flex: 0 0 100%; min-width: 0; max-width: none; flex-direction: row; align-items: center; }
+  .listing-card--list .card-office { order: 0; }
   .vow-modal { padding: 24px 20px; }
 }
 @media (max-width: 480px) { .sort-word { display: none; } .view-btn { width: 40px; } }
@@ -125,4 +129,4 @@
 /* Narrow cards keep only the WhatsApp symbol beside the price */
 .listing-card { container-type: inline-size; }
 .listing-card--list { container-type: normal; }
-@container (max-width: 300px) { .card-top .available-btn { width: 40px; min-height: 40px; padding: 0; border-radius: 20px; font-size: 0; gap: 0; } }
+@container (max-width: 300px) { .card-foot .available-btn { width: 40px; min-height: 40px; padding: 0; border-radius: 20px; font-size: 0; gap: 0; } }

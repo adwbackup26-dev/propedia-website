@@ -28,25 +28,25 @@ export const DEFAULT_MODAL = {
 
 // ── style tokens ──────────────────────────────────────────────────────────────
 const chip = active => ({
-  height: 38, padding: '0 16px', borderRadius: 8,
+  height: 44, padding: '0 16px', borderRadius:10,
   border: `1.5px solid ${active ? '#0F4C5C' : 'var(--line)'}`,
   background: active ? '#0F4C5C' : '#fff',
   color: active ? '#fff' : 'var(--ink)',
-  fontSize: 15, fontWeight: active ? 600 : 400,
+  fontSize:15, fontWeight: active ? 600 : 400,
   cursor: 'pointer', fontFamily: 'inherit', transition: 'all .12s',
   whiteSpace: 'nowrap',
 });
 
 const lbl = {
-  fontSize: 15, fontWeight: 600, 
+  fontSize:15, fontWeight: 600, 
   color: 'var(--ink)',
   marginBottom: 10, display: 'block',
 };
 
 const inp = {
   height: 44, background: '#fff',
-  border: '1px solid var(--border-md)', borderRadius: 8,
-  padding: '0 12px', fontSize: 16, color: 'var(--ink)',
+  border: '1px solid var(--border-md)', borderRadius:10,
+  padding: '0 12px', fontSize:16, color: 'var(--ink)',
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
   width: '100%',
 };
@@ -155,14 +155,14 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
           padding:'18px 20px 14px', borderBottom:'1px solid var(--line)',
           flexShrink:0,
         }}>
-          <span style={{ fontFamily:'var(--serif)', fontSize:24, fontWeight:700, color:'var(--ink)' }}>Filters</span>
+          <span style={{ fontFamily:'var(--serif)', fontSize:26, fontWeight:700, color:'var(--ink)' }}>Filters</span>
           <button
             onClick={onClose}
             aria-label="Close filters"
             style={{
-              width:32, height:32, borderRadius:'50%',
+              width:44, height:44, borderRadius:'50%',
               border:'1px solid var(--line)', background:'var(--cream)',
-              color:'var(--text-2)', fontSize:20, lineHeight:1,
+              color:'var(--text-2)', fontSize:22, lineHeight:1,
               cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center',
               fontFamily:'inherit',
             }}
@@ -188,7 +188,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                 style={{
                   position:'absolute', right:12, top:'50%', transform:'translateY(-50%)',
                   width:24, height:24, border:'none', background:'transparent',
-                  color:'var(--text-2)', fontSize:18, cursor:'pointer', padding:0,
+                  color:'var(--text-2)', fontSize:16, cursor:'pointer', padding:0,
                 }}
               >
                 ×
@@ -198,7 +198,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
               <div style={{
                 position:'absolute', top:'100%', left:0, right:0, marginTop:4,
                 background:'#fff', border:'1px solid rgba(15,76,92,.2)',
-                borderRadius:8, maxHeight:200, overflowY:'auto', zIndex:10,
+                borderRadius:10, maxHeight:200, overflowY:'auto', zIndex:10,
               }}>
                 {filteredSuggestions.map(s => (
                   <button
@@ -211,7 +211,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                     }}
                   >
                     {s.label}
-                    {s.display && <div style={{ fontSize:12, color:'var(--text-2)' }}>{s.city ? `${s.display} · ${s.city}` : s.display}</div>}
+                    {s.display && <div style={{ fontSize:13, color:'var(--text-2)' }}>{s.city ? `${s.display} · ${s.city}` : s.display}</div>}
                   </button>
                 ))}
               </div>
@@ -227,7 +227,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                 <div key={f.key} style={{
                   display:'flex', alignItems:'center', gap:6,
                   background:'rgba(15,76,92,.15)', border:'1px solid rgba(15,76,92,.25)',
-                  borderRadius:20, padding:'6px 10px 6px 12px', fontSize:12,
+                  borderRadius:20, padding:'6px 10px 6px 12px', fontSize:13,
                   color:'#0F4C5C',
                 }}>
                   {f.label}
@@ -247,7 +247,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                     }}
                     style={{
                       width:16, height:16, border:'none', background:'transparent',
-                      color:'#0F4C5C', fontSize:14, cursor:'pointer', padding:0,
+                      color:'#0F4C5C', fontSize:15, cursor:'pointer', padding:0,
                       display:'flex', alignItems:'center', justifyContent:'center',
                     }}
                   >
@@ -329,7 +329,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                 <button key={p.v} onClick={() => set({ parking: p.v })} style={chip(local.parking === p.v)}>{p.l}</button>
               ))}
             </div>
-            <p style={{ margin:'8px 0 0', fontSize:12, color:'var(--text-2)' }}>
+            <p style={{ margin:'8px 0 0', fontSize:13, color:'var(--text-2)' }}>
               Not all listings include parking data
             </p>
           </section>
@@ -348,7 +348,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                       style={{ display:'flex', alignItems:'center', gap:12, cursor:'pointer', userSelect:'none' }}
                     >
                       <div style={{
-                        width:20, height:20, borderRadius:5, flexShrink:0,
+                        width:20, height:20, borderRadius:6, flexShrink:0,
                         border:`2px solid ${checked ? '#0F4C5C' : 'var(--line)'}`,
                         background: checked ? '#0F4C5C' : 'transparent',
                         display:'flex', alignItems:'center', justifyContent:'center',
@@ -380,7 +380,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
             style={{
               flex:1, height:48, borderRadius:10,
               border:'1px solid var(--line)', background:'transparent',
-              color:'var(--text-2)', fontSize:14, fontWeight:500,
+              color:'var(--text-2)', fontSize:15, fontWeight:500,
               cursor:'pointer', fontFamily:'inherit',
             }}
           >
@@ -391,7 +391,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
             style={{
               flex:2, height:48, borderRadius:10,
               border:'none', background:'var(--gold)',
-              color:'var(--ink)', fontSize:14, fontWeight:700,
+              color:'var(--ink)', fontSize:15, fontWeight:700,
               cursor:'pointer', fontFamily:'inherit',
             }}
           >

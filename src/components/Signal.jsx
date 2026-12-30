@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { daysListed, listedDate } from '../utils/format.js';
 
-const card = { borderTop:'1px solid var(--line)', padding:'26px 0' };
-const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:14 };
+const card = { borderTop:'1px solid var(--line)', padding:'28px 0' };
+const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:16 };
 
 // Facts only: no opinions about the seller, no guesses about negotiating room.
 function buildFacts(listing, areaCount) {
@@ -55,8 +55,8 @@ export default function Signal({ listing }) {
           <div key={i} style={{ display:'flex', alignItems:'center', gap:12, padding:'6px 0' }}>
             <i className={`ti ${s.icon}`} style={{ fontSize:22, color:'#0F4C5C', margin:'0 4px' }} aria-hidden="true"/>
             <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontSize:14, fontWeight:600, color:'var(--ink)', marginBottom:2 }}>{s.label}</div>
-              <div style={{ fontSize:14, color:'var(--text-2)' }}>{s.sub}</div>
+              <div style={{ fontSize:15, fontWeight:600, color:'var(--ink)', marginBottom:2 }}>{s.label}</div>
+              <div style={{ fontSize:15, color:'var(--text-2)' }}>{s.sub}</div>
             </div>
           </div>
         ))}

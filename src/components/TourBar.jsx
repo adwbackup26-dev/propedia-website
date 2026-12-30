@@ -67,7 +67,7 @@ export function TourSheet({ homes, onRemove, onClose }) {
           <ol className="tour-homes">
             {homes.map(l => (
               <li key={l.ListingKey}>
-                <Photo listingKey={l.ListingKey} style={{ width: 68, height: 50, borderRadius: 8, flexShrink: 0 }}/>
+                <Photo listingKey={l.ListingKey} style={{ width: 68, height: 50, borderRadius:10, flexShrink: 0 }}/>
                 <span><strong>{priceText(l)}</strong>{formatAddress(l)}</span>
                 <button onClick={() => onRemove(l)} aria-label={`Remove ${formatAddress(l)}`}>×</button>
               </li>
@@ -101,7 +101,7 @@ export default function TourBar({ saved, full, onRemove, onClear }) {
       <div className="tour-spacer" aria-hidden="true"/>
       <div className="tour-bar" role="region" aria-label="Selected homes">
         <div className="tour-bar__thumbs" aria-hidden="true">
-          {saved.slice(-5).map(l => <Photo key={l.ListingKey} listingKey={l.ListingKey} style={{ width: 46, height: 46, borderRadius: 8 }}/>)}
+          {saved.slice(-5).map(l => <Photo key={l.ListingKey} listingKey={l.ListingKey} style={{ width: 46, height: 46, borderRadius:10 }}/>)}
         </div>
         <p aria-live="polite"><strong>{homesText(saved.length)} selected</strong><span className={full ? 'full' : undefined}>{full ? '10 is the most for one tour' : 'See them all in one tour'}</span></p>
         <button className="tour-bar__quiet" onClick={onClear}>Clear</button>

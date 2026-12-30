@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
-const card = { borderTop:'1px solid var(--line)', padding:'26px 0' };
-const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:14 };
+const card = { borderTop:'1px solid var(--line)', padding:'28px 0' };
+const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:16 };
 
 function parseSqftMid(range) {
   if (!range) return null;
@@ -55,7 +55,7 @@ export default function PriceSqFt({ listing }) {
     return (
       <div style={card}>
         <h2 style={sh}>Price per square foot</h2>
-        <div style={{ fontSize:14, color:'var(--text-2)', textAlign:'center', padding:'18px 0' }}>Square footage not reported for this listing.</div>
+        <div style={{ fontSize:15, color:'var(--text-2)', textAlign:'center', padding:'18px 0' }}>Square footage not reported for this listing.</div>
       </div>
     );
   }
@@ -67,7 +67,7 @@ export default function PriceSqFt({ listing }) {
       {/* Tabs */}
       <div style={{ display:'flex', gap:6, marginBottom:14 }}>
         {[['this','This property'],['comps','Comparables']].map(([key,label]) => (
-          <button key={key} onClick={() => setTab(key)} style={{ height:40, padding:'0 16px', borderRadius:20, fontSize:14, fontWeight:500, cursor:'pointer', fontFamily:'inherit', border:`1.5px solid ${tab===key?'#0F4C5C':'var(--line)'}`, background:tab===key?'rgba(15,76,92,.12)':'transparent', color:tab===key?'#0F4C5C':'var(--text-2)', transition:'all .15s' }}>
+          <button key={key} onClick={() => setTab(key)} style={{ height:40, padding:'0 16px', borderRadius:20, fontSize:15, fontWeight:500, cursor:'pointer', fontFamily:'inherit', border:`1.5px solid ${tab===key?'#0F4C5C':'var(--line)'}`, background:tab===key?'rgba(15,76,92,.12)':'transparent', color:tab===key?'#0F4C5C':'var(--text-2)', transition:'all .15s' }}>
             {label}
           </button>
         ))}
@@ -76,17 +76,17 @@ export default function PriceSqFt({ listing }) {
       {tab === 'this' && (
         <div>
           <div style={{ display:'flex', gap:10, marginBottom:14 }}>
-            <div style={{ flex:1, background:'var(--cream)', borderRadius:8, padding:'14px 16px' }}>
-              <div style={{ fontSize:14, color:'var(--text-2)', marginBottom:5 }}>This listing</div>
-              <div style={{ fontSize:22, fontWeight:600, color:'#0F4C5C', marginBottom:2 }}>${thisPsf.toLocaleString()}<span style={{ fontSize:14, fontWeight:400, color:'var(--text-2)' }}>/sq ft</span></div>
-              {sqft && <div style={{ fontSize:14, color:'var(--text-2)' }}>~{Math.round(sqft).toLocaleString()} sq ft (est.)</div>}
+            <div style={{ flex:1, background:'var(--cream)', borderRadius:10, padding:'14px 16px' }}>
+              <div style={{ fontSize:15, color:'var(--text-2)', marginBottom:5 }}>This listing</div>
+              <div style={{ fontSize:22, fontWeight:600, color:'#0F4C5C', marginBottom:2 }}>${thisPsf.toLocaleString()}<span style={{ fontSize:15, fontWeight:400, color:'var(--text-2)' }}>/sq ft</span></div>
+              {sqft && <div style={{ fontSize:15, color:'var(--text-2)' }}>~{Math.round(sqft).toLocaleString()} sq ft (est.)</div>}
             </div>
             {areaAvg && (
-              <div style={{ flex:1, background:'var(--cream)', borderRadius:8, padding:'14px 16px' }}>
-                <div style={{ fontSize:14, color:'var(--text-2)', marginBottom:5 }}>Average asking, {loading?'…':compPsf.length} similar homes nearby</div>
-                <div style={{ fontSize:22, fontWeight:600, color:'var(--text-2)', marginBottom:2 }}>${areaAvg.toLocaleString()}<span style={{ fontSize:14, fontWeight:400, color:'var(--text-2)' }}>/sq ft</span></div>
+              <div style={{ flex:1, background:'var(--cream)', borderRadius:10, padding:'14px 16px' }}>
+                <div style={{ fontSize:15, color:'var(--text-2)', marginBottom:5 }}>Average asking, {loading?'…':compPsf.length} similar homes nearby</div>
+                <div style={{ fontSize:22, fontWeight:600, color:'var(--text-2)', marginBottom:2 }}>${areaAvg.toLocaleString()}<span style={{ fontSize:15, fontWeight:400, color:'var(--text-2)' }}>/sq ft</span></div>
                 {diffPct !== null && (
-                  <div style={{ fontSize:14, color: diff > 0 ? '#14213D' : '#0F4C5C', fontWeight:500 }}>
+                  <div style={{ fontSize:15, color: diff > 0 ? '#14213D' : '#0F4C5C', fontWeight:500 }}>
                     {diff > 0 ? `+${diffPct}% vs area` : `${diffPct}% vs area`}
                   </div>
                 )}
@@ -102,11 +102,11 @@ export default function PriceSqFt({ listing }) {
                 { label:'Area average', value:areaAvg, color:'#D9B25F' },
               ].map(({ label, value, color }) => (
                 <div key={label} style={{ display:'flex', alignItems:'center', gap:10 }}>
-                  <span style={{ width:104, fontSize:14, color:'var(--text-2)', flexShrink:0 }}>{label}</span>
-                  <div style={{ flex:1, height:6, background:'var(--cream)', borderRadius:3, overflow:'hidden' }}>
-                    <div style={{ height:'100%', width:`${Math.round(value/barMax*100)}%`, background:color, borderRadius:3, transition:'width .4s' }}/>
+                  <span style={{ width:104, fontSize:15, color:'var(--text-2)', flexShrink:0 }}>{label}</span>
+                  <div style={{ flex:1, height:6, background:'var(--cream)', borderRadius:6, overflow:'hidden' }}>
+                    <div style={{ height:'100%', width:`${Math.round(value/barMax*100)}%`, background:color, borderRadius:6, transition:'width .4s' }}/>
                   </div>
-                  <span style={{ width:70, textAlign:'right', fontSize:14, fontWeight:600, color:'var(--ink)', flexShrink:0 }}>${value.toLocaleString()}</span>
+                  <span style={{ width:70, textAlign:'right', fontSize:15, fontWeight:600, color:'var(--ink)', flexShrink:0 }}>${value.toLocaleString()}</span>
                 </div>
               ))}
             </div>
@@ -117,9 +117,9 @@ export default function PriceSqFt({ listing }) {
       {tab === 'comps' && (
         <div>
           {loading ? (
-            <div style={{ fontSize:14, color:'var(--text-2)', padding:'14px 0' }}>Loading area listings…</div>
+            <div style={{ fontSize:15, color:'var(--text-2)', padding:'14px 0' }}>Loading area listings…</div>
           ) : comps.length === 0 ? (
-            <div style={{ fontSize:14, color:'var(--text-2)', padding:'14px 0' }}>No nearby listings with size data found.</div>
+            <div style={{ fontSize:15, color:'var(--text-2)', padding:'14px 0' }}>No nearby listings with size data found.</div>
           ) : (
             <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
               {comps.slice(0,8).map(l => {
@@ -128,16 +128,16 @@ export default function PriceSqFt({ listing }) {
                 const psf = s && p ? Math.round(p / s) : null;
                 if (!psf) return null;
                 return (
-                  <div key={l.ListingKey} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'var(--cream)', borderRadius:7 }}>
+                  <div key={l.ListingKey} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'var(--cream)', borderRadius:10 }}>
                     <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontSize:14, color:'var(--text-2)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
+                      <div style={{ fontSize:15, color:'var(--text-2)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
                         {[l.StreetNumber, l.StreetName].filter(Boolean).join(' ') || l.City}
                       </div>
-                      <div style={{ fontSize:14, color:'var(--text-2)' }}>{l.LivingAreaRange} sqft · {l.BedroomsTotal}bd</div>
+                      <div style={{ fontSize:15, color:'var(--text-2)' }}>{l.LivingAreaRange} sqft · {l.BedroomsTotal}bd</div>
                     </div>
                     <div style={{ textAlign:'right', flexShrink:0 }}>
-                      <div style={{ fontSize:14, fontWeight:600, color:'var(--ink)' }}>${psf.toLocaleString()}/sf</div>
-                      <div style={{ fontSize:14, color:'var(--text-2)' }}>${Math.round(p/1000)}k</div>
+                      <div style={{ fontSize:15, fontWeight:600, color:'var(--ink)' }}>${psf.toLocaleString()}/sf</div>
+                      <div style={{ fontSize:15, color:'var(--text-2)' }}>${Math.round(p/1000)}k</div>
                     </div>
                   </div>
                 );
@@ -147,7 +147,7 @@ export default function PriceSqFt({ listing }) {
         </div>
       )}
 
-      <p style={{ fontSize:14, color:'var(--text-2)', marginTop:10 }}>Compares asking prices of the same property type for sale in the same postal area. TRREB gives size as a range, so we use the middle of the range. These are not sold prices or an appraisal.</p>
+      <p style={{ fontSize:15, color:'var(--text-2)', marginTop:10 }}>Compares asking prices of the same property type for sale in the same postal area. TRREB gives size as a range, so we use the middle of the range. These are not sold prices or an appraisal.</p>
     </div>
   );
 }

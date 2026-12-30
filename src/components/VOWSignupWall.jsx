@@ -7,14 +7,14 @@ import { setVOWSession } from '../hooks/useListings.js';
 
 const inp = {
   width: '100%', height: 46, background: '#fff',
-  border: '1px solid var(--border-md)', borderRadius: 7,
-  padding: '0 13px', fontSize: 16, color: 'var(--ink)',
+  border: '1px solid var(--border-md)', borderRadius:10,
+  padding: '0 13px', fontSize:16, color: 'var(--ink)',
   fontFamily: 'inherit', boxSizing: 'border-box',
 };
-const lbl = { display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 };
+const lbl = { display: 'block', fontSize:13, fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 };
 const btn = {
   width: '100%', minHeight: 46, background: 'var(--gold)', color: 'var(--ink)',
-  border: 'none', borderRadius: 7, fontSize: 15, fontWeight: 700,
+  border: 'none', borderRadius:10, fontSize:15, fontWeight: 700,
   cursor: 'pointer', fontFamily: 'inherit',
 };
 
@@ -56,24 +56,24 @@ export default function VOWSignupWall({ onSuccess, onDismiss, listingKey = '', l
         <button onClick={close} aria-label="Close" style={{
           position: 'absolute', top: 10, right: 10, width: 44, height: 44, borderRadius: '50%',
           border: 'none', background: 'transparent', color: 'var(--text-2)',
-          fontSize: 24, cursor: 'pointer', lineHeight: 1,
+          fontSize:26, cursor: 'pointer', lineHeight: 1,
         }}>×</button>
 
         {done ? (
           <div style={{ textAlign: 'center', padding: '20px 0 4px' }}>
-            <h2 id="signup-title" style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 700, color: 'var(--ink)', margin: '0 0 10px' }}>You're on the list</h2>
-            <p style={{ fontSize: 15, color: 'var(--text-2)', lineHeight: 1.6, margin: '0 0 22px' }}>
+            <h2 id="signup-title" style={{ fontFamily: 'var(--serif)', fontSize:26, fontWeight: 700, color: 'var(--ink)', margin: '0 0 10px' }}>You're on the list</h2>
+            <p style={{ fontSize:15, color: 'var(--text-2)', lineHeight: 1.6, margin: '0 0 22px' }}>
               We'll email you when sold prices and analysis are ready on Propedia.
             </p>
             <button style={btn} onClick={close}>Keep browsing homes</button>
           </div>
         ) : (
           <form onSubmit={submit} noValidate>
-            <p style={{ fontSize: 13, fontWeight: 700, color: '#0F4C5C', margin: '0 0 8px' }}>Coming soon</p>
-            <h2 id="signup-title" style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 700, color: 'var(--ink)', margin: '0 32px 10px 0', lineHeight: 1.2 }}>
+            <p style={{ fontSize:13, fontWeight: 700, color: '#0F4C5C', margin: '0 0 8px' }}>Coming soon</p>
+            <h2 id="signup-title" style={{ fontFamily: 'var(--serif)', fontSize:26, fontWeight: 700, color: 'var(--ink)', margin: '0 32px 10px 0', lineHeight: 1.2 }}>
               Sold prices and analysis
             </h2>
-            <p style={{ fontSize: 15, color: 'var(--text-2)', lineHeight: 1.6, margin: '0 0 20px' }}>
+            <p style={{ fontSize:15, color: 'var(--text-2)', lineHeight: 1.6, margin: '0 0 20px' }}>
               We're building a secure member area with sold prices and market analysis. Leave your email and we'll tell you when it opens.
             </p>
 
@@ -86,14 +86,14 @@ export default function VOWSignupWall({ onSuccess, onDismiss, listingKey = '', l
                 <label style={lbl} htmlFor="signup-email">Email address</label>
                 <input id="signup-email" style={inp} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required/>
               </div>
-              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: 'var(--text-2)', lineHeight: 1.5, cursor: 'pointer' }}>
+              <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize:13, color: 'var(--text-2)', lineHeight: 1.5, cursor: 'pointer' }}>
                 <input id="signup-consent" type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)}
                   style={{ width: 20, height: 20, marginTop: 1, accentColor: '#0F4C5C', flexShrink: 0 }}/>
                 <span>Yes, email me about this feature and property updates from Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. I can unsubscribe at any time.</span>
               </label>
-              {error && <p role="alert" style={{ fontSize: 14, color: '#B42318', margin: 0 }}>{error}</p>}
+              {error && <p role="alert" style={{ fontSize:15, color: '#B42318', margin: 0 }}>{error}</p>}
               <button type="submit" style={{ ...btn, opacity: loading ? .6 : 1 }} disabled={loading}>{loading ? 'Saving…' : 'Join the early-access list'}</button>
-              <p style={{ fontSize: 12, color:'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
+              <p style={{ fontSize:13, color:'var(--text-2)', lineHeight: 1.6, margin: 0 }}>
                 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · 647-803-5288 · adwpande@gmail.com ·{' '}
                 <a href="/privacy" target="_blank" rel="noopener" style={{ color: '#0F4C5C' }}>Privacy policy</a>
               </p>

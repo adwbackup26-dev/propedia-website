@@ -9,12 +9,12 @@ import { formatPrice, formatAddress, formatCityLine, daysListed,
 
 export function ListingCardSkeleton() {
   return (
-    <div className="listing-card" style={{ pointerEvents:'none' }}>
-      <div className="skeleton" style={{ paddingTop:'64%' }}/>
-      <div style={{ padding:'13px 14px' }}>
-        <div className="skeleton" style={{ height:14, width:'50%', borderRadius:4, marginBottom:10 }}/>
-        <div className="skeleton" style={{ height:11, width:'75%', borderRadius:4, marginBottom:7 }}/>
-        <div className="skeleton" style={{ height:11, width:'55%', borderRadius:4 }}/>
+    <div className="listing-card" style={{ pointerEvents:'none' }} aria-hidden="true">
+      <div className="skeleton" style={{ paddingTop:'64%', borderRadius:12 }}/>
+      <div style={{ padding:'14px 0 34px', display:'grid', gap:10 }}>
+        <div className="skeleton" style={{ height:24, width:'38%', borderRadius:6 }}/>
+        <div className="skeleton" style={{ height:14, width:'78%', borderRadius:6 }}/>
+        <div className="skeleton" style={{ height:14, width:'60%', borderRadius:6 }}/>
       </div>
     </div>
   );
@@ -124,20 +124,20 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
         </>}
 
         {/* Status badge */}
-        <span style={{ position:'absolute', top:10, left:10, fontSize:12, fontWeight:700, padding:'3px 9px', borderRadius:4, background: isLease ? 'var(--gold)' : '#0F4C5C', color: isLease ? 'var(--ink)' : '#fff' }}>
+        <span style={{ position:'absolute', top:10, left:10, fontSize:13, fontWeight:700, padding:'3px 9px', borderRadius:6, background: isLease ? 'var(--gold)' : '#0F4C5C', color: isLease ? 'var(--ink)' : '#fff' }}>
           {listing.TransactionType}
         </span>
 
         {/* DOM badge */}
         {dom !== null && dom !== undefined && (
-          <span className="badge-days" style={{ position:'absolute', bottom:10, left:10, fontSize:12, fontWeight:600, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
+          <span className="badge-days" style={{ position:'absolute', bottom:10, left:10, fontSize:13, fontWeight:600, padding:'3px 7px', borderRadius:6, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
             {dom === 0 ? 'New' : `${dom} day${dom === 1 ? '' : 's'}`}
           </span>
         )}
 
         {/* Photo count */}
         {photoCount > 1 && (
-          <span className="badge-count" style={{ position:'absolute', bottom:10, right:10, fontSize:12, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.6)' }}>
+          <span className="badge-count" style={{ position:'absolute', bottom:10, right:10, fontSize:13, padding:'3px 7px', borderRadius:6, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.6)' }}>
             {photoIdx + 1} / {photoCount}
           </span>
         )}
@@ -164,12 +164,12 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
       {/* ── Compliance ─────────────────────────────────────────────────── */}
       <footer className="card-foot">
-        <span style={{ fontSize:12, color:'var(--text-4)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0, paddingRight:10 }}>
+        <span style={{ fontSize:13, color:'var(--text-4)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0, paddingRight:10 }}>
           {listing.ListAgentFullName
             ? `${listing.ListAgentFullName} · ${listing.ListOfficeName || ''}`
             : listing.ListOfficeName || ''}
         </span>
-        <span style={{ fontSize:12, color:'var(--text-4)', flexShrink:0 }}>
+        <span style={{ fontSize:13, color:'var(--text-4)', flexShrink:0 }}>
           MLS® {listing.ListingId || listing.ListingKey}
         </span>
       </footer>

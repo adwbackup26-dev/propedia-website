@@ -1,5 +1,6 @@
 // Compare up to 10 homes side by side. The homes are in the web address, so the page can be shared.
 
+import ListingNotice from '../components/ListingNotice.jsx';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
@@ -126,7 +127,7 @@ export default function ComparePage() {
           </>
         )}
         <p className="cmp-legal">
-          Listing data provided by TRREB through PropTx. Deemed reliable but not guaranteed, so confirm details before you decide.
+          Listing data provided by TRREB through PropTx. <ListingNotice/> Confirm details before you decide.
           Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/anirudha">About Anirudha</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
         </p>
       </main>

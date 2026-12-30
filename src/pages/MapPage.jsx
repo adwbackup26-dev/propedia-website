@@ -9,6 +9,7 @@ import pip from 'point-in-polygon';
 import FilterModal from '../components/FilterModal.jsx';
 import PlaceSearch from '../components/PlaceSearch.jsx';
 import Photo, { firstPhoto } from '../components/Photo.jsx';
+import ListingNotice from '../components/ListingNotice.jsx';
 import { formatAddress, formatPrice, propertyTypeLabel } from '../utils/format.js';
 import { SITE } from '../../lib/seo.js';
 import { locate } from '../utils/geocode.js';
@@ -22,7 +23,6 @@ const GTA = { center: [43.7, -79.5], zoom: 10 };
 const MAX_HOMES = 200;
 const SHAPE = { color: '#0F4C5C', weight: 3, fillColor: '#0F4C5C', fillOpacity: 0.12 };
 
-const shortPrice = n => (!n ? '–' : n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 2).replace(/\.?0+$/, '')}M` : n >= 1e4 ? `$${Math.round(n / 1e3)}K` : `$${n.toLocaleString('en-CA')}`);
 const specs = l => [l.BedroomsTotal != null && `${l.BedroomsTotal} bed`, l.BathroomsTotalInteger != null && `${l.BathroomsTotalInteger} bath`, propertyTypeLabel(l.PropertySubType)].filter(Boolean).join(' · ');
 const price = l => `${formatPrice(l.ListPrice)}${l.TransactionType === 'For Lease' ? '/mo' : ''}`;
 
@@ -133,7 +133,7 @@ export default function MapPage() {
     const spots = new Map();
     homes.forEach(h => { const k = `${h.lat.toFixed(5)},${h.lng.toFixed(5)}`; spots.set(k, [...(spots.get(k) || []), h]); });
     pins.current = [...spots.values()].map(group => {
-      const label = group.length > 1 ? `${group.length} homes` : shortPrice(group[0].l.ListPrice);
+      const label = group.length > 1 ? `${group.length} homes` : formatPrice(group[0].l.ListPrice);
       const marker = L.marker([group[0].lat, group[0].lng], {
         title: group.length > 1 ? label : `${price(group[0].l)}, ${formatAddress(group[0].l)}`,
         icon: L.divIcon({ className: 'mp-pin', iconSize: [0, 0], html: `<i${group.length > 1 ? ' class="many"' : ''}>${group.length > 1 ? group.length : ''}</i><b>${label}</b>` }),
@@ -240,7 +240,7 @@ export default function MapPage() {
             ))}
           </ul>
           {done && !shown.length && <p className="mp-none">{area ? 'No homes in this area. Try drawing a bigger one.' : 'No homes match this search. Try fewer filters or a wider area.'}</p>}
-          <p className="mp-legal">Listing data provided by TRREB through PropTx. Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a></p>
+          <p className="mp-legal">Listing data provided by TRREB through PropTx. <ListingNotice/> Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a></p>
         </section>
 
         <div className="mp-map">

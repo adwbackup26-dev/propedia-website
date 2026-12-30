@@ -11,6 +11,7 @@ import Signal from '../components/Signal.jsx';
 import { TourSheet } from '../components/TourBar.jsx';
 import PriceSqFt from '../components/PriceSqFt.jsx';
 import { useCompare, getVOWSession } from '../hooks/useListings.js';
+import ListingNotice from '../components/ListingNotice.jsx';
 import { formatPrice, formatAddress, propertyTypeLabel, mortgagePayment } from '../utils/format.js';
 import '../styles/listings.css';
 
@@ -24,7 +25,7 @@ async function getMapboxToken() {
 const card = { borderTop:'1px solid var(--line)', padding:'28px 0' };
 const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:16 };
 const fmtM = n => '$' + Math.round(n).toLocaleString() + '/mo';
-const fmt  = p => p >= 1e6 ? '$' + (p/1e6).toFixed(2).replace(/\.?0+$/,'') + 'M' : '$' + Math.round(p).toLocaleString();
+const fmt  = p => '$' + Math.round(p).toLocaleString('en-CA');
 const BG   = ['#F7F1E6'];
 
 // Monthly cost calculator. Every figure comes from the visitor: we don't suggest a
@@ -406,7 +407,7 @@ export default function ListingDetailPage() {
             </>
           )}
         </div>
-        <p style={{ fontSize:15, color:'var(--text-2)', marginTop:16, lineHeight:1.6 }}>Data by TRREB through PropTx · IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage · RECO #6011384 · <a href="/anirudha" style={{ textDecoration:'underline' }}>About Anirudha</a> · <a href="/privacy" style={{ textDecoration:'underline' }}>Privacy</a> · <a href="/terms" style={{ textDecoration:'underline' }}>Terms</a></p>
+        <p style={{ fontSize:15, color:'var(--text-2)', marginTop:16, lineHeight:1.6 }}>Data by TRREB through PropTx. <ListingNotice/> IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage · RECO #6011384 · <a href="/anirudha" style={{ textDecoration:'underline' }}>About Anirudha</a> · <a href="/privacy" style={{ textDecoration:'underline' }}>Privacy</a> · <a href="/terms" style={{ textDecoration:'underline' }}>Terms</a></p>
       </div>
 
       {tourOpen && <TourSheet homes={picks} onRemove={toggleSave} onClose={()=>setTourOpen(false)}/>}

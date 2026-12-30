@@ -28,25 +28,25 @@ export const DEFAULT_MODAL = {
 
 // ── style tokens ──────────────────────────────────────────────────────────────
 const chip = active => ({
-  height: 38, padding: '0 16px', borderRadius: 8,
-  border: `1.5px solid ${active ? '#00B4A8' : 'rgba(255,255,255,.14)'}`,
-  background: active ? '#00B4A8' : 'rgba(255,255,255,.06)',
-  color: active ? '#fff' : 'rgba(255,255,255,.7)',
-  fontSize: 13, fontWeight: active ? 600 : 400,
+  height: 44, padding: '0 16px', borderRadius:10,
+  border: `1.5px solid ${active ? '#0F4C5C' : 'var(--line)'}`,
+  background: active ? '#0F4C5C' : '#fff',
+  color: active ? '#fff' : 'var(--ink)',
+  fontSize:15, fontWeight: active ? 600 : 400,
   cursor: 'pointer', fontFamily: 'inherit', transition: 'all .12s',
   whiteSpace: 'nowrap',
 });
 
 const lbl = {
-  fontSize: 11, fontWeight: 600, letterSpacing: '.08em',
-  textTransform: 'uppercase', color: 'rgba(255,255,255,.4)',
-  marginBottom: 12, display: 'block',
+  fontSize:15, fontWeight: 600, 
+  color: 'var(--ink)',
+  marginBottom: 10, display: 'block',
 };
 
 const inp = {
-  height: 44, background: 'rgba(255,255,255,.06)',
-  border: '1px solid rgba(255,255,255,.14)', borderRadius: 8,
-  padding: '0 12px', fontSize: 16, color: '#fff',
+  height: 44, background: '#fff',
+  border: '1px solid var(--border-md)', borderRadius:10,
+  padding: '0 12px', fontSize:16, color: 'var(--ink)',
   outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box',
   width: '100%',
 };
@@ -137,32 +137,32 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
       {/* ── Overlay ──────────────────────────────────────────────────────── */}
       <div
         onClick={onClose}
-        style={{ position:'fixed', inset:0, background:'rgba(0,0,0,.85)', zIndex:1000 }}
+        style={{ position:'fixed', inset:0, background:'rgba(20,33,61,.55)', zIndex:1000 }}
       />
 
       {/* ── Sheet ────────────────────────────────────────────────────────── */}
       <div style={{
-        position:'fixed', bottom:0, left:0, right:0, zIndex:1001,
-        background:'#161719', borderRadius:'16px 16px 0 0',
-        border:'1px solid rgba(0,180,168,.2)', borderBottom:'none',
+        position:'fixed', bottom:0, left:0, right:0, zIndex:1001, maxWidth:760, margin:'0 auto',
+        background:'#fff', borderRadius:'16px 16px 0 0',
+        border:'1px solid rgba(15,76,92,.2)', borderBottom:'none',
         maxHeight:'90vh', display:'flex', flexDirection:'column',
-        fontFamily:'DM Sans, sans-serif',
+        fontFamily:'var(--sans)',
       }}>
 
         {/* Header */}
         <div style={{
           display:'flex', alignItems:'center', justifyContent:'space-between',
-          padding:'18px 20px 14px', borderBottom:'1px solid rgba(255,255,255,.08)',
+          padding:'18px 20px 14px', borderBottom:'1px solid var(--line)',
           flexShrink:0,
         }}>
-          <span style={{ fontSize:16, fontWeight:700, color:'#fff' }}>Filters</span>
+          <span style={{ fontFamily:'var(--serif)', fontSize:26, fontWeight:700, color:'var(--ink)' }}>Filters</span>
           <button
             onClick={onClose}
             aria-label="Close filters"
             style={{
-              width:32, height:32, borderRadius:'50%',
-              border:'1px solid rgba(255,255,255,.14)', background:'rgba(255,255,255,.06)',
-              color:'rgba(255,255,255,.7)', fontSize:20, lineHeight:1,
+              width:44, height:44, borderRadius:'50%',
+              border:'1px solid var(--line)', background:'var(--cream)',
+              color:'var(--text-2)', fontSize:22, lineHeight:1,
               cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center',
               fontFamily:'inherit',
             }}
@@ -170,7 +170,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
         </div>
 
         {/* Search section */}
-        <div style={{ padding:'16px 20px 0', flexShrink:0, borderBottom:'1px solid rgba(255,255,255,.08)' }}>
+        <div style={{ padding:'16px 20px 0', flexShrink:0, borderBottom:'1px solid var(--line)' }}>
           <span style={lbl}>Search</span>
           <div style={{ position:'relative', marginBottom:12 }}>
             <input
@@ -188,7 +188,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                 style={{
                   position:'absolute', right:12, top:'50%', transform:'translateY(-50%)',
                   width:24, height:24, border:'none', background:'transparent',
-                  color:'rgba(255,255,255,.4)', fontSize:18, cursor:'pointer', padding:0,
+                  color:'var(--text-2)', fontSize:16, cursor:'pointer', padding:0,
                 }}
               >
                 ×
@@ -197,8 +197,8 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
             {searchOpen && filteredSuggestions.length > 0 && (
               <div style={{
                 position:'absolute', top:'100%', left:0, right:0, marginTop:4,
-                background:'#0D0E11', border:'1px solid rgba(0,180,168,.2)',
-                borderRadius:8, maxHeight:200, overflowY:'auto', zIndex:10,
+                background:'#fff', border:'1px solid rgba(15,76,92,.2)',
+                borderRadius:10, maxHeight:200, overflowY:'auto', zIndex:10,
               }}>
                 {filteredSuggestions.map(s => (
                   <button
@@ -206,12 +206,12 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                     onClick={() => handleSelectPlace(s)}
                     style={{
                       width:'100%', textAlign:'left', padding:'12px', border:'none',
-                      background:'transparent', color:'rgba(255,255,255,.8)',
-                      fontSize:13, cursor:'pointer', borderBottom:'1px solid rgba(255,255,255,.04)',
+                      background:'transparent', color:'var(--ink)',
+                      fontSize:13, cursor:'pointer', borderBottom:'1px solid var(--line)',
                     }}
                   >
                     {s.label}
-                    {s.display && <div style={{ fontSize:10, color:'rgba(255,255,255,.3)' }}>{s.city ? `${s.display} · ${s.city}` : s.display}</div>}
+                    {s.display && <div style={{ fontSize:13, color:'var(--text-2)' }}>{s.city ? `${s.display} · ${s.city}` : s.display}</div>}
                   </button>
                 ))}
               </div>
@@ -221,14 +221,14 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
 
         {/* Applied filters display */}
         {appliedLabels.length > 0 && (
-          <div style={{ padding:'12px 20px', background:'rgba(0,180,168,.04)', borderBottom:'1px solid rgba(0,180,168,.1)', flexShrink:0 }}>
+          <div style={{ padding:'12px 20px', background:'rgba(15,76,92,.04)', borderBottom:'1px solid rgba(15,76,92,.1)', flexShrink:0 }}>
             <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
               {appliedLabels.map(f => (
                 <div key={f.key} style={{
                   display:'flex', alignItems:'center', gap:6,
-                  background:'rgba(0,180,168,.15)', border:'1px solid rgba(0,180,168,.25)',
-                  borderRadius:20, padding:'6px 10px 6px 12px', fontSize:12,
-                  color:'#00B4A8',
+                  background:'rgba(15,76,92,.15)', border:'1px solid rgba(15,76,92,.25)',
+                  borderRadius:20, padding:'6px 10px 6px 12px', fontSize:13,
+                  color:'#0F4C5C',
                 }}>
                   {f.label}
                   <button
@@ -247,7 +247,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                     }}
                     style={{
                       width:16, height:16, border:'none', background:'transparent',
-                      color:'#00B4A8', fontSize:14, cursor:'pointer', padding:0,
+                      color:'#0F4C5C', fontSize:15, cursor:'pointer', padding:0,
                       display:'flex', alignItems:'center', justifyContent:'center',
                     }}
                   >
@@ -264,7 +264,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
 
           {/* ── Property Type ─────────────────────────────────────────── */}
           <section style={{ marginBottom:28 }}>
-            <span style={lbl}>Property Type</span>
+            <span style={lbl}>Property type</span>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
               {PROP_TYPES.map(pt => (
                 <button
@@ -280,10 +280,10 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
 
           {/* ── Price Range ───────────────────────────────────────────── */}
           <section style={{ marginBottom:28 }}>
-            <span style={lbl}>Price Range</span>
+            <span style={lbl}>Price range</span>
             <div style={{ display:'flex', gap:10 }}>
               <div style={{ flex:1, position:'relative' }}>
-                <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'rgba(255,255,255,.35)', fontSize:13, pointerEvents:'none' }}>$</span>
+                <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'var(--text-2)', fontSize:13, pointerEvents:'none' }}>$</span>
                 <input
                   type="number" placeholder="Min" value={local.minPrice}
                   onChange={e => set({ minPrice: e.target.value })}
@@ -291,7 +291,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                 />
               </div>
               <div style={{ flex:1, position:'relative' }}>
-                <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'rgba(255,255,255,.35)', fontSize:13, pointerEvents:'none' }}>$</span>
+                <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'var(--text-2)', fontSize:13, pointerEvents:'none' }}>$</span>
                 <input
                   type="number" placeholder="Max" value={local.maxPrice}
                   onChange={e => set({ maxPrice: e.target.value })}
@@ -323,13 +323,13 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
 
           {/* ── Parking ───────────────────────────────────────────────── */}
           <section style={{ marginBottom:28 }}>
-            <span style={lbl}>Parking Spaces</span>
+            <span style={lbl}>Parking spaces</span>
             <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
               {PARKING.map(p => (
                 <button key={p.v} onClick={() => set({ parking: p.v })} style={chip(local.parking === p.v)}>{p.l}</button>
               ))}
             </div>
-            <p style={{ margin:'8px 0 0', fontSize:11, color:'rgba(255,255,255,.25)' }}>
+            <p style={{ margin:'8px 0 0', fontSize:13, color:'var(--text-2)' }}>
               Not all listings include parking data
             </p>
           </section>
@@ -337,7 +337,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
           {/* ── Property Structure (sales only) ───────────────────────── */}
           {showStructure && (
             <section style={{ marginBottom:28 }}>
-              <span style={lbl}>Property Structure</span>
+              <span style={lbl}>Home type</span>
               <div style={{ display:'flex', flexDirection:'column', gap:12 }}>
                 {STRUCTURES.map(s => {
                   const checked = local.structures.includes(s);
@@ -348,9 +348,9 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                       style={{ display:'flex', alignItems:'center', gap:12, cursor:'pointer', userSelect:'none' }}
                     >
                       <div style={{
-                        width:20, height:20, borderRadius:5, flexShrink:0,
-                        border:`2px solid ${checked ? '#00B4A8' : 'rgba(255,255,255,.25)'}`,
-                        background: checked ? '#00B4A8' : 'transparent',
+                        width:20, height:20, borderRadius:6, flexShrink:0,
+                        border:`2px solid ${checked ? '#0F4C5C' : 'var(--line)'}`,
+                        background: checked ? '#0F4C5C' : 'transparent',
                         display:'flex', alignItems:'center', justifyContent:'center',
                         transition:'all .12s',
                       }}>
@@ -360,7 +360,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
                           </svg>
                         )}
                       </div>
-                      <span style={{ fontSize:14, color:'rgba(255,255,255,.85)' }}>{s}</span>
+                      <span style={{ fontSize:16, color:'var(--ink)' }}>{s}</span>
                     </label>
                   );
                 })}
@@ -372,15 +372,15 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
         {/* Footer */}
         <div style={{
           display:'flex', gap:10, padding:'14px 20px',
-          borderTop:'1px solid rgba(255,255,255,.08)', flexShrink:0,
+          borderTop:'1px solid var(--line)', flexShrink:0,
           paddingBottom:'max(14px, env(safe-area-inset-bottom))',
         }}>
           <button
             onClick={handleClear}
             style={{
               flex:1, height:48, borderRadius:10,
-              border:'1px solid rgba(255,255,255,.14)', background:'transparent',
-              color:'rgba(255,255,255,.6)', fontSize:14, fontWeight:500,
+              border:'1px solid var(--line)', background:'transparent',
+              color:'var(--text-2)', fontSize:15, fontWeight:500,
               cursor:'pointer', fontFamily:'inherit',
             }}
           >
@@ -390,8 +390,8 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
             onClick={handleApply}
             style={{
               flex:2, height:48, borderRadius:10,
-              border:'none', background:'#00B4A8',
-              color:'#fff', fontSize:14, fontWeight:700,
+              border:'none', background:'var(--gold)',
+              color:'var(--ink)', fontSize:15, fontWeight:700,
               cursor:'pointer', fontFamily:'inherit',
             }}
           >

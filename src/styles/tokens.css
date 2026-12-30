@@ -1,48 +1,30 @@
-/* ── Propedia Design Tokens — Dark Theme ─────────────────────────────────── */
+/* Text sizes: 13 small, 15 text, 16 inputs and descriptions, Fraunces 22 / 26 / 34.
+   Corners: 6 labels, 10 controls, 12 photos and panels. Spacing in steps of 4. */
+/* Propedia brand kit: white pages, teal structure, gold for main actions only.
+   Gold is too light to read as text on white, so never use it for words. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body {
-  font-family: 'DM Sans', system-ui, sans-serif;
-  background: #0C0D10;
-  color: #fff;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
 :root {
-  /* Brand */
-  --teal:     #00B4A8;
-  --teal-dk:  #009E94;
-  --teal-lt:  rgba(0,180,168,.12);
-  --teal-mid: #00C4B6;
-  /* Dark surfaces */
-  --bg-page:  #0C0D10;
-  --bg-card:  #161719;
-  --bg-panel: #111316;
-  --bg-hover: #1e2028;
-  /* Borders */
-  --border:       rgba(255,255,255,.06);
-  --border-md:    rgba(255,255,255,.12);
-  --border-hover: rgba(0,180,168,.3);
-  /* Text */
-  --text-1: #ffffff;
-  --text-2: rgba(255,255,255,.75);
-  --text-3: rgba(255,255,255,.45);
-  --text-4: rgba(255,255,255,.25);
-  /* Status */
-  --green: #34D399;
-  --amber: #F59E0B;
-  --red:   #F87171;
-  --blue:  #60A5FA;
-  /* Agent site (used in compliance footer only) */
-  --gold: #C4973A;
-  /* Typography */
-  --sans: 'DM Sans', system-ui, sans-serif;
-  /* Misc */
-  --radius: 10px;
-  --shadow-card: 0 1px 3px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.2);
+  --teal: #0F4C5C; --teal-dk: #0A3844; --teal-mid: #0F4C5C; --teal-lt: rgba(15,76,92,.1);
+  --gold: #D9B25F; --gold-lt: #F2D08A;
+  --cream: #F7F1E6; --ink: #14213D;
+  --text-1: var(--ink); --text-2: #4A5368; --text-3: #4A5368; --text-4: #5A6276;
+  --line: rgba(20,33,61,.16); --border: var(--line); --border-md: rgba(20,33,61,.28); --border-hover: var(--teal);
+  --bg-page: #fff; --bg-card: #fff; --bg-panel: #fff; --bg-hover: var(--cream);
+  --red: #B42318;
+  --serif: Fraunces, Georgia, serif; --sans: Inter, Arial, sans-serif;
+  --radius: 12px;
 }
+html { color-scheme: only light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font-family: var(--sans); background: #fff; color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
-button { cursor: pointer; border: none; background: none; font-family: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
 input, select, textarea { font-family: inherit; }
 img { display: block; max-width: 100%; }
+strong { font-weight: 700; }
+/* Prices and counts sit on one line of figures */
+.serif, .card-price, .listings-count, .cmp-price, .mp-info strong { font-variant-numeric: lining-nums; }
+.serif { font-family: var(--serif); font-weight: 700; line-height: 1.2; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wordmark { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1; letter-spacing: -.01em; color: #fff; flex-shrink: 0; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

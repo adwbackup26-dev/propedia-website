@@ -1,14 +1,14 @@
 // src/pages/ListingsPage.jsx — Propedia marketplace homepage
 // Dark theme · slim nav · filter modal · 2-column grid · photo carousel cards
 
+import ListingNotice from '../components/ListingNotice.jsx';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import FilterModal, { PROP_TYPES, DEFAULT_MODAL } from '../components/FilterModal.jsx';
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
-import CompareBar from '../components/CompareBar.jsx';
+import TourBar from '../components/TourBar.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
-import propediaLogo from '/ITERATION-LOGO.png';
-import { useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
+import { DEFAULT_FILTERS, useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
 import { SORT_OPTIONS, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText } from '../utils/urlFilters.js';
 import '../styles/listings.css';
@@ -115,25 +115,26 @@ function SortDropdown({ current, onChange }) {
     <div ref={ref} style={{ position:'relative', flexShrink:0 }}>
       <button
         onClick={() => setOpen(o => !o)}
+        aria-label={`Sort: ${opt.label}`} aria-expanded={open}
         style={{
           display:'flex', alignItems:'center', gap:5,
-          height:32, padding:'0 10px', borderRadius:7,
-          border:'1px solid rgba(255,255,255,.14)',
-          background:'rgba(255,255,255,.05)',
-          color:'rgba(255,255,255,.7)', fontSize:12, fontWeight:500,
+          height:42, padding:'0 14px', borderRadius:10,
+          border:'1px solid var(--border-md)',
+          background:'#fff',
+          color:'var(--ink)', fontSize:15, fontWeight:500,
           cursor:'pointer', fontFamily:'inherit', whiteSpace:'nowrap',
         }}
       >
         <i className="ti ti-arrows-sort" style={{ fontSize:12 }}/>
-        Sort: {opt.label}
-        <i className={`ti ti-chevron-${open ? 'up' : 'down'}`} style={{ fontSize:10, marginLeft:2 }}/>
+        <span className="sort-word">Sort: </span>{opt.label}
+        <i className={`ti ti-chevron-${open ? 'up' : 'down'}`} style={{ fontSize:12, marginLeft:2 }}/>
       </button>
 
       {open && (
         <div style={{
           position:'absolute', top:'calc(100% + 4px)', right:0, zIndex:400,
-          background:'#161719', border:'1px solid rgba(255,255,255,.12)',
-          borderRadius:8, boxShadow:'0 8px 24px rgba(0,0,0,.55)',
+          background:'#fff', border:'1px solid var(--line)',
+          borderRadius:10, boxShadow:'0 8px 24px rgba(20,33,61,.18)',
           minWidth:200, overflow:'hidden',
         }}>
           {SORT_OPTIONS.map((o, i) => {
@@ -143,15 +144,15 @@ function SortDropdown({ current, onChange }) {
                 key={o.id}
                 onMouseDown={e => { e.preventDefault(); onChange(o.id); setOpen(false); }}
                 style={{
-                  padding:'9px 14px', fontSize:12, cursor:'pointer',
+                  padding:'11px 14px', fontSize:15, cursor:'pointer',
                   display:'flex', alignItems:'center', gap:8,
-                  background: active ? 'rgba(0,180,168,.1)' : 'transparent',
-                  color: active ? '#00B4A8' : 'rgba(255,255,255,.75)',
-                  borderBottom: i < SORT_OPTIONS.length - 1 ? '1px solid rgba(255,255,255,.05)' : 'none',
+                  background: active ? 'rgba(15,76,92,.1)' : 'transparent',
+                  color: active ? '#0F4C5C' : 'var(--text-2)',
+                  borderBottom: i < SORT_OPTIONS.length - 1 ? '1px solid var(--line)' : 'none',
                   fontWeight: active ? 600 : 400,
                 }}
               >
-                {active && <i className="ti ti-check" style={{ fontSize:11, flexShrink:0 }}/>}
+                {active && <i className="ti ti-check" style={{ fontSize:12, flexShrink:0 }}/>}
                 {!active && <span style={{ width:11, flexShrink:0 }}/>}
                 {o.label}
               </div>
@@ -166,8 +167,10 @@ function SortDropdown({ current, onChange }) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function ListingsPage() {
   const { listings, total, pages, page, filters, loading, error,
-          applyWith, resetFilters, goToPage } = useListings(urlToApiFilters());
-  const { saved, toggleSave, isSaved, clearAll } = useCompare();
+          applyWith, goToPage } = useListings(urlToApiFilters());
+  const { saved, full, toggleSave, isSaved, clearAll } = useCompare();
+  const [tip, setTip] = useState(() => { try { return !localStorage.getItem('propedia_tip'); } catch { return true; } });
+  const hideTip = () => { setTip(false); try { localStorage.setItem('propedia_tip', '1'); } catch { /* ignore */ } };
   const navigate = useNavigate();
 
   const [modalOpen,  setModalOpen]  = useState(false);
@@ -254,12 +257,12 @@ export default function ListingsPage() {
   }, [applyWith, sortId]);
 
   const handleReset = useCallback(() => {
-    resetFilters();
+    applyWith({ ...DEFAULT_FILTERS, ...EMPTY_PLACE.patch });
     setModalValues(DEFAULT_MODAL);
     setSearch('');
     setSortId('relevance');
     window.history.replaceState(null, '', window.location.pathname);
-  }, [resetFilters]);
+  }, [applyWith]);
 
   const handleSort = useCallback(id => {
     setSortId(id);
@@ -278,12 +281,9 @@ export default function ListingsPage() {
     <>
       {/* ── Nav ───────────────────────────────────────────────────────── */}
       <header className="mp-nav" role="banner">
-        <Link to="/" className="mp-nav__logo" style={{ display:'flex', alignItems:'center', gap:8, textDecoration:'none' }}>
-          <img src={propediaLogo} alt="Propedia" style={{ height:40, width:'auto', display:'block' }} />
-          <span className="mp-nav__wordmark" style={{ fontSize:18, fontWeight:700, color:'#00B4A8', letterSpacing:'-.02em' }}>Propedia</span>
-        </Link>
+        <Link to="/" className="wordmark">Propedia</Link>
 
-        <div ref={searchWrapRef} style={{ position:'relative', flex:1, minWidth:0 }}>
+        <div ref={searchWrapRef} className="mp-nav__find">
           <form className="mp-nav__search" onSubmit={handleSearch} role="search">
             <span className="mp-nav__search-icon" aria-hidden="true"><SearchIcon /></span>
             <input
@@ -304,41 +304,41 @@ export default function ListingsPage() {
           {/* Autocomplete dropdown */}
           {acOpen && search.length >= 2 && (
             <div style={{
-              position:'absolute', top:'calc(100% + 4px)', left:0, minWidth:'max(100%, min(320px, calc(100vw - 84px)))', maxWidth:'calc(100vw - 84px)', zIndex:500,
-              background:'#161719', border:'1px solid rgba(255,255,255,.12)', borderRadius:8,
-              boxShadow:'0 8px 24px rgba(0,0,0,.5)', overflow:'hidden',
+              position:'absolute', top:'calc(100% + 4px)', left:0, minWidth:'100%', maxWidth:'calc(100vw - 28px)', zIndex:500,
+              background:'#fff', border:'1px solid var(--line)', borderRadius:10,
+              boxShadow:'0 8px 24px rgba(20,33,61,.18)', overflow:'hidden',
             }}>
               {suggestions.length === 0 ? (
-                <div style={{ padding:'10px 14px', fontSize:12, color:'rgba(255,255,255,.3)' }}>No suggestions</div>
+                <div style={{ padding:'10px 14px', fontSize:13, color:'var(--text-2)' }}>No suggestions</div>
               ) : suggestions.map((s, i) => {
                 const isListing = s.type === 'listing';
                 const isActive  = i === acIdx;
-                const statusColor = s.status !== 'Active' ? 'rgba(248,113,113,.9)' : 'rgba(52,211,153,.9)';
+                const statusColor = 'var(--ink)';
                 return (
                   <div
                     key={isListing ? `listing-${s.listingKey}` : `${s.type}-${s.key}`}
                     onMouseDown={e => { e.preventDefault(); commitSuggestion(s); }}
                     onMouseEnter={() => setAcIdx(i)}
                     style={{
-                      padding:'9px 14px', fontSize:13, cursor:'pointer', display:'flex',
+                      padding:'11px 14px', fontSize:15, cursor:'pointer', display:'flex',
                       alignItems:'center', gap:8,
-                      background: isActive ? 'rgba(0,180,168,.12)' : 'transparent',
-                      color: isActive ? '#00B4A8' : 'rgba(255,255,255,.8)',
-                      borderBottom: i < suggestions.length - 1 ? '1px solid rgba(255,255,255,.05)' : 'none',
+                      background: isActive ? 'rgba(15,76,92,.12)' : 'transparent',
+                      color: isActive ? '#0F4C5C' : 'var(--text-2)',
+                      borderBottom: i < suggestions.length - 1 ? '1px solid var(--line)' : 'none',
                     }}
                   >
                     <i className={`ti ${TYPE_ICON[s.type] || 'ti-map-pin'}`}
-                       style={{ fontSize:12, color: isActive ? '#00B4A8' : isListing ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.3)', flexShrink:0, width:14, textAlign:'center' }}/>
+                       style={{ fontSize:13, color: isActive ? '#0F4C5C' : isListing ? 'var(--cream)' : 'var(--cream)', flexShrink:0, width:14, textAlign:'center' }}/>
                     <span style={{ flex:1, minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                       {s.label}
-                      {!isListing && s.city ? <span style={{ color:'rgba(255,255,255,.35)', marginLeft:4, fontSize:11 }}>· {s.city}</span> : null}
+                      {!isListing && s.city ? <span style={{ color:'var(--text-2)', marginLeft:4, fontSize:13 }}>· {s.city}</span> : null}
                     </span>
                     {isListing ? (
-                      <span style={{ fontSize:10, fontWeight:600, padding:'2px 6px', borderRadius:3, background: s.status !== 'Active' ? 'rgba(248,113,113,.15)' : 'rgba(52,211,153,.15)', color: statusColor, flexShrink:0 }}>
+                      <span style={{ fontSize:13, fontWeight:600, padding:'2px 6px', borderRadius:6, background: 'var(--cream)', color: statusColor, flexShrink:0 }}>
                         {s.status}
                       </span>
                     ) : (
-                      <span style={{ fontSize:10, color:'rgba(255,255,255,.22)', flexShrink:0 }}>{s.display}</span>
+                      <span style={{ fontSize:13, color:'var(--text-2)', flexShrink:0 }}>{s.display}</span>
                     )}
                   </div>
                 );
@@ -348,20 +348,8 @@ export default function ListingsPage() {
         </div>
 
         {/* Filters button */}
-        <button
-          onClick={() => setModalOpen(true)}
-          aria-haspopup="dialog"
-          style={{
-            display:'flex', alignItems:'center', gap:6,
-            height:36, padding:'0 14px', borderRadius:8,
-            border:`1.5px solid ${activeCount > 0 ? '#00B4A8' : 'rgba(255,255,255,.18)'}`,
-            background: activeCount > 0 ? 'rgba(0,180,168,.15)' : 'rgba(255,255,255,.05)',
-            color: activeCount > 0 ? '#00B4A8' : 'rgba(255,255,255,.7)',
-            fontSize:13, fontWeight:600, cursor:'pointer', fontFamily:'inherit',
-            whiteSpace:'nowrap', flexShrink:0,
-          }}
-        >
-          <i className="ti ti-adjustments-horizontal" style={{ fontSize:14 }} aria-hidden="true"/>
+        <button className={`mp-nav__filters${activeCount > 0 ? ' active' : ''}`} onClick={() => setModalOpen(true)} aria-haspopup="dialog">
+          <i className="ti ti-adjustments-horizontal" aria-hidden="true"/>
           Filters{activeCount > 0 ? ` (${activeCount})` : ''}
         </button>
 
@@ -379,17 +367,17 @@ export default function ListingsPage() {
 
           {/* Toolbar */}
           <div className="listings-toolbar">
-            <span className="listings-count">
+            <h1 className="listings-count">
               {loading ? 'Searching…'
-                : error   ? <span style={{ color:'var(--red)' }}>Error loading listings</span>
+                : error   ? 'Homes could not load'
                 : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
               }
-            </span>
+            </h1>
             <div style={{ display:'flex', alignItems:'center', gap:8 }}>
               <div className="view-toggle" role="group" aria-label="View mode">
                 <button className={`view-btn${viewMode==='grid'?' active':''}`} onClick={() => setViewMode('grid')} aria-label="Grid view" aria-pressed={viewMode==='grid'} title="Grid"><GridIcon /></button>
                 <button className={`view-btn${viewMode==='list'?' active':''}`} onClick={() => setViewMode('list')} aria-label="List view" aria-pressed={viewMode==='list'} title="List"><ListIcon /></button>
-                <button className="view-btn" onClick={() => navigate(`/map${window.location.search}`)} aria-label="Map view" title="See these homes on a map" style={{ display:'flex', alignItems:'center', gap:4, width:'auto', padding:'0 12px', fontSize:12, color:'var(--text-2)' }}>
+                <button className="view-btn" onClick={() => navigate(`/map${window.location.search}`)} aria-label="Map view" title="See these homes on a map" style={{ display:'flex', alignItems:'center', gap:6, width:'auto', padding:'0 14px', fontSize:15 }}>
                   <i className="ti ti-map-2" style={{ fontSize:14 }}/>Map
                 </button>
               </div>
@@ -397,12 +385,19 @@ export default function ListingsPage() {
             </div>
           </div>
 
+          {tip && saved.length === 0 && !loading && listings.length > 0 && (
+            <div className="tour-tip">
+              <p><strong>See several homes in one go.</strong> Tap Select on the homes you like, then book one tour.</p>
+              <button onClick={hideTip} aria-label="Hide this tip">×</button>
+            </div>
+          )}
+
           {/* Grid */}
           {error && !loading ? (
             <div className="listings-empty" role="alert">
               <i className="listings-empty__icon ti ti-alert-triangle" aria-hidden="true"/>
-              <h2>Something went wrong</h2><p>{error}</p>
-              <button className="reset-btn" onClick={handleReset}>Reset &amp; try again</button>
+              <h2>We can't reach the listings</h2><p>Please try again in a minute. Your search and filters are still here.</p>
+              <button className="reset-btn" onClick={() => applyWith({})}>Try again</button>
             </div>
           ) : (
             <div className={`listings-grid${viewMode==='list' ? ' listings-grid--list' : ''}`} aria-busy={loading} aria-live="polite">
@@ -412,8 +407,8 @@ export default function ListingsPage() {
                 ? (
                   <div className="listings-empty">
                     <i className="listings-empty__icon ti ti-search" aria-hidden="true"/>
-                    <h2>No listings found</h2>
-                    <p>Try widening your search or clearing all filters.</p>
+                    <h2>No homes match this search</h2>
+                    <p>Try fewer filters, a wider price range or a nearby area.</p>
                     <button className="reset-btn" onClick={handleReset}>Clear all filters</button>
                   </div>
                 )
@@ -426,17 +421,19 @@ export default function ListingsPage() {
           )}
 
           {!loading && !error && <Pagination page={page} pages={pages} onPageChange={goToPage}/>}
+          {!loading && !error && !modalValues.place?.label && <button className="wide-link" onClick={() => commitSuggestion(resolvePlace('All of Ontario'))}>Looking outside the GTA? Search all of Ontario</button>}
 
           {/* Compliance */}
           <div className="mp-compliance" role="contentinfo">
             <p>Listing data provided by the Toronto Regional Real Estate Board (TRREB) through PropTx · IDX Agreement #1860304 · Data refreshed daily · The trademarks MLS®, Multiple Listing Service® and the associated logos are owned by The Canadian Real Estate Association (CREA). Not intended to solicit properties already listed.</p>
-            <p>Propedia is operated by <strong>Anirudha Warhadpande</strong>, Salesperson · HomeLife Miracle Realty Ltd., Brokerage · 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · RECO #6011384 · TRREB #6008999 · <a href="tel:+16478035288" style={{ color:'inherit' }}>647-803-5288</a> · <a href="/privacy" style={{ color:'inherit' }}>Privacy policy</a> · <a href="/terms" style={{ color:'inherit' }}>Terms of use</a></p>
+            <p><ListingNotice/></p>
+            <p>Propedia is operated by <strong>Anirudha Warhadpande</strong>, Salesperson · HomeLife Miracle Realty Ltd., Brokerage · 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · RECO #6011384 · TRREB #6008999 · <a href="tel:+16478035288">647-803-5288</a> · <a href="/anirudha">About Anirudha</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>
           </div>
         </main>
       </div>
 
       {/* Compare bar */}
-      <CompareBar saved={saved} onRemove={toggleSave} onClear={clearAll}/>
+      <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll}/>
 
       {/* VOW wall */}
       {vowOpen && <VOWSignupWall trigger="general" onSuccess={handleVOWSuccess} onDismiss={() => setVowOpen(false)}/>}

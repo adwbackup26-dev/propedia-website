@@ -36,7 +36,7 @@ export default async function handler(req, res) {
   // Text inside a TRREB filter: a single quote is written as two
   const q     = v => `'${v.replace(/'/g, "''")}'`;
   const num   = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : null; };
-  const parts = v => v.split('|').map(t => t.trim()).filter(Boolean).slice(0, 20);
+  const parts = v => v.split('|').map(t => t.trim()).filter(Boolean).slice(0, 30);
   // TRREB finds nothing when a value contains an apostrophe, even an escaped one, so
   // "Fletcher's Meadow" is matched by its pieces: contains 'Fletcher' and contains 's Meadow'
   const has   = (field, v) => {

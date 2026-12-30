@@ -1,5 +1,6 @@
-// Compare up to 5 homes side by side. The homes are in the web address, so the page can be shared.
+// Compare up to 10 homes side by side. The homes are in the web address, so the page can be shared.
 
+import ListingNotice from '../components/ListingNotice.jsx';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
@@ -34,7 +35,7 @@ export default function ComparePage() {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const raw  = sp.get('keys') || '';
-  const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, 5);
+  const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, 10);
   const { saved, toggleSave } = useCompare();
   const [homes, setHomes] = useState({});   // key → listing, or null if it could not be loaded
   const [copied, setCopied] = useState(false);
@@ -71,6 +72,7 @@ export default function ComparePage() {
   return (
     <div className="cmp-page">
       <header className="cmp-head">
+        <Link to="/" className="wordmark">Propedia</Link>
         {/* Go back to the same search if they came from one */}
         <button className="cmp-back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}>← Back to homes</button>
         {keys.length > 1 && <button className="cmp-copy" onClick={copy} aria-live="polite">{copied ? 'Link copied' : 'Copy link to share'}</button>}
@@ -80,7 +82,7 @@ export default function ComparePage() {
         <h1>Compare homes</h1>
         {keys.length === 0 ? (
           <div className="cmp-empty">
-            <p>No homes to compare yet. On any home, press the + button. Choose two to five, then press Compare.</p>
+            <p>No homes to compare yet. On any home, press Select. Choose two or more, then press Compare.</p>
             <Link to="/" className="cmp-btn">Browse homes</Link>
           </div>
         ) : (
@@ -97,7 +99,7 @@ export default function ComparePage() {
                         <th scope="col" key={k}>
                           <div className="cmp-home">
                             <button className="cmp-x" onClick={() => remove(k)} aria-label={`Remove ${l ? formatAddress(l) : k}`}>×</button>
-                            <Photo listingKey={k} alt="" style={{ width: '100%', height: 130, borderRadius: 8 }}/>
+                            <Photo listingKey={k} alt="" style={{ width: '100%', height: 130, borderRadius:10 }}/>
                             {l === undefined ? <p className="cmp-dim">Loading…</p> : l === null ? <p className="cmp-dim">This home ({k}) is no longer available.</p> : (
                               <>
                                 <p className="cmp-price">{price(l)}</p>
@@ -120,13 +122,13 @@ export default function ComparePage() {
             </div>
             <a className="cmp-btn" target="_blank" rel="noopener noreferrer"
               href={`https://wa.me/16478035288?text=${encodeURIComponent(`Hi Anirudha, I'm comparing these homes on Propedia: ${window.location.href}`)}`}>
-              Ask Anirudha about these homes
+              Ask about these homes
             </a>
           </>
         )}
         <p className="cmp-legal">
-          Listing data provided by TRREB through PropTx. Deemed reliable but not guaranteed, so confirm details before you decide.
-          Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+          Listing data provided by TRREB through PropTx. <ListingNotice/> Confirm details before you decide.
+          Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/anirudha">About Anirudha</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
         </p>
       </main>
     </div>

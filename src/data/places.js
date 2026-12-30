@@ -142,7 +142,13 @@ export const CITIES = [
   ["Bradford", "Bradford West Gwillimbury"],
 ];
 
+// Toronto plus Peel, York, Durham and Halton. The site starts here when no place is chosen.
+export const GTA_CITIES = "Toronto|Mississauga|Brampton|Caledon|Vaughan|Markham|Richmond Hill|Aurora|Newmarket|King|Georgina|East Gwillimbury|Whitchurch-Stouffville|Ajax|Pickering|Whitby|Oshawa|Clarington|Uxbridge|Scugog|Brock|Oakville|Burlington|Milton|Halton Hills";
+
 export const REGIONS = [
+  ["GTA", GTA_CITIES],
+  ["Greater Toronto Area", GTA_CITIES],
+  ["All of Ontario", ""],
   ["Peel Region", "Mississauga|Brampton|Caledon"],
   ["York Region", "Vaughan|Markham|Richmond Hill|Aurora|Newmarket|King|Georgina|East Gwillimbury|Whitchurch-Stouffville"],
   ["Durham Region", "Ajax|Pickering|Whitby|Oshawa|Clarington|Uxbridge|Scugog|Brock"],

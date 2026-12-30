@@ -42,8 +42,9 @@ function buildWhatsAppURL(listing) {
  *   listing {object}  — the RESO listing object
  *   className {string} — optional extra class
  *   compact {boolean}  — smaller variant for list view
+ *   quiet {boolean}    — outline version, for cards
  */
-export default function AvailableButton({ listing, className = '', compact = false }) {
+export default function AvailableButton({ listing, className = '', compact = false, quiet = false }) {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiOpen, setAiOpen]       = useState(false);
   const [aiError, setAiError]     = useState(null);
@@ -55,13 +56,12 @@ export default function AvailableButton({ listing, className = '', compact = fal
         href={buildWhatsAppURL(listing)}
         target="_blank"
         rel="noopener noreferrer"
-        className={`available-btn ${className}`}
-        style={compact ? { height: '36px', fontSize: '12px' } : {}}
+        className={`available-btn${quiet ? ' available-btn--quiet' : ''} ${className}`}
         onClick={e => e.stopPropagation()} // prevent card navigation
         aria-label={`Ask if ${listing.UnparsedAddress} is available via WhatsApp`}
       >
-        <span>💬</span>
-        {compact ? 'Is It Available?' : 'Is It Available?'}
+        <i className="ti ti-brand-whatsapp" aria-hidden="true"/>
+        Is it available?
       </a>
     );
   }

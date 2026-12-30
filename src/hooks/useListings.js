@@ -97,22 +97,24 @@ export function getUserPrefs() {
   } catch { return null; }
 }
 
-const MAX_COMPARE = 5;
+// Homes picked for a tour or to compare. Kept on this device, so they are still there tomorrow.
+export const MAX_PICKS = 10;
+const PICKS = 'propedia_picks';
+const readPicks = () => { try { const v = JSON.parse(localStorage.getItem(PICKS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const PICK_FIELDS = ['ListingKey', 'ListingId', 'ListPrice', 'TransactionType', 'UnparsedAddress', 'StreetNumber', 'StreetName', 'UnitNumber', 'City', 'PostalCode', 'ListOfficeName'];
+
 export function useCompare() {
-  const [saved, setSaved] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem('propedia_compare') || '[]'); } catch { return []; }
-  });
-  const persist = next => { setSaved(next); try { sessionStorage.setItem('propedia_compare', JSON.stringify(next)); } catch {} };
-  const toggleSave = useCallback(listing => {
-    setSaved(prev => {
-      const exists = prev.some(l => l.ListingKey === listing.ListingKey);
-      const next = exists ? prev.filter(l => l.ListingKey !== listing.ListingKey)
-        : prev.length >= MAX_COMPARE ? [...prev.slice(1), listing] : [...prev, listing];
-      try { sessionStorage.setItem('propedia_compare', JSON.stringify(next)); } catch {}
-      return next;
-    });
-  }, []);
+  const [saved, setSaved] = useState(readPicks);
+  const [full, setFull]   = useState(false);
+  useEffect(() => { try { localStorage.setItem(PICKS, JSON.stringify(saved)); } catch { /* storage blocked: picks last until the page closes */ } }, [saved]);
   const isSaved = useCallback(key => saved.some(l => l.ListingKey === key), [saved]);
-  const clearAll = useCallback(() => persist([]), []);
-  return { saved, toggleSave, isSaved, clearAll, maxCompare: MAX_COMPARE };
+  const toggleSave = useCallback(listing => {
+    const has = saved.some(l => l.ListingKey === listing.ListingKey);
+    if (!has && saved.length >= MAX_PICKS) { setFull(true); return; }
+    setFull(false);
+    setSaved(has ? saved.filter(l => l.ListingKey !== listing.ListingKey)
+      : [...saved, Object.fromEntries(PICK_FIELDS.map(k => [k, listing[k]]))]);
+  }, [saved]);
+  const clearAll = useCallback(() => { setFull(false); setSaved([]); }, []);
+  return { saved, full, toggleSave, isSaved, clearAll };
 }

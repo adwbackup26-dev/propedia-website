@@ -3,6 +3,7 @@
 import { PROP_TYPES } from '../components/FilterModal.jsx';
 import { DEFAULT_FILTERS as DEFAULT_FILTERS_SHAPE } from '../hooks/useListings.js';
 import { placeFromURL } from './places.js';
+import { GTA_CITIES } from '../data/places.js';
 
 // ── Sort options ──────────────────────────────────────────────────────────────
 export const SORT_OPTIONS = [
@@ -70,9 +71,10 @@ export function urlToApiFilters() {
   };
 }
 
-// "in Port Credit, Mississauga", "near Yonge & Bloor", or "across Ontario" when no place is chosen
+// "in Port Credit, Mississauga", "near Yonge & Bloor", or "across the GTA" when no place is chosen
 export function placeText(p) {
-  if (!p?.label) return 'across Ontario';
+  if (!p?.label || p.patch.city === GTA_CITIES) return 'across the GTA';
+  if (p.label === 'All of Ontario') return 'across Ontario';
   return `${['road', 'intersection'].includes(p.type) ? 'near' : p.type === 'other' ? 'matching' : 'in'} ${p.type === 'hood' ? p.key : p.label}`;
 }
 

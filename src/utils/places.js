@@ -1,10 +1,11 @@
 // Turns what a visitor types or picks ("Port Credit", "Yonge & Bloor", "L5N") into the
 // filters the listings API understands. Used by the search box and the Filters panel.
 
-import { COMMUNITIES, ALIASES, CITIES, REGIONS, ROADS, INTERSECTIONS, LANDMARKS } from '../data/places.js';
+import { COMMUNITIES, ALIASES, CITIES, REGIONS, GTA_CITIES, ROADS, INTERSECTIONS, LANDMARKS } from '../data/places.js';
 
 export const EMPTY_PATCH = { city: '', community: '', near: '', search: '', cross: '', postalCode: '' };
-export const EMPTY_PLACE = { label: '', key: '', type: '', display: '', city: '', patch: EMPTY_PATCH };
+// No place chosen: show the GTA. "All of Ontario" is a place people can pick.
+export const EMPTY_PLACE = { label: '', key: '', type: '', display: '', city: '', patch: { ...EMPTY_PATCH, city: GTA_CITIES } };
 
 const SUFFIX = /\s+(st|street|rd|road|ave|avenue|dr|drive|blvd|boulevard|cres|crescent|crt|ct|court|ln|lane|pl|place|terr|terrace|cir|circle|trl|trail|pkwy|parkway|way)\.?(\s+(n|s|e|w|north|south|east|west))?$/i;
 function streetName(s) { return s.trim().replace(SUFFIX, '').trim(); }

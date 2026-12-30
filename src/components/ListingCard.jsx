@@ -2,18 +2,18 @@
 
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AvailableButton from './AvailableButton.jsx';
+import SelectButton from './SelectButton.jsx';
 import { formatPrice, formatAddress, formatCityLine, daysListed,
          propertyTypeLabel } from '../utils/format.js';
 
 export function ListingCardSkeleton() {
   return (
-    <div className="listing-card" style={{ pointerEvents:'none' }}>
-      <div className="skeleton" style={{ paddingTop:'58%' }}/>
-      <div style={{ padding:'13px 14px' }}>
-        <div className="skeleton" style={{ height:14, width:'50%', borderRadius:4, marginBottom:10 }}/>
-        <div className="skeleton" style={{ height:11, width:'75%', borderRadius:4, marginBottom:7 }}/>
-        <div className="skeleton" style={{ height:11, width:'55%', borderRadius:4 }}/>
+    <div className="listing-card" style={{ pointerEvents:'none' }} aria-hidden="true">
+      <div className="skeleton" style={{ paddingTop:'64%', borderRadius:12 }}/>
+      <div style={{ padding:'14px 0 34px', display:'grid', gap:10 }}>
+        <div className="skeleton" style={{ height:24, width:'38%', borderRadius:6 }}/>
+        <div className="skeleton" style={{ height:14, width:'78%', borderRadius:6 }}/>
+        <div className="skeleton" style={{ height:14, width:'60%', borderRadius:6 }}/>
       </div>
     </div>
   );
@@ -53,7 +53,11 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
   const price      = listing.ListPrice;
   const address    = formatAddress(listing);
-  const cityLine   = formatCityLine(listing);
+  // "12 Test Cres, Milton, ON L9T 1A1" is split so the card can show street and city only
+  const comma      = address.indexOf(', ');
+  const street     = comma > 0 ? address.slice(0, comma) : address;
+  const cityLine   = comma > 0 ? address.slice(comma + 2) : formatCityLine(listing);
+  const city       = cityLine.split(', ')[0];   // province and postal code are on the listing page
   const dom        = daysListed(listing);
   const subType    = propertyTypeLabel(listing.PropertySubType);
   const isLease    = listing.TransactionType === 'For Lease';
@@ -69,7 +73,6 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
   }, [photoCount]);
 
   const handleCard = useCallback(() => navigate(`/listing/${listing.ListingKey}`), [navigate, listing.ListingKey]);
-  const handleSave = useCallback(e => { e.stopPropagation(); onSave?.(listing); }, [onSave, listing]);
 
   // Touch / swipe support
   const touchX = useRef(null);
@@ -86,7 +89,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
   return (
     <article
-      className={`listing-card${listView ? ' listing-card--list' : ''}`}
+      className={`listing-card${listView ? ' listing-card--list' : ''}${isSaved ? ' is-picked' : ''}`}
       onClick={handleCard}
       role="button" tabIndex={0}
       onKeyDown={e => e.key === 'Enter' && handleCard()}
@@ -95,8 +98,8 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
       {/* ── Photo ─────────────────────────────────────────────────────── */}
       <div className={`card-photo`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{
         position: 'relative',
-        ...(listView ? {} : { paddingTop: '58%' }),
-        background: '#1e2028', overflow: 'hidden', flexShrink: 0,
+        ...(listView ? {} : { paddingTop: '64%' }),
+        background: '#F7F1E6', overflow: 'hidden', flexShrink: 0,
       }}>
         {photo ? (
           <img key={photoIdx} src={photo} alt={address}
@@ -104,7 +107,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
             loading="lazy" decoding="async" onError={e => e.target.style.display='none'}/>
         ) : (
           <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center' }}>
-            <i className="ti ti-building-estate" style={{ fontSize:38, color:'rgba(255,255,255,.08)' }} aria-hidden="true"/>
+            <i className="ti ti-building-estate" style={{ fontSize:38, color:'rgba(15,76,92,.35)' }} aria-hidden="true"/>
           </div>
         )}
 
@@ -121,69 +124,50 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
         </>}
 
         {/* Status badge */}
-        <span style={{ position:'absolute', top:10, left:10, fontSize:9, fontWeight:700, letterSpacing:'.1em', textTransform:'uppercase', padding:'3px 9px', borderRadius:4, background: isLease ? 'rgba(59,130,246,.85)' : 'rgba(16,185,129,.85)', color:'#fff' }}>
+        <span style={{ position:'absolute', top:10, left:10, fontSize:13, fontWeight:700, padding:'3px 9px', borderRadius:6, background: isLease ? 'var(--gold)' : '#0F4C5C', color: isLease ? 'var(--ink)' : '#fff' }}>
           {listing.TransactionType}
         </span>
+        {subType && <span className="badge-type">{subType}</span>}
 
         {/* DOM badge */}
         {dom !== null && dom !== undefined && (
-          <span style={{ position:'absolute', top:10, right:42, fontSize:9, fontWeight:600, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
+          <span className="badge-days" style={{ position:'absolute', bottom:10, left:10, fontSize:13, fontWeight:600, padding:'3px 7px', borderRadius:6, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
             {dom === 0 ? 'New' : `${dom} day${dom === 1 ? '' : 's'}`}
           </span>
         )}
 
         {/* Photo count */}
         {photoCount > 1 && (
-          <span style={{ position:'absolute', bottom:10, right:10, fontSize:9, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.6)' }}>
+          <span className="badge-count" style={{ position:'absolute', bottom:10, right:10, fontSize:13, padding:'3px 7px', borderRadius:6, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.6)' }}>
             {photoIdx + 1} / {photoCount}
           </span>
         )}
 
-        {/* Save to Compare */}
-        <button onClick={handleSave}
-          style={{ position:'absolute', top:8, right:8, width:28, height:28, borderRadius:'50%', border:'none', background: isSaved ? 'var(--teal)' : 'rgba(0,0,0,.55)', color: isSaved ? '#fff' : 'rgba(255,255,255,.7)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .15s' }}
-          title={isSaved ? 'Remove from compare' : 'Save to compare'} aria-label={isSaved ? 'Remove' : 'Save to compare'} aria-pressed={isSaved}>
-          <i className={`ti ${isSaved ? 'ti-check' : 'ti-plus'}`} style={{ fontSize:12 }} aria-hidden="true"/>
-        </button>
+        <SelectButton on={!!isSaved} onToggle={() => onSave?.(listing)} address={address}/>
       </div>
 
-      {/* ── Card body ─────────────────────────────────────────────────── */}
-      <div style={{ padding:'13px 14px', flex:1, display:'flex', flexDirection:'column' }}>
-        {/* Price */}
-        <div style={{ fontSize:20, fontWeight:600, color:'var(--text-1)', letterSpacing:'-.025em', marginBottom:3 }}>
-          {formatPrice(price)}
-          {isLease && <span style={{ fontSize:11, fontWeight:400, color:'var(--text-4)' }}>/mo</span>}
+      {/* ── Card body: exact price, then small details, all one size.
+             PropTx IDX agreement 6.3(c): brokerage on every thumbnail, same font and size as the other details. ── */}
+      <div className="card-body">
+        <div className="card-row">
+        <p className="card-price">{formatPrice(price)}{isLease && <span className="card-mo">/mo</span>}</p>
+        <p className="card-specs">
+          {[
+            listing.BedroomsTotal > 0 && `${listing.BedroomsTotal} bed`,
+            listing.BathroomsTotalInteger > 0 && `${listing.BathroomsTotalInteger} bath`,
+            listing.LivingAreaRange && `${listing.LivingAreaRange} sq ft`,
+          ].filter(Boolean).map(t => <span key={t}>{t}</span>)}
+        </p>
         </div>
-
-        <p style={{ fontSize:13, fontWeight:500, color:'var(--text-2)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', marginBottom:2 }}>{address}</p>
-        <p style={{ fontSize:11, color:'var(--text-4)', marginBottom:10 }}>{cityLine}</p>
-
-        {/* Specs */}
-        <div style={{ display:'flex', marginBottom:9 }}>
-          {listing.BedroomsTotal != null && <span style={{ display:'flex', alignItems:'center', gap:4, fontSize:11, color:'var(--text-3)', paddingRight:9, marginRight:9, borderRight:'1px solid var(--border)' }}><i className="ti ti-bed" style={{fontSize:12}} aria-hidden="true"/> {listing.BedroomsTotal} bd</span>}
-          {listing.BathroomsTotalInteger != null && <span style={{ display:'flex', alignItems:'center', gap:4, fontSize:11, color:'var(--text-3)', paddingRight:9, marginRight:9, borderRight:'1px solid var(--border)' }}><i className="ti ti-bath" style={{fontSize:12}} aria-hidden="true"/> {listing.BathroomsTotalInteger} ba</span>}
-          {listing.LivingArea > 0 && <span style={{ display:'flex', alignItems:'center', gap:4, fontSize:11, color:'var(--text-3)' }}><i className="ti ti-ruler-measure" style={{fontSize:12}} aria-hidden="true"/> {Math.round(listing.LivingArea).toLocaleString()}</span>}
-        </div>
-
-        {/* Type chip */}
-        <span style={{ fontSize:9, fontWeight:600, letterSpacing:'.1em', textTransform:'uppercase', padding:'3px 9px', borderRadius:4, background:'var(--teal-lt)', color:'var(--teal-mid)', display:'inline-block', marginBottom:12 }}>
-          {subType}
-        </span>
-
-        <AvailableButton listing={listing} compact={listView}/>
-      </div>
-
-      {/* ── Compliance ─────────────────────────────────────────────────── */}
-      <footer style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'7px 14px', borderTop:'1px solid var(--border)' }}>
-        <span style={{ fontSize:10, color:'var(--text-4)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', maxWidth:180 }}>
+        <div className="card-row">
+        <p className="card-street">{street}{city && `, ${city}`}</p>
+        <p className="card-office">
           {listing.ListAgentFullName
             ? `${listing.ListAgentFullName} · ${listing.ListOfficeName || ''}`
             : listing.ListOfficeName || ''}
-        </span>
-        <span style={{ fontSize:10, color:'var(--text-4)', flexShrink:0 }}>
-          MLS® {listing.ListingId || listing.ListingKey}
-        </span>
-      </footer>
+        </p>
+        </div>
+      </div>
     </article>
   );
 });

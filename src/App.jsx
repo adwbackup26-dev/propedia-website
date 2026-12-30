@@ -9,7 +9,7 @@ const ComparePage = lazy(() => import('./pages/ComparePage.jsx'));
 
 export default function App() {
   return (
-    <Suspense fallback={<p style={{ padding: 40, color: '#A6ABB5', fontFamily: 'DM Sans, sans-serif' }}>Loading…</p>}>
+    <Suspense fallback={<p style={{ padding: 40, color: 'var(--text-2)', fontFamily: 'var(--sans)' }}>Loading…</p>}>
       <Routes>
         <Route path="/" element={<ListingsPage />} />
         <Route path="/listings" element={<Navigate to="/" replace />} />

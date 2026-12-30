@@ -6,10 +6,6 @@
  */
 export function formatPrice(amount) {
   if (!amount && amount !== 0) return '—';
-  if (amount >= 1_000_000) {
-    const m = (amount / 1_000_000).toFixed(2);
-    return `$${parseFloat(m)}M`;
-  }
   return `$${amount.toLocaleString('en-CA')}`;
 }
 

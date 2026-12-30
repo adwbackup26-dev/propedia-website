@@ -29,10 +29,10 @@ export default function Photo({ listingKey, alt = '', style }) {
   }, [listingKey]);
 
   return (
-    <div ref={box} style={{ background: '#1e2028', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', ...style }}>
+    <div ref={box} style={{ background: '#F7F1E6', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', ...style }}>
       {url
         ? <img src={url} alt={alt} decoding="async" onError={() => setUrl(null)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}/>
-        : <i className="ti ti-building-estate" style={{ fontSize: 26, color: 'rgba(255,255,255,.14)' }} aria-hidden="true"/>}
+        : <i className="ti ti-building-estate" style={{ fontSize: 26, color:'var(--text-2)' }} aria-hidden="true"/>}
     </div>
   );
 }

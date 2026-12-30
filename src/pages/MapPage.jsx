@@ -9,17 +9,20 @@ import pip from 'point-in-polygon';
 import FilterModal from '../components/FilterModal.jsx';
 import PlaceSearch from '../components/PlaceSearch.jsx';
 import Photo, { firstPhoto } from '../components/Photo.jsx';
+import ListingNotice from '../components/ListingNotice.jsx';
 import { formatAddress, formatPrice, propertyTypeLabel } from '../utils/format.js';
 import { SITE } from '../../lib/seo.js';
 import { locate } from '../utils/geocode.js';
+import TourBar from '../components/TourBar.jsx';
+import SelectButton from '../components/SelectButton.jsx';
+import { useCompare } from '../hooks/useListings.js';
 import { modalToURL, placeText, sortFromURL, urlToApiFilters, urlToModal } from '../utils/urlFilters.js';
 import '../styles/map.css';
 
 const GTA = { center: [43.7, -79.5], zoom: 10 };
 const MAX_HOMES = 200;
-const SHAPE = { color: '#2BD4C7', weight: 3, fillColor: '#2BD4C7', fillOpacity: 0.12 };
+const SHAPE = { color: '#0F4C5C', weight: 3, fillColor: '#0F4C5C', fillOpacity: 0.12 };
 
-const shortPrice = n => (!n ? '–' : n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 2).replace(/\.?0+$/, '')}M` : n >= 1e4 ? `$${Math.round(n / 1e3)}K` : `$${n.toLocaleString('en-CA')}`);
 const specs = l => [l.BedroomsTotal != null && `${l.BedroomsTotal} bed`, l.BathroomsTotalInteger != null && `${l.BathroomsTotalInteger} bath`, propertyTypeLabel(l.PropertySubType)].filter(Boolean).join(' · ');
 const price = l => `${formatPrice(l.ListPrice)}${l.TransactionType === 'For Lease' ? '/mo' : ''}`;
 
@@ -60,6 +63,7 @@ export default function MapPage() {
   const [tool, setTool]     = useState(null);     // 'circle' | 'area' | null
   const [area, setArea]     = useState(null);     // { has(lat, lng) } | null
 
+  const { saved, full, toggleSave, isSaved, clearAll } = useCompare();
   const lease = modal.propType.endsWith('rent');
 
   useEffect(() => {
@@ -75,7 +79,7 @@ export default function MapPage() {
     map.current = m;
     m.attributionControl.setPrefix(false);
     L.control.zoom({ position: 'topright' }).addTo(m);
-    L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/512/{z}/{x}/{y}@2x?access_token=${token}`, {
+    L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/light-v11/tiles/512/{z}/{x}/{y}@2x?access_token=${token}`, {
       tileSize: 512, zoomOffset: -1, minZoom: 5, maxZoom: 19,
       attribution: '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> <a href="https://www.mapbox.com/map-feedback/">Improve this map</a>',
     }).addTo(m);
@@ -129,7 +133,7 @@ export default function MapPage() {
     const spots = new Map();
     homes.forEach(h => { const k = `${h.lat.toFixed(5)},${h.lng.toFixed(5)}`; spots.set(k, [...(spots.get(k) || []), h]); });
     pins.current = [...spots.values()].map(group => {
-      const label = group.length > 1 ? `${group.length} homes` : shortPrice(group[0].l.ListPrice);
+      const label = group.length > 1 ? `${group.length} homes` : formatPrice(group[0].l.ListPrice);
       const marker = L.marker([group[0].lat, group[0].lng], {
         title: group.length > 1 ? label : `${price(group[0].l)}, ${formatAddress(group[0].l)}`,
         icon: L.divIcon({ className: 'mp-pin', iconSize: [0, 0], html: `<i${group.length > 1 ? ' class="many"' : ''}>${group.length > 1 ? group.length : ''}</i><b>${label}</b>` }),
@@ -212,6 +216,7 @@ export default function MapPage() {
   return (
     <div className="mp-page">
       <header className="mp-bar">
+        <Link to="/" className="wordmark">Propedia</Link>
         <Link to={`/${window.location.search}`} className="mp-btn"><i className="ti ti-list" aria-hidden="true"/>List</Link>
         <PlaceSearch value={modal.place.label} onPick={place => apply({ ...modal, place })}/>
         <button className="mp-btn" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog"><i className="ti ti-adjustments-horizontal" aria-hidden="true"/>Filters</button>
@@ -222,19 +227,20 @@ export default function MapPage() {
           <div className="mp-count" aria-live="polite"><strong>{count}</strong>{note && <span>{note}</span>}</div>
           <ul className="mp-cards">
             {shown.map(h => (
-              <li key={h.l.ListingKey} className="mp-card">
+              <li key={h.l.ListingKey} className={`mp-card${isSaved(h.l.ListingKey) ? ' is-picked' : ''}`}>
                 <Link to={`/listing/${h.l.ListingKey}`}>
                   <Photo listingKey={h.l.ListingKey} style={{ width: '100%', height: 116 }}/>
                   <div className="mp-info">
                     <strong>{price(h.l)}</strong><span>{formatAddress(h.l)}</span><span className="dim">{specs(h.l)}</span><span className="dim">{h.l.ListOfficeName}</span>
                   </div>
                 </Link>
-                <button onClick={() => showOnMap(h)} aria-label={`Show ${formatAddress(h.l)} on the map`}><i className="ti ti-map-pin" aria-hidden="true"/></button>
+                <SelectButton on={isSaved(h.l.ListingKey)} onToggle={() => toggleSave(h.l)} address={formatAddress(h.l)}/>
+                <button className="mp-find" onClick={() => showOnMap(h)} aria-label={`Show ${formatAddress(h.l)} on the map`}><i className="ti ti-map-pin" aria-hidden="true"/></button>
               </li>
             ))}
           </ul>
           {done && !shown.length && <p className="mp-none">{area ? 'No homes in this area. Try drawing a bigger one.' : 'No homes match this search. Try fewer filters or a wider area.'}</p>}
-          <p className="mp-legal">Listing data provided by TRREB through PropTx. Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a></p>
+          <p className="mp-legal">Listing data provided by TRREB through PropTx. <ListingNotice/> Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a></p>
         </section>
 
         <div className="mp-map">
@@ -255,6 +261,7 @@ export default function MapPage() {
         </div>
       </div>
 
+      <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll}/>
       <FilterModal isOpen={filtersOpen} onClose={() => setFiltersOpen(false)} onApply={apply} initialValues={modal}/>
     </div>
   );

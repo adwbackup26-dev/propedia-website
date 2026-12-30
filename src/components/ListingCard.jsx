@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AvailableButton from './AvailableButton.jsx';
 import SelectButton from './SelectButton.jsx';
 import { formatPrice, formatAddress, formatCityLine, daysListed,
          propertyTypeLabel } from '../utils/format.js';
@@ -128,6 +127,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
         <span style={{ position:'absolute', top:10, left:10, fontSize:13, fontWeight:700, padding:'3px 9px', borderRadius:6, background: isLease ? 'var(--gold)' : '#0F4C5C', color: isLease ? 'var(--ink)' : '#fff' }}>
           {listing.TransactionType}
         </span>
+        {subType && <span className="badge-type">{subType}</span>}
 
         {/* DOM badge */}
         {dom !== null && dom !== undefined && (
@@ -146,31 +146,24 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
         <SelectButton on={!!isSaved} onToggle={() => onSave?.(listing)} address={address}/>
       </div>
 
-      {/* ── Card body: price, size, place. One idea per line. ──────────── */}
+      {/* ── Card body: exact price, then small details, all one size.
+             PropTx IDX agreement 6.3(c): brokerage on every thumbnail, same font and size as the other details. ── */}
       <div className="card-body">
-        <div className="card-top">
-          <div className="card-price">{formatPrice(price)}{isLease && <span className="card-mo">/mo</span>}</div>
-          <span className="card-type">{subType}</span>
-        </div>
+        <p className="card-price">{formatPrice(price)}{isLease && <span className="card-mo">/mo</span>}</p>
         <p className="card-specs">
           {[
-            listing.BedroomsTotal > 0 && [listing.BedroomsTotal, 'bed'],
-            listing.BathroomsTotalInteger > 0 && [listing.BathroomsTotalInteger, 'bath'],
-            listing.LivingAreaRange && [listing.LivingAreaRange, 'sq ft'],
-          ].filter(Boolean).map(([n, unit]) => <span key={unit}><b>{n}</b> {unit}</span>)}
+            listing.BedroomsTotal > 0 && `${listing.BedroomsTotal} bed`,
+            listing.BathroomsTotalInteger > 0 && `${listing.BathroomsTotalInteger} bath`,
+            listing.LivingAreaRange && `${listing.LivingAreaRange} sq ft`,
+          ].filter(Boolean).map(t => <span key={t}>{t}</span>)}
         </p>
         <p className="card-street">{street}{city && `, ${city}`}</p>
-      </div>
-
-      {/* ── Required: PropTx IDX agreement 6.3(c), brokerage on every thumbnail, same size as other details. ── */}
-      <footer className="card-foot">
-        <span className="card-office">
+        <p className="card-office">
           {listing.ListAgentFullName
             ? `${listing.ListAgentFullName} · ${listing.ListOfficeName || ''}`
             : listing.ListOfficeName || ''}
-        </span>
-        <AvailableButton listing={listing} quiet/>
-      </footer>
+        </p>
+      </div>
     </article>
   );
 });

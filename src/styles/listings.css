@@ -26,30 +26,33 @@
 .listings-main { max-width: 1440px; margin: 0 auto; padding: 26px 24px; }
 .listings-toolbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 22px; }
 .listings-count { margin-right: auto; font-family: var(--serif); font-weight: 700; font-size: clamp(24px, 2.7vw, 34px); line-height: 1.15; color: var(--ink); text-wrap: balance; }
-.wide-link { display: block; margin-top: 6px; min-height: 28px; font-family: var(--sans); font-weight: 500; font-size: 15px; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+.wide-link { display: block; margin: 0 auto 28px; min-height: 44px; font-size: 15px; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
 .view-toggle { display: flex; border: 1px solid var(--border-md); border-radius: 10px; overflow: hidden; }
 .view-btn { width: 44px; height: 42px; display: flex; align-items: center; justify-content: center; color: var(--ink); }
 .view-btn.active { background: var(--teal); color: #fff; }
 
 /* ── Homes: photo and facts straight on the page, no boxes ── */
-.listings-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 36px 24px; }
+.listings-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 26px 24px; }
 .listings-grid--list { grid-template-columns: 1fr; gap: 20px; }
 .listing-card { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
 .listing-card .card-photo { border-radius: 12px; }
 .listing-card:hover .card-street { text-decoration: underline; text-underline-offset: 3px; }
-.card-body { padding: 14px 2px 0; flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.card-price { font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.15; margin-bottom: 5px; }
-.card-street { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-city { font-size: 14px; color: var(--text-2); margin: 1px 0 10px; }
-.card-specs { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-bottom: 14px; font-size: 14px; }
-.card-specs span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.card-specs .ti { font-size: 16px; color: var(--teal); }
-.card-foot { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px 0; }
-.listing-card .available-btn { margin-top: auto; }
+.card-body { padding: 8px 2px 0; min-width: 0; }
+.card-price { font-family: var(--serif); font-weight: 700; font-size: 25px; line-height: 1.1; }
+.card-street { font-size: 15px; font-weight: 600; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-city { font-weight: 400; color: var(--text-2); }
+.card-specs { display: flex; gap: 0 14px; font-size: 14px; line-height: 1.5; white-space: nowrap; overflow: hidden; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
+.card-mo { font-family: var(--sans); font-size: 14px; font-weight: 400; }
+/* Small button beside the price, with a full 44px touch area */
+.card-top .available-btn { position: relative; width: auto; min-height: 34px; padding: 0 12px; gap: 6px; font-size: 14px; border-radius: 17px; }
+.card-top .available-btn::after { content: ""; position: absolute; inset: -6px; }
+.card-top .available-btn .ti { font-size: 17px; }
+.card-foot { display: flex; justify-content: space-between; gap: 12px; padding: 2px 2px 0; }
 .listing-card--list { flex-direction: row; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .listing-card--list .card-photo { width: 270px; height: 180px; }
-.listing-card--list .card-body { padding: 0 0 0 20px; }
-.listing-card--list .available-btn { width: auto; align-self: flex-start; }
+.listing-card--list .card-body { flex: 1; padding: 0 0 0 20px; }
+.listing-card--list .card-top { justify-content: flex-start; gap: 20px; }
 .listing-card--list .card-foot { flex-direction: column; justify-content: flex-end; gap: 2px; text-align: right; }
 
 /* ── WhatsApp button: gold for the main action, outline on cards ── */
@@ -102,15 +105,20 @@
   .mp-nav__filters { margin-left: auto; min-height: 42px; }
   .mp-nav__right { display: none; }
   .mp-nav__search-btn { padding: 0 16px; }
-  .listings-main { padding: 18px 14px; }
+  .listings-main { padding: 14px; }
+  .listings-toolbar { gap: 10px; margin-bottom: 14px; }
+  .listings-count { font-size: 21px; }
   .compare-bar { padding: 10px 14px; gap: 8px; }
   .detail-right { order: -1; }
 }
 @media (max-width: 640px) {
-  .listings-grid { grid-template-columns: 1fr; gap: 32px; }
-  .listing-card--list { flex-wrap: wrap; }
-  .listing-card--list .card-photo { width: 38%; height: 130px; }
-  .listing-card--list .card-body { padding-left: 14px; }
+  .listings-grid { grid-template-columns: 1fr; gap: 20px; }
+  .listing-card--list { flex-wrap: wrap; padding-bottom: 14px; }
+  .listing-card--list .card-photo { width: 36%; height: 112px; }
+  .listing-card--list .badge-days, .listing-card--list .badge-count { display: none; }
+  .listing-card--list .card-body { padding-left: 12px; }
+  .listing-card--list .card-top { flex-wrap: wrap; gap: 0 10px; }
+  .listing-card--list .card-specs { flex-wrap: wrap; }
   .listing-card--list .card-foot { flex: 1 0 100%; flex-direction: row; justify-content: space-between; }
   .vow-modal { padding: 24px 20px; }
 }

@@ -52,3 +52,4 @@
   .tour-overlay { align-items: flex-end; padding: 0; }
   .tour-sheet { border-radius: 14px 14px 0 0; }
 }
+.tour-homes em { display: block; font-style: normal; color: var(--text-2); }

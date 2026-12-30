@@ -50,7 +50,8 @@
 .card-foot .available-btn::after { content: ""; position: absolute; inset: -6px; }
 .card-foot .available-btn .ti { font-size: 17px; }
 .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0 0; }
-.card-office { min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text-4); overflow-wrap: anywhere; }
+/* PropTx IDX agreement 6.3(c): brokerage on every thumbnail, same font and size as the other details */
+.card-office { min-width: 0; font-size: 15px; line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
 .listing-card--list { flex-direction: row; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .listing-card--list .card-photo { width: 270px; height: 180px; }
 .listing-card--list .card-body { flex: 1; padding: 0 0 0 20px; }

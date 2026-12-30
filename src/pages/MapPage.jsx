@@ -10,6 +10,7 @@ import FilterModal from '../components/FilterModal.jsx';
 import PlaceSearch from '../components/PlaceSearch.jsx';
 import Photo, { firstPhoto } from '../components/Photo.jsx';
 import { formatAddress, formatPrice, propertyTypeLabel } from '../utils/format.js';
+import { SITE } from '../../lib/seo.js';
 import { locate } from '../utils/geocode.js';
 import { modalToURL, placeText, sortFromURL, urlToApiFilters, urlToModal } from '../utils/urlFilters.js';
 import '../styles/map.css';
@@ -64,7 +65,7 @@ export default function MapPage() {
   useEffect(() => {
     document.title = 'Map search | Propedia';
     fetch('/api/maptoken').then(r => (r.ok ? r.json() : {})).then(d => setToken(d.token || '')).catch(() => setToken(''));
-    return () => { document.title = 'Propedia | GTA homes for sale and lease'; };
+    return () => { document.title = SITE.title; };
   }, []);
 
   // ── The map itself (once) ────────────────────────────────────────────────

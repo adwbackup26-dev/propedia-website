@@ -10,6 +10,9 @@ async function ask(text, types, token) {
   return (await r.json()).features?.[0] || null;
 }
 
+// Distance between two [lng, lat] points, good enough within a city
+const km = ([x1, y1], [x2, y2]) => Math.hypot((x2 - x1) * 111.3 * Math.cos((y1 * Math.PI) / 180), (y2 - y1) * 111.3);
+
 // "15 Elizabeth Street N 1005, Mississauga, ON L5G 2Z3" → without the unit number
 function streetAddress(l) {
   const [first, ...rest] = (l.UnparsedAddress || '').split(',');
@@ -27,12 +30,15 @@ export function locate(listing, token) {
   if (!cache.has(id)) {
     cache.set(id, (async () => {
       const point = (f, exact) => ({ lat: f.center[1], lng: f.center[0], exact });
-      const f = address ? await ask(address, 'address', token) : null;
-      // Streets repeat across Ontario: only trust a match in the listing's own postal area
+      let f = address ? await ask(address, 'address', token) : null;
+      if (f && f.relevance < 0.6) f = null;
+      // Streets repeat across Ontario, so a match must be in the listing's own postal area.
+      // When Mapbox does not say which postal area it found, check the distance instead.
       const found = f?.place_name?.match(/\b([A-Z]\d[A-Z])\s?\d[A-Z]\d\b/)?.[1];
-      if (f && f.relevance >= 0.6 && (!found || !postal || found === postal.slice(0, 3))) return point(f, true);
+      if (found && found === postal.slice(0, 3)) return point(f, true);
       const p = postal.length === 6 ? await ask(`${postal.slice(0, 3)} ${postal.slice(3)}`, 'postcode', token) : null;
-      return p ? point(p, false) : null;
+      if (!p) return null;                       // cannot be confirmed, so it is not shown
+      return f && !found && km(f.center, p.center) < 3 ? point(f, true) : point(p, false);
     })().catch(() => { cache.delete(id); return null; }));
   }
   return cache.get(id);

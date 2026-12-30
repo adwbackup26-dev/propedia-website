@@ -101,7 +101,7 @@ export function getUserPrefs() {
 export const MAX_PICKS = 10;
 const PICKS = 'propedia_picks';
 const readPicks = () => { try { const v = JSON.parse(localStorage.getItem(PICKS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const PICK_FIELDS = ['ListingKey', 'ListingId', 'ListPrice', 'TransactionType', 'UnparsedAddress', 'StreetNumber', 'StreetName', 'UnitNumber', 'City', 'PostalCode'];
+const PICK_FIELDS = ['ListingKey', 'ListingId', 'ListPrice', 'TransactionType', 'UnparsedAddress', 'StreetNumber', 'StreetName', 'UnitNumber', 'City', 'PostalCode', 'ListOfficeName'];
 
 export function useCompare() {
   const [saved, setSaved] = useState(readPicks);

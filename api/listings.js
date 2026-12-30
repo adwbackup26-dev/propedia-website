@@ -24,17 +24,18 @@ export default async function handler(req, res) {
     structures      = '',
     propertySubType = '',
     city            = '',   // several can be given: 'Ajax|Whitby'
-    community       = '',   // TRREB CityRegion, e.g. 'Port Credit' or 'Forest Hill|Annex'
+    community       = '',   // exact TRREB CityRegion values: 'Rouge E10|Rouge E11'
     near            = '',   // free text: street name or community
     postalCode      = '',
-    search          = '',
+    search          = '',   // exact street name, without Street/Road/Avenue
+    cross           = '',   // both streets of an intersection: 'Yonge|Bloor'
     sortBy          = 'ModificationTimestamp',
     sortDir         = 'desc',
-  } = Object.fromEntries(Object.entries(req.query).map(([k, v]) => [k, String(Array.isArray(v) ? v[0] : v).slice(0, 200)]));
+  } = Object.fromEntries(Object.entries(req.query).map(([k, v]) => [k, String(Array.isArray(v) ? v[0] : v).slice(0, 700)]));
 
   // Text inside a TRREB filter: a single quote is written as two
   const q     = v => `'${v.replace(/'/g, "''")}'`;
-  const parts = v => v.split('|').map(t => t.trim()).filter(Boolean).slice(0, 12);
+  const parts = v => v.split('|').map(t => t.trim()).filter(Boolean).slice(0, 20);
   const anyOf = clauses => (clauses.length > 1 ? `(${clauses.join(' or ')})` : clauses[0]);
 
   const top  = Math.min(parseInt(limit) || 20, 50);
@@ -60,14 +61,17 @@ export default async function handler(req, res) {
   if (minBeds)    filters.push(`BedroomsTotal ge ${parseInt(minBeds)}`);
   if (minBaths)   filters.push(`BathroomsTotalInteger ge ${parseInt(minBaths)}`);
   if (minParking) filters.push(`ParkingSpaces ge ${parseInt(minParking)}`);
-  // Prefix match is needed for Toronto district codes, but 'King' must not match 'Kingston'
+  // Prefix match is needed for Toronto district codes and places like 'London North'.
+  // These names are also the start of a different municipality, so they must match exactly.
+  const EXACT = ['king', 'brock', 'hamilton', 'guelph', 'tay', 'tiny', 'midland', 'essa'];
   const cities = parts(city);
-  if (cities.length) filters.push(anyOf(cities.map(c => (c.toLowerCase() === 'king' ? "City eq 'King'" : `startswith(City,${q(c)})`))));
+  if (cities.length) filters.push(anyOf(cities.map(c => (EXACT.includes(c.toLowerCase()) ? `City eq ${q(c)}` : `startswith(City,${q(c)})`))));
   const communities = parts(community);
-  if (communities.length) filters.push(anyOf(communities.map(c => `contains(CityRegion,${q(c)})`)));
+  if (communities.length) filters.push(anyOf(communities.map(c => `CityRegion eq ${q(c)}`)));
   if (near)       filters.push(`(contains(StreetName,${q(near)}) or contains(CityRegion,${q(near)}))`);
   if (postalCode) filters.push(`startswith(PostalCode,${q(postalCode.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 3))})`);
-  if (search)     filters.push(`contains(StreetName,${q(search)})`);
+  if (search)     filters.push(`(StreetName eq ${q(search)} or startswith(StreetName,${q(search + ' ')}))`);
+  for (const st of parts(cross).slice(0, 2)) filters.push(`contains(CrossStreet,${q(st)})`);
 
   // Home types. These are the exact values TRREB returned on December 29, 2026.
   // 'Semi-Detached ' has a trailing space in TRREB, so it is matched by its start.

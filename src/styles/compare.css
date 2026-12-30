@@ -1,0 +1,32 @@
+.cmp-page { min-height:100vh; background:#0C0D10; color:#E4E6EA; font-family:'DM Sans',sans-serif; }
+.cmp-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:0 20px; height:56px; border-bottom:1px solid rgba(255,255,255,.08); }
+.cmp-back, .cmp-link, .cmp-note a, .cmp-legal a { color:#2BD4C7; }
+.cmp-back { display:flex; align-items:center; min-height:44px; text-decoration:none; font-size:14px; }
+.cmp-copy { min-height:40px; padding:0 14px; border:1px solid rgba(255,255,255,.2); border-radius:8px; color:#E4E6EA; font-size:13px; }
+.cmp-main { max-width:1280px; margin:auto; padding:24px 20px 56px; }
+.cmp-main h1 { font-size:26px; font-weight:700; color:#fff; margin:0 0 18px; }
+.cmp-scroll { overflow-x:auto; border:1px solid rgba(255,255,255,.1); border-radius:12px; margin-bottom:20px; }
+.cmp-table { border-collapse:separate; border-spacing:0; width:100%; font-size:14px; }
+.cmp-table th, .cmp-table td { text-align:left; vertical-align:top; padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.08); }
+.cmp-table tbody tr:last-child > * { border-bottom:0; }
+.cmp-table thead th:not(:first-child), .cmp-table td { min-width:200px; }
+.cmp-table tr > :first-child { position:sticky; left:0; z-index:1; background:#14161A; width:130px; min-width:130px; font-weight:500; color:#A6ABB5; }
+.cmp-table td { color:#fff; }
+.cmp-home { position:relative; font-weight:400; }
+.cmp-x { position:absolute; top:6px; right:6px; z-index:1; width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,.7); color:#fff; font-size:20px; line-height:1; }
+.cmp-home p { margin:0; }
+.cmp-home .cmp-price { font-size:20px; font-weight:700; color:#fff; margin:10px 0 2px; }
+.cmp-addr { font-size:13px; line-height:1.45; color:#C5C9D1; }
+.cmp-link { display:inline-flex; align-items:center; min-height:40px; font-size:13px; font-weight:600; }
+.cmp-dim { color:#8D929C; font-size:13px; }
+.cmp-btn { display:inline-flex; align-items:center; min-height:46px; padding:0 20px; border-radius:10px; background:#00B4A8; color:#06211F; font-size:15px; font-weight:700; text-decoration:none; }
+.cmp-empty { padding:32px 0; max-width:480px; line-height:1.6; }
+.cmp-empty .cmp-btn { margin-top:16px; }
+.cmp-note { margin:0 0 14px; }
+.cmp-legal { margin-top:32px; font-size:12px; line-height:1.6; color:#8D929C; max-width:760px; }
+.cmp-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media (max-width:640px) {
+  .cmp-main { padding:18px 14px 40px; }
+  .cmp-table tr > :first-child { width:96px; min-width:96px; padding:12px 10px; font-size:12px; }
+  .cmp-table thead th:not(:first-child), .cmp-table td { min-width:168px; padding:12px 10px; }
+}

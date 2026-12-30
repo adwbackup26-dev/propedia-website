@@ -130,14 +130,14 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
         {/* DOM badge */}
         {dom !== null && dom !== undefined && (
-          <span style={{ position:'absolute', top:14, right:52, fontSize:12, fontWeight:600, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
+          <span className="badge-days" style={{ position:'absolute', top:14, right:52, fontSize:12, fontWeight:600, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
             {dom === 0 ? 'New' : `${dom} day${dom === 1 ? '' : 's'}`}
           </span>
         )}
 
         {/* Photo count */}
         {photoCount > 1 && (
-          <span style={{ position:'absolute', bottom:10, right:10, fontSize:12, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.6)' }}>
+          <span className="badge-count" style={{ position:'absolute', bottom:10, right:10, fontSize:12, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.6)' }}>
             {photoIdx + 1} / {photoCount}
           </span>
         )}
@@ -152,23 +152,19 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
       {/* ── Card body ─────────────────────────────────────────────────── */}
       <div className="card-body">
-        {/* Price */}
-        <div className="card-price">
-          {formatPrice(price)}
-          {isLease && <span style={{ fontSize:12, fontWeight:400, color:'var(--text-4)' }}>/mo</span>}
+        <div className="card-top">
+          <div className="card-price">{formatPrice(price)}{isLease && <span className="card-mo">/mo</span>}</div>
+          <AvailableButton listing={listing} quiet/>
         </div>
-
-        <p className="card-street">{street}</p>
-        <p className="card-city">{cityLine}</p>
-
-        <div className="card-specs">
-          {listing.BedroomsTotal > 0 && <span><i className="ti ti-bed" aria-hidden="true"/>{listing.BedroomsTotal} bed</span>}
-          {listing.BathroomsTotalInteger > 0 && <span><i className="ti ti-bath" aria-hidden="true"/>{listing.BathroomsTotalInteger} bath</span>}
-          {listing.LivingAreaRange && <span><i className="ti ti-ruler-measure" aria-hidden="true"/>{listing.LivingAreaRange} sq ft</span>}
-          <span><i className="ti ti-home" aria-hidden="true"/>{subType}</span>
-        </div>
-
-        <AvailableButton listing={listing} compact={listView} quiet/>
+        <p className="card-street">{street}<span className="card-city">, {cityLine}</span></p>
+        <p className="card-specs">
+          {[
+            listing.BedroomsTotal > 0 && `${listing.BedroomsTotal} bed`,
+            listing.BathroomsTotalInteger > 0 && `${listing.BathroomsTotalInteger} bath`,
+            listing.LivingAreaRange && `${listing.LivingAreaRange} sq ft`,
+            subType,
+          ].filter(Boolean).map(t => <span key={t}>{t}</span>)}
+        </p>
       </div>
 
       {/* ── Compliance ─────────────────────────────────────────────────── */}

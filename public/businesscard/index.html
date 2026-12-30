@@ -14,71 +14,67 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#0F4C5C;--deep:#0A3844;--gold:#D9B25F;--light:#F2D08A;--cream:#F7F1E6;--ink:#14213D;--soft:#4A5368}
+:root{--teal:#0F4C5C;--deep:#0A3844;--gold:#D9B25F;--light:#F2D08A;--cream:#F7F1E6;--ink:#14213D;--soft:#4A5368;--line:rgba(20,33,61,.16)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{color-scheme:only light;margin:0;background:#fff;color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif;overflow-x:clip}
 h1,p,address{margin:0;font-style:normal}a{color:inherit;text-decoration:none}img,svg{display:block}
 .ico svg,a svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.hero{position:relative;height:290px;overflow:hidden;background:linear-gradient(var(--deep),var(--teal) 78%)}
-.sun{position:absolute;left:50%;bottom:12px;width:246px;height:246px;margin-left:-123px;border-radius:50%;background:var(--gold)}
-.street{position:absolute;inset:auto 0 0;height:124px;background:url(/businesscard/street.svg) center bottom/auto 100% repeat-x}
-.hero img{position:absolute;left:50%;bottom:20px;width:222px;height:auto;transform:translateX(-50%)}
-.card{max-width:480px;margin:auto;padding:16px 20px 24px}
-.who{text-align:center}
-h1{font:700 clamp(24px,7.3vw,32px)/1.15 Fraunces,Georgia,serif;letter-spacing:-.01em}
-.role{margin-top:5px;font-weight:600;color:var(--teal)}
-.bro{color:var(--soft)}
-.say{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:7px;font:italic 600 clamp(14px,4.1vw,18px)/1.3 Fraunces,Georgia,serif}
-.key{width:38px;height:15px;flex:none;fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.save{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin-top:14px;border-radius:12px;background:var(--gold);font-size:17px;font-weight:700}
+body{display:grid;grid-template:"who pic" auto "main main" auto/minmax(0,1.18fr) minmax(0,1fr)}
+.who{grid-area:who;background:var(--teal);color:#fff;padding:28px 12px 26px 20px;display:flex;flex-direction:column;justify-content:center}
+.pic{grid-area:pic;position:relative;min-height:264px;overflow:hidden;background:linear-gradient(#EEF3F4,#D3DFE2)}
+.pic img{position:absolute;left:0;bottom:0;width:100%;height:96%;object-fit:cover;object-position:46% 0}
+h1{font:700 clamp(20px,6.3vw,32px)/1.12 Fraunces,Georgia,serif;letter-spacing:-.01em}
+.role{margin-top:12px;font-weight:600;color:var(--light);line-height:1.35}
+.bro{margin-top:5px;font-size:14px;line-height:1.4}
+.say{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.28);font-size:14px;font-weight:600;line-height:1.4}
+.card{grid-area:main;width:100%;max-width:520px;margin:auto;padding:18px 20px 24px}
+.save{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:12px;background:var(--gold);font-size:17px;font-weight:700}
 .save:hover{background:var(--light)}
-.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.row a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0;border-radius:12px;font-weight:600;font-size:15px}
-.row i{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--teal);color:#fff}
-.row a:hover i{background:var(--deep)}
-.say2{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin-top:2px}
-.say2 a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-.say2 a:hover{text-decoration:underline;text-underline-offset:3px}
-.soc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
-.soc a{display:flex;align-items:center;gap:11px;min-height:54px;padding:5px 12px;border:1.5px solid rgba(20,33,61,.18);border-radius:12px;line-height:1.3}
-.soc a:hover{border-color:var(--teal);background:var(--cream)}
-.soc svg{color:var(--teal)}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.row a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;border-radius:12px;background:#EDF3F4;color:var(--teal);font-weight:600;font-size:14px}
+.row a:hover{background:#DCE7EA}
+.nums{display:grid;margin-top:14px;border-block:1px solid var(--line)}
+.nums a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+.nums a+a{border-top:1px solid var(--line)}
+.nums span{color:var(--soft)}.nums b{font-weight:600}.nums a:hover b{text-decoration:underline;text-underline-offset:3px}
 b{display:block;font-weight:700}
 small{display:block;font-size:13px;color:var(--soft)}
-.google{display:flex;align-items:center;gap:13px;min-height:60px;margin-top:8px;padding:7px 14px;border-radius:12px;background:var(--teal);color:#fff;line-height:1.35}
-.google:hover{background:var(--deep)}
-.google>svg:first-child{width:34px;height:34px;color:var(--light);stroke-width:1.6}
-.google span{flex:1}.google small{color:#E6EEF0}
-.consult{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;margin-top:8px;border:1.5px solid var(--teal);border-radius:12px;color:var(--teal);font-weight:700}
-.consult:hover{background:var(--cream)}
-footer{margin-top:8px;text-align:center;font-size:13px;color:var(--soft)}
+.soc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.soc a{display:flex;align-items:center;gap:11px;min-height:58px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;line-height:1.3}
+.soc a:hover{border-color:var(--teal)}
+.soc svg{color:var(--teal)}
+.soc .wide{grid-column:1/-1}.soc .wide span{flex:1}
+.consult{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;margin-top:14px;border-radius:12px;background:var(--teal);color:#fff;font-weight:700}
+.consult:hover{background:var(--deep)}
+footer{margin-top:12px;font-size:13px;color:var(--soft);text-align:center}
 footer a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:360px){.card{padding-inline:14px}.soc small{font-size:12px}.soc a{padding:5px 8px;gap:7px}.row a{font-size:14px}.key{width:30px}}
-@media(min-width:900px){
-body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(460px,1fr)}
-.hero{position:sticky;top:0;height:100vh}.sun{width:min(60vh,44vw);height:min(60vh,44vw);margin-left:calc(min(60vh,44vw)/-2);bottom:9vh}
-.street{height:30vh}.hero img{width:auto;height:min(62vh,48vw);bottom:8vh}
-.card{align-self:center;width:100%;margin-block:0}h1{font-size:34px}}
+@media(max-width:360px){.card{padding-inline:14px}.who{padding-left:14px}.soc small{font-size:12px}.soc a{padding:5px 8px;gap:7px}.row a{font-size:13px}}
+@media(min-width:820px){
+body{min-height:100vh;grid-template:"pic who" auto "pic main" 1fr/minmax(0,1fr) minmax(460px,1fr)}
+.pic{position:sticky;top:0;height:100vh}.pic img{height:94%}
+.who{padding:30px 48px}h1{font-size:36px}h1 br{display:none}.role,.bro{font-size:16px}.say{font-size:16px}
+.card{margin:0;max-width:600px;padding:22px 48px}}
 </style></head><body>
-<div class="hero"><div class="sun"></div><img src="/businesscard/me.webp" width="720" height="812" alt="Anirudha Warhadpande smiling in a navy blazer"><div class="street"></div></div>
-<main class="card">
-<div class="who"><h1>Anirudha Warhadpande</h1>
+<header class="who"><h1>Anirudha<br> Warhadpande</h1>
 <p class="role">Real Estate Salesperson, GTA</p>
 <p class="bro">HomeLife Miracle Realty Ltd., Brokerage</p>
-<p class="say"><svg class="key" viewBox="0 0 64 24" aria-hidden="true"><circle cx="13" cy="12" r="8.500"/><circle cx="13" cy="12" r="2.500"/><path d="M21.500 12H60M50 12v7M57 12v7"/></svg><span>Your guide to freeholds, <span style="white-space:nowrap">$500K–$1.5M</span></span></p></div>
+<p class="say">Your guide to freeholds, <span style="white-space:nowrap">$500K–$1.5M</span></p></header>
+<div class="pic"><img src="/businesscard/me.webp" width="720" height="812" alt="Anirudha Warhadpande smiling in a navy blazer"></div>
+<main class="card">
 <a class="save" href="/businesscard/anirudha-warhadpande.vcf" download="Anirudha Warhadpande.vcf"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 12-5M18 14v7M14.500 17.500h7"/></svg>Save contact</a>
-<nav class="row" aria-label="Contact Anirudha"><a href="tel:+16478035288"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></i>Call</a><a href="https://wa.me/16478035288" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.700-4.500A9 9 0 1 1 8 19.700z"/><path d="M9 9c0 3.500 2.500 6 6 6"/></svg></i>WhatsApp</a><a href="sms:+16478035288"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H10l-5 4v-4H4z"/></svg></i>Text</a><a href="mailto:adwpande@gmail.com"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg></i>Email</a></nav>
-<p class="say2"><a href="tel:+16478035288">647-803-5288</a><a href="mailto:adwpande@gmail.com">adwpande@gmail.com</a></p>
-<nav class="soc" aria-label="Social media">
+<nav class="row" aria-label="Contact Anirudha"><a href="tel:+16478035288"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>Call</a><a href="https://wa.me/16478035288" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.700-4.500A9 9 0 1 1 8 19.700z"/><path d="M9 9c0 3.500 2.500 6 6 6"/></svg>WhatsApp</a><a href="sms:+16478035288"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H10l-5 4v-4H4z"/></svg>Text</a><a href="mailto:adwpande@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg>Email</a></nav>
+<div class="nums"><a href="tel:+16478035288"><span>Phone</span><b>647-803-5288</b></a><a href="mailto:adwpande@gmail.com"><span>Email</span><b>adwpande@gmail.com</b></a></div>
+<nav class="soc" aria-label="Social media and Google">
 <a href="https://www.instagram.com/anirudha.finds/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg><span><b>Instagram</b><small>@anirudha.finds</small></span></a>
 <a href="https://www.tiktok.com/@anirudha.finds" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v12a4 4 0 1 1-4-4M14 3c.5 3 2.500 5 6 5"/></svg><span><b>TikTok</b><small>@anirudha.finds</small></span></a>
 <a href="https://www.youtube.com/@anirudhafinds" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/></svg><span><b>YouTube</b><small>@anirudhafinds</small></span></a>
-<a href="https://www.facebook.com/profile.php?id=61590530723559" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3h-3a4 4 0 0 0-4 4v14M6 12h9"/></svg><span><b>Facebook</b><small>Home tours</small></span></a></nav>
-<a class="google" href="https://share.google/Wq6OkzZhIS7K6UqpM" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.200 7-11.500a7 7 0 1 0-14 0c0 5.300 7 11.500 7 11.500z"/><path d="M12 6.800l1 2.100 2.300.3-1.700 1.600.4 2.300-2-1.100-2 1.100.4-2.300-1.700-1.600 2.300-.3z" fill="currentColor" stroke="none"/></svg><span><b>Find me on Google</b><small>Reviews and photos</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+<a href="https://www.facebook.com/profile.php?id=61590530723559" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3h-3a4 4 0 0 0-4 4v14M6 12h9"/></svg><span><b>Facebook</b><small>Home tours</small></span></a>
+<a class="wide" href="https://share.google/Wq6OkzZhIS7K6UqpM" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500s7-6.200 7-11.500a7 7 0 1 0-14 0c0 5.300 7 11.500 7 11.500z"/><path d="M12 6.800l1 2.100 2.300.3-1.700 1.600.4 2.300-2-1.100-2 1.100.4-2.300-1.700-1.600 2.300-.3z" fill="currentColor" stroke="none"/></svg><span><b>Find me on Google</b><small>Reviews and photos</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></nav>
 <a class="consult" href="https://docs.google.com/forms/d/e/1FAIpQLSf-XH8aTMGooHwr9myuq0mCf6eSsJlxxf_Z17gTJRClq13LYQ/viewform" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 11h16M8 3v5M16 3v5"/></svg>Book a free consult</a>
 <footer><a href="https://propedia.ca/">propedia.ca</a><address>HomeLife Miracle Realty Ltd., Brokerage<br>1339 Matheson Blvd E, Mississauga, ON L4W 1R1</address></footer>
 </main></body></html>

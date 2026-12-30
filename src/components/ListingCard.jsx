@@ -149,6 +149,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
       {/* ── Card body: exact price, then small details, all one size.
              PropTx IDX agreement 6.3(c): brokerage on every thumbnail, same font and size as the other details. ── */}
       <div className="card-body">
+        <div className="card-row">
         <p className="card-price">{formatPrice(price)}{isLease && <span className="card-mo">/mo</span>}</p>
         <p className="card-specs">
           {[
@@ -157,12 +158,15 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
             listing.LivingAreaRange && `${listing.LivingAreaRange} sq ft`,
           ].filter(Boolean).map(t => <span key={t}>{t}</span>)}
         </p>
+        </div>
+        <div className="card-row">
         <p className="card-street">{street}{city && `, ${city}`}</p>
         <p className="card-office">
           {listing.ListAgentFullName
             ? `${listing.ListAgentFullName} · ${listing.ListOfficeName || ''}`
             : listing.ListOfficeName || ''}
         </p>
+        </div>
       </div>
     </article>
   );

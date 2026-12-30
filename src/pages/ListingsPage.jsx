@@ -367,7 +367,7 @@ export default function ListingsPage() {
             <h1 className="listings-count">
               {loading ? 'Searching…'
                 : error   ? <span style={{ color:'var(--red)' }}>Error loading listings</span>
-                : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}{!modalValues.place?.label && <button className="wide-link" onClick={() => commitSuggestion(resolvePlace('All of Ontario'))}>Search all of Ontario</button>}</>
+                : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
               }
             </h1>
             <div style={{ display:'flex', alignItems:'center', gap:8 }}>
@@ -411,6 +411,7 @@ export default function ListingsPage() {
           )}
 
           {!loading && !error && <Pagination page={page} pages={pages} onPageChange={goToPage}/>}
+          {!loading && !error && !modalValues.place?.label && <button className="wide-link" onClick={() => commitSuggestion(resolvePlace('All of Ontario'))}>Looking outside the GTA? Search all of Ontario</button>}
 
           {/* Compliance */}
           <div className="mp-compliance" role="contentinfo">

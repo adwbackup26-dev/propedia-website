@@ -33,7 +33,7 @@
 .mp-pin i { width:16px; height:16px; border-radius:50%; background:#0F4C5C; border:2px solid #fff; box-sizing:border-box; }
 .mp-pin i::after { content:''; position:absolute; inset:-12px; }
 .mp-pin i.many { width:24px; height:24px; font-size: 13px; font-weight:700; color:#fff; display:flex; align-items:center; justify-content:center; }
-.mp-pin b { display:none; padding:5px 9px; border-radius: 12px; background:#0F4C5C; color:#fff; font-size: 13px; font-weight:700; white-space:nowrap; border:1.5px solid #fff; }
+.mp-pin b { display:none; padding:4px 8px; border-radius: 12px; background:#0F4C5C; color:#fff; font-size: 12px; font-weight:700; white-space:nowrap; border:1.5px solid #fff; }
 .mp-canvas.near .mp-pin i { display:none; }
 .mp-canvas.near .mp-pin b { display:block; }
 .mp-pin.off { opacity:.25; }
@@ -72,3 +72,8 @@
 @media (max-width:760px) { .mp-bar { padding:10px 12px; gap:8px; min-height:0; } .mp-bar .wordmark { display:none; } }
 .leaflet-container .leaflet-control-attribution { background:rgba(255,255,255,.88); color:var(--ink); }
 .leaflet-container .leaflet-control-attribution a { color:var(--teal); }
+/* Phones: the map and homes fill the screen, and the notice follows just below them */
+@media (max-width:760px) {
+  .mp-page { height:auto; min-height:100dvh; overflow:visible; }
+  .mp-map { flex:none; height:calc(100vh - 384px); height:calc(100dvh - 384px); min-height:260px; }
+}

@@ -37,27 +37,18 @@
 .listing-card { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
 .listing-card .card-photo { border-radius: 12px; }
 .listing-card:hover .card-street { text-decoration: underline; text-underline-offset: 3px; }
-.card-body { padding: 14px 0 0; min-width: 0; }
-.card-price { font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -.01em; }
-.card-street { margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.card-type { font-size: 15px; color: var(--text-2); white-space: nowrap; }
-.card-specs { display: flex; gap: 0 18px; margin-top: 8px; font-size: 15px; line-height: 1.5; white-space: nowrap; overflow: hidden; }
-.card-specs b { font-weight: 600; }
-.card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.card-mo { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--text-2); }
+.card-body { padding: 12px 0 0; min-width: 0; }
+.card-price { font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.15; }
+.card-street, .card-office { color: var(--text-2); overflow-wrap: anywhere; }
+/* Brokerage must match the other details in font and size: PropTx IDX agreement 6.3(c) */
+.card-specs, .card-street, .card-office { font-size: 13px; line-height: 1.55; }
+.badge-type { position: absolute; top: 40px; left: 10px; padding: 3px 9px; border-radius: 6px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; }
+.card-specs { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 6px; font-weight: 700; }
+.card-mo { font-family: var(--sans); font-size: 15px; font-weight: 400; }
 /* Small button beside the price, with a full 44px touch area */
-.card-foot .available-btn { position: relative; flex-shrink: 0; width: auto; min-height: 34px; padding: 0 12px; gap: 6px; font-size: 15px; border-radius: 17px; }
-.card-foot .available-btn::after { content: ""; position: absolute; inset: -6px; }
-.card-foot .available-btn .ti { font-size: 17px; }
-.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0 0; }
-/* PropTx IDX agreement 6.3(c): brokerage on every thumbnail, same font and size as the other details */
-.card-office { min-width: 0; font-size: 15px; line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
 .listing-card--list { flex-direction: row; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .listing-card--list .card-photo { width: 270px; height: 180px; }
 .listing-card--list .card-body { flex: 1; padding: 0 0 0 20px; }
-.listing-card--list .card-top { justify-content: flex-start; gap: 20px; }
-.listing-card--list .card-foot { flex-direction: column; justify-content: space-between; align-items: flex-end; max-width: 260px; }
-.listing-card--list .card-office { max-width: 100%; order: 2; }
 
 /* ── WhatsApp button: gold for the main action, outline on cards ── */
 .available-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 20px; border-radius: 10px; border: 1.5px solid var(--gold); background: var(--gold); color: var(--ink); font-size: 16px; font-weight: 700; white-space: nowrap; }
@@ -114,10 +105,7 @@
   .listing-card--list .card-photo { width: 36%; height: 112px; }
   .listing-card--list .badge-days, .listing-card--list .badge-count { display: none; }
   .listing-card--list .card-body { padding-left: 12px; }
-  .listing-card--list .card-top { flex-wrap: wrap; gap: 0 10px; }
   .listing-card--list .card-specs { flex-wrap: wrap; }
-  .listing-card--list .card-foot { flex: 0 0 100%; min-width: 0; max-width: none; flex-direction: row; align-items: center; }
-  .listing-card--list .card-office { order: 0; }
   .vow-modal { padding: 24px 20px; }
 }
 @media (max-width: 480px) { .sort-word { display: none; } .view-btn { width: 40px; } }
@@ -127,7 +115,7 @@
 .listings-count strong { font-weight: inherit; }
 .rail-address { font-size: 16px; font-weight: 600; line-height: 1.4; margin-bottom: 16px; }
 .rail-address span { display: block; font-size: 15px; font-weight: 400; color: var(--text-2); }
-/* Narrow cards keep only the WhatsApp symbol beside the price */
-.listing-card { container-type: inline-size; }
-.listing-card--list { container-type: normal; }
-@container (max-width: 300px) { .card-foot .available-btn { width: 40px; min-height: 40px; padding: 0; border-radius: 20px; font-size: 0; gap: 0; } }
+@media (max-width: 640px) {
+  .listing-card--list .card-photo { height: 126px; }
+  .listing-card--list .badge-type { top: 38px; }
+}

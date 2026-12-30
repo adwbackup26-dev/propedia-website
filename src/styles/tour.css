@@ -70,3 +70,13 @@
 .shared-gone { display: grid; align-content: center; gap: 4px; min-height: 160px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--cream); font-size: 15px; line-height: 1.45; }
 .shared-gone strong { font-family: var(--serif); font-size: 22px; }
 @media (max-width: 768px) { .shared-top { align-items: flex-start; flex-direction: column; } .shared-top h1 { font-size: 26px; } }
+
+.tour-form { display: flex; flex-direction: column; min-height: 0; }
+.tour-field input[aria-invalid=true] { border-color: var(--red); }
+.tour-error { margin-top: 5px; font-size: 13px; font-weight: 500; color: var(--red); }
+.tour-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: var(--text-2); cursor: pointer; }
+.tour-agree input { width: 20px; height: 20px; margin-top: 1px; flex-shrink: 0; accent-color: var(--teal); }
+.tour-small { font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.tour-small a { color: var(--teal); }
+.tour-check { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.tour-done { padding: 18px 22px 24px; font-size: 16px; line-height: 1.55; gap: 14px; }

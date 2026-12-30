@@ -14,3 +14,6 @@ dist/
 # ── OS junk ───────────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+
+# Made by the build from the qna folder
+public/qna/

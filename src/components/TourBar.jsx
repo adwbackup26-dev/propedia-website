@@ -68,7 +68,7 @@ export function TourSheet({ homes, onRemove, onClose }) {
             {homes.map(l => (
               <li key={l.ListingKey}>
                 <Photo listingKey={l.ListingKey} style={{ width: 68, height: 50, borderRadius:10, flexShrink: 0 }}/>
-                <span><strong>{priceText(l)}</strong>{formatAddress(l)}</span>
+                <span><strong>{priceText(l)}</strong>{formatAddress(l)}{l.ListOfficeName && <em>{l.ListOfficeName}</em>}</span>
                 <button onClick={() => onRemove(l)} aria-label={`Remove ${formatAddress(l)}`}>×</button>
               </li>
             ))}

@@ -59,7 +59,6 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
   const street     = comma > 0 ? address.slice(0, comma) : address;
   const cityLine   = comma > 0 ? address.slice(comma + 2) : formatCityLine(listing);
   const city       = cityLine.split(', ')[0];   // province and postal code are on the listing page
-  const sizeText   = (listing.LivingAreaRange || '').replace(/\d{4,}/g, n => Number(n).toLocaleString('en-CA')).replace('-', '–');
   const dom        = daysListed(listing);
   const subType    = propertyTypeLabel(listing.PropertySubType);
   const isLease    = listing.TransactionType === 'For Lease';
@@ -157,13 +156,13 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
           {[
             listing.BedroomsTotal > 0 && [listing.BedroomsTotal, 'bed'],
             listing.BathroomsTotalInteger > 0 && [listing.BathroomsTotalInteger, 'bath'],
-            sizeText && [sizeText, 'sq ft'],
+            listing.LivingAreaRange && [listing.LivingAreaRange, 'sq ft'],
           ].filter(Boolean).map(([n, unit]) => <span key={unit}><b>{n}</b> {unit}</span>)}
         </p>
         <p className="card-street">{street}{city && `, ${city}`}</p>
       </div>
 
-      {/* ── Listing brokerage must stay visible. MLS® number is on the listing page. ── */}
+      {/* ── Required: PropTx IDX agreement 6.3(c), brokerage on every thumbnail, same size as other details. ── */}
       <footer className="card-foot">
         <span className="card-office">
           {listing.ListAgentFullName

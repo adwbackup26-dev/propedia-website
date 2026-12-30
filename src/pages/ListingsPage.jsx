@@ -256,11 +256,9 @@ export default function ListingsPage() {
   const searchWrapRef  = useRef(null);
   const staticSuggestions  = suggestPlaces(search);
   const addressResults     = useAddressSearch(search);
-  // Merge: address results first when query looks specific, static suggestions after (deduped by label)
-  const addressLabels = new Set(addressResults.map(r => r.label));
+  // "6100 Mont…" is an address, so show matching homes first. Otherwise places come first.
   const suggestions = [
-    ...addressResults,
-    ...staticSuggestions.filter(s => !addressLabels.has(s.label)),
+    ...(/^\s*#?\d/.test(search) ? [...addressResults, ...staticSuggestions] : [...staticSuggestions, ...addressResults]),
   ].slice(0, 14);
 
   const commitSuggestion = useCallback(s => {

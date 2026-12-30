@@ -54,10 +54,12 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
   const price      = listing.ListPrice;
   const address    = formatAddress(listing);
-  // "12 Test Cres, Milton, ON L9T 1A1" is shown on two lines, so the city appears once
+  // "12 Test Cres, Milton, ON L9T 1A1" is split so the card can show street and city only
   const comma      = address.indexOf(', ');
   const street     = comma > 0 ? address.slice(0, comma) : address;
   const cityLine   = comma > 0 ? address.slice(comma + 2) : formatCityLine(listing);
+  const city       = cityLine.split(', ')[0];   // province and postal code are on the listing page
+  const sizeText   = (listing.LivingAreaRange || '').replace(/\d{4,}/g, n => Number(n).toLocaleString('en-CA')).replace('-', '–');
   const dom        = daysListed(listing);
   const subType    = propertyTypeLabel(listing.PropertySubType);
   const isLease    = listing.TransactionType === 'For Lease';
@@ -145,33 +147,30 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
         <SelectButton on={!!isSaved} onToggle={() => onSave?.(listing)} address={address}/>
       </div>
 
-      {/* ── Card body ─────────────────────────────────────────────────── */}
+      {/* ── Card body: price, size, place. One idea per line. ──────────── */}
       <div className="card-body">
         <div className="card-top">
           <div className="card-price">{formatPrice(price)}{isLease && <span className="card-mo">/mo</span>}</div>
-          <AvailableButton listing={listing} quiet/>
+          <span className="card-type">{subType}</span>
         </div>
-        <p className="card-street">{street}<span className="card-city">, {cityLine}</span></p>
         <p className="card-specs">
           {[
-            listing.BedroomsTotal > 0 && `${listing.BedroomsTotal} bed`,
-            listing.BathroomsTotalInteger > 0 && `${listing.BathroomsTotalInteger} bath`,
-            listing.LivingAreaRange && `${listing.LivingAreaRange} sq ft`,
-            subType,
-          ].filter(Boolean).map(t => <span key={t}>{t}</span>)}
+            listing.BedroomsTotal > 0 && [listing.BedroomsTotal, 'bed'],
+            listing.BathroomsTotalInteger > 0 && [listing.BathroomsTotalInteger, 'bath'],
+            sizeText && [sizeText, 'sq ft'],
+          ].filter(Boolean).map(([n, unit]) => <span key={unit}><b>{n}</b> {unit}</span>)}
         </p>
+        <p className="card-street">{street}{city && `, ${city}`}</p>
       </div>
 
-      {/* ── Compliance ─────────────────────────────────────────────────── */}
+      {/* ── Listing brokerage must stay visible. MLS® number is on the listing page. ── */}
       <footer className="card-foot">
-        <span style={{ fontSize:13, color:'var(--text-4)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0, paddingRight:10 }}>
+        <span className="card-office">
           {listing.ListAgentFullName
             ? `${listing.ListAgentFullName} · ${listing.ListOfficeName || ''}`
             : listing.ListOfficeName || ''}
         </span>
-        <span style={{ fontSize:13, color:'var(--text-4)', flexShrink:0 }}>
-          MLS® {listing.ListingId || listing.ListingKey}
-        </span>
+        <AvailableButton listing={listing} quiet/>
       </footer>
     </article>
   );

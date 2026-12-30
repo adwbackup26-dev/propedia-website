@@ -10,12 +10,21 @@
     { "source": "/listing/:key", "destination": "/api/page?key=:key" },
     { "source": "/h/:code", "destination": "/api/page?list=:code" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/instantflow", "destination": "/instantflow.html" },
+    { "source": "/instantflow/(.*)", "destination": "/instantflow.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
       "source": "/api/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+    },
+    {
+      "source": "/instantflow(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
     },
     {
       "source": "/(.*)",

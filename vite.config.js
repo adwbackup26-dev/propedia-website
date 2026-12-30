@@ -6,6 +6,8 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    // Two separate pages: the public site, and InstantFlow (private)
+    rollupOptions: { input: { main: 'index.html', instantflow: 'instantflow.html' } },
   },
   // In dev, proxy /api/* to Vercel CLI dev server
   server: {

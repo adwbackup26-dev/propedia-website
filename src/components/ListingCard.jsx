@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AvailableButton from './AvailableButton.jsx';
+import SelectButton from './SelectButton.jsx';
 import { formatPrice, formatAddress, formatCityLine, daysListed,
          propertyTypeLabel } from '../utils/format.js';
 
@@ -72,7 +73,6 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
   }, [photoCount]);
 
   const handleCard = useCallback(() => navigate(`/listing/${listing.ListingKey}`), [navigate, listing.ListingKey]);
-  const handleSave = useCallback(e => { e.stopPropagation(); onSave?.(listing); }, [onSave, listing]);
 
   // Touch / swipe support
   const touchX = useRef(null);
@@ -89,7 +89,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
   return (
     <article
-      className={`listing-card${listView ? ' listing-card--list' : ''}`}
+      className={`listing-card${listView ? ' listing-card--list' : ''}${isSaved ? ' is-picked' : ''}`}
       onClick={handleCard}
       role="button" tabIndex={0}
       onKeyDown={e => e.key === 'Enter' && handleCard()}
@@ -130,7 +130,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
         {/* DOM badge */}
         {dom !== null && dom !== undefined && (
-          <span className="badge-days" style={{ position:'absolute', top:14, right:52, fontSize:12, fontWeight:600, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
+          <span className="badge-days" style={{ position:'absolute', bottom:10, left:10, fontSize:12, fontWeight:600, padding:'3px 7px', borderRadius:4, background:'rgba(0,0,0,.55)', color:'rgba(255,255,255,.85)' }}>
             {dom === 0 ? 'New' : `${dom} day${dom === 1 ? '' : 's'}`}
           </span>
         )}
@@ -142,12 +142,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
           </span>
         )}
 
-        {/* Save to Compare */}
-        <button onClick={handleSave}
-          style={{ position:'absolute', top:8, right:8, width:36, height:36, borderRadius:'50%', border:'none', background: isSaved ? 'var(--teal)' : '#fff', color: isSaved ? '#fff' : 'var(--teal)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .15s' }}
-          title={isSaved ? 'Remove from compare' : 'Save to compare'} aria-label={isSaved ? 'Remove' : 'Save to compare'} aria-pressed={isSaved}>
-          <i className={`ti ${isSaved ? 'ti-check' : 'ti-plus'}`} style={{ fontSize:12 }} aria-hidden="true"/>
-        </button>
+        <SelectButton on={!!isSaved} onToggle={() => onSave?.(listing)} address={address}/>
       </div>
 
       {/* ── Card body ─────────────────────────────────────────────────── */}

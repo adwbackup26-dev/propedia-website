@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { daysBetween, fullDate, iso, money, readBackup, toCsv } from './logic.js';
-import { leave, listCopies, useStore } from './store.jsx';
+import { disconnect, leave, listConnections, listCopies, useStore } from './store.jsx';
 import { Field, Header } from './ui.jsx';
 
 function download(name, text, type) {
@@ -39,7 +39,20 @@ export default function SettingsPage() {
           {!copies && <button className="btn line" onClick={() => listCopies().then(setCopies, () => setMsg('Could not load the daily copies.'))}>Show daily copies</button>}</div>
         {copies && (copies.length ? <ul className="list">{copies.map(c => <li key={c.day} className="old"><span>{fullDate(c.day)}<small>{n(c.leads, 'lead', 'leads')}, {n(c.events, 'calendar item', 'calendar items')}</small></span><button className="textlink" onClick={() => download(`instantflow-backup-${c.day}.json`, c.text, 'application/json')}>Download</button></li>)}</ul> : <p className="quiet">No daily copies yet.</p>)}</section>
       <section><h2>Deleted in the last 30 days</h2>{s.deleted.length ? <ul className="list">{s.deleted.map(x => <li key={x.id} className="old"><span>{x.name || x.title}<small>{x.kind === 'leads' ? 'Lead' : 'Calendar'}, {Math.max(0, 30 - daysBetween(iso(new Date(x.deletedAt)), s.today))} days left</small></span><button className="textlink" onClick={() => { s.restore(x.kind, x.id); s.say(`${x.name || x.title} is back.`); }}>Restore</button></li>)}</ul> : <p className="quiet">Nothing deleted.</p>}</section>
+      <Claude />
       <section><button className="btn line" onClick={leave}>Sign out</button></section>
     </main>
   </>;
+}
+
+const ADDRESS = 'https://propedia.ca/instantflow/mcp';
+function Claude() {
+  const s = useStore(), [list, setList] = useState(null), [sure, setSure] = useState('');
+  const load = () => listConnections().then(setList, () => setList([]));
+  useEffect(() => { load(); }, []);
+  const copy = () => navigator.clipboard.writeText(ADDRESS).then(() => s.say('Address copied.'), () => s.say('Could not copy. Press and hold the address instead.'));
+  async function stop(id) { try { await disconnect(id); s.say('Claude is disconnected.'); } catch { s.say('Could not disconnect. Check your internet and try again.'); } setSure(''); load(); }
+  return <section><h2>Claude and Claude Duet</h2><p>Tell Claude what to add or change here. In Claude, open the connectors page, add a custom connector, and paste this address:</p>
+    <p className="addr">{ADDRESS}</p><div className="btns"><button className="btn line" onClick={copy}>Copy address</button><a className="btn line" href="https://claude.ai/customize/connectors" target="_blank" rel="noreferrer">Open Claude connectors</a></div>
+    {list?.length > 0 && <ul className="list">{list.map(c => <li key={c.id} className="old"><span>Connected<small>Since {fullDate(iso(new Date(c.createdAt)))}{c.lastUsed && `, last used ${fullDate(iso(new Date(c.lastUsed)))}`}</small></span>{sure === c.id ? <button className="btn line red" onClick={() => stop(c.id)}>Yes, disconnect</button> : <button className="textlink red" onClick={() => setSure(c.id)}>Disconnect</button>}</li>)}</ul>}</section>;
 }

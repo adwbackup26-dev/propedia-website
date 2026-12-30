@@ -10,6 +10,11 @@
     { "source": "/listing/:key", "destination": "/api/page?key=:key" },
     { "source": "/h/:code", "destination": "/api/page?list=:code" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/instantflow/mcp", "destination": "/api/flow?part=mcp" },
+    { "source": "/instantflow/oauth/:part(register|token|approve)", "destination": "/api/flow?part=:part" },
+    { "source": "/.well-known/oauth-protected-resource/:rest*", "destination": "/api/flow?part=resource" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/api/flow?part=resource" },
+    { "source": "/.well-known/oauth-authorization-server", "destination": "/api/flow?part=server" },
     { "source": "/instantflow", "destination": "/instantflow.html" },
     { "source": "/instantflow/(.*)", "destination": "/instantflow.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }

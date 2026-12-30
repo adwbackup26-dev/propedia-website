@@ -34,6 +34,7 @@ export async function signIn() {
   return signInWithPopup(auth, p);
 }
 export const leave = () => signOut(auth);
+export const idToken = () => auth.currentUser.getIdToken(true);
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -147,6 +148,10 @@ export function StoreProvider({ children }) {
 
   return <Ctx.Provider value={{ ...value, today, clock, error, clearError: () => setError(''), unsaved, toast, say, hideToast: () => setToast(null) }}>{children}</Ctx.Provider>;
 }
+
+/** Where Claude is connected. Removing one stops it at once. */
+export const listConnections = async () => (await getDocs(col('connections'))).docs.map(d => ({ ...d.data(), id: d.id })).filter(c => c.turn > 0).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+export const disconnect = id => deleteDoc(ref('connections', id));
 
 /** The daily copies kept in the database, newest first */
 export async function listCopies() {

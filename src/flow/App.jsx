@@ -8,12 +8,14 @@ import { LeadPage, LeadsPage } from './Leads.jsx';
 import CalendarPage from './Calendar.jsx';
 import HabitsPage from './Habits.jsx';
 import SettingsPage from './Settings.jsx';
+import Connect from './Connect.jsx';
 
 export default function App() {
   const user = useUser();
   if (user === undefined) return <p className="gate">Opening InstantFlow…</p>;
   if (!user) return <Gate />;
   if (user.email !== OWNER || !user.emailVerified) return <Gate wrong={user.email} />;
+  if (window.location.pathname === '/instantflow/connect') return <Connect user={user} />;
   return <StoreProvider><SheetHost><Shell /></SheetHost></StoreProvider>;
 }
 

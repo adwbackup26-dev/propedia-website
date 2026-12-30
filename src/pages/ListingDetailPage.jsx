@@ -11,8 +11,11 @@ import Signal from '../components/Signal.jsx';
 import { TourSheet } from '../components/TourBar.jsx';
 import PriceSqFt from '../components/PriceSqFt.jsx';
 import { useCompare, getVOWSession } from '../hooks/useListings.js';
+import { MonthlyLine, MonthlyCalculator } from '../components/MonthlyCost.jsx';
+import { monthlyCost, range } from '../utils/monthly.js';
+import '../styles/monthly.css';
 import ListingNotice from '../components/ListingNotice.jsx';
-import { formatPrice, formatAddress, propertyTypeLabel, mortgagePayment } from '../utils/format.js';
+import { formatPrice, formatAddress, propertyTypeLabel } from '../utils/format.js';
 import '../styles/listings.css';
 
 let _mapboxToken = null;
@@ -24,70 +27,8 @@ async function getMapboxToken() {
 
 const card = { borderTop:'1px solid var(--line)', padding:'28px 0' };
 const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:16 };
-const fmtM = n => '$' + Math.round(n).toLocaleString() + '/mo';
 const fmt  = p => '$' + Math.round(p).toLocaleString('en-CA');
 const BG   = ['#F7F1E6'];
-
-// Monthly cost calculator. Every figure comes from the visitor: we don't suggest a
-// rate, rental income or running costs, because those vary by buyer and by home.
-function Calculator({ price }) {
-  const minDown = Math.ceil(price < 500000 ? price*0.05 : price < 1500000 ? 25000+(price-500000)*0.10 : price*0.20);
-  const [down,  setDown]  = useState(String(Math.round(price*0.20)));
-  const [rate,  setRate]  = useState('');
-  const [amort, setAmort] = useState(25);
-  const [costs, setCosts] = useState({ tax:'', ins:'', fees:'', util:'' });
-  const num = v => Math.max(0, parseFloat(v) || 0);
-  const downAmt  = Math.min(num(down), price);
-  const downPct  = price ? downAmt/price*100 : 0;
-  const r        = num(rate);
-  const rateOk   = r > 0 && r <= 25;
-  const mortgage = downAmt >= price ? 0 : rateOk ? mortgagePayment(price-downAmt, r, amort) : null;
-  const extras   = Object.values(costs).reduce((s,v)=>s+num(v), 0);
-  const tooLow   = downAmt < minDown;
-  const inp = { width:'100%', height:44, boxSizing:'border-box', background:'#fff', border:'1px solid var(--border-md)', borderRadius:10, padding:'0 12px', fontSize:16, color:'var(--ink)', fontFamily:'inherit' };
-  const lbl = { fontSize:15, color:'var(--text-2)', display:'block', marginBottom:5 };
-  const field = (id, label, value, set, ph) => (
-    <div key={id}><label htmlFor={id} style={lbl}>{label}</label>
-      <input id={id} type="number" inputMode="decimal" min="0" value={value} placeholder={ph} onChange={e=>set(e.target.value)} style={inp}/></div>
-  );
-  return (
-    <div style={card}>
-      <h2 style={sh}>Monthly cost calculator</h2>
-      <div style={{ display:'flex', gap:6, marginBottom:12, flexWrap:'wrap' }}>
-        {[5,10,15,20,25].map(p => { const on = Math.abs(downPct-p) < 0.05; return (
-          <button key={p} type="button" onClick={()=>setDown(String(Math.round(price*p/100)))} aria-pressed={on} aria-label={`${p}% down`} style={{ flex:'1 0 52px', minHeight:40, border:`1.5px solid ${on?'#0F4C5C':'var(--line)'}`, borderRadius:20, fontSize:15, fontWeight:600, cursor:'pointer', fontFamily:'inherit', background:on?'#0F4C5C':'transparent', color:on?'#fff':'var(--text-2)' }}>{p}%</button>
-        ); })}
-      </div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))', gap:12 }}>
-        {field('calc-down', `Down payment ($), ${downPct.toFixed(1)}%`, down, setDown)}
-        {field('calc-rate', 'Your mortgage rate (%)', rate, setRate, 'From your lender')}
-        <div><label htmlFor="calc-amort" style={lbl}>Amortization</label>
-          <select id="calc-amort" value={amort} onChange={e=>setAmort(+e.target.value)} style={inp}>
-            {[15,20,25,30].map(y=><option key={y} value={y}>{y} years</option>)}
-          </select></div>
-      </div>
-      {tooLow && <p style={{ fontSize:15, color:'#14213D', margin:'10px 0 0', lineHeight:1.5 }}>The usual minimum down payment on a {fmt(price)} home is {fmt(minDown)} ({(minDown/price*100).toFixed(1)}%). Please confirm with your lender.</p>}
-      <p style={{ ...lbl, margin:'16px 0 8px' }}>Other monthly costs, if you know them (optional)</p>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))', gap:12 }}>
-        {[['tax','Property tax ($)'],['ins','Home insurance ($)'],['fees','Condo fees or upkeep ($)'],['util','Utilities ($)']].map(([k,l]) =>
-          field(`calc-${k}`, l, costs[k], v=>setCosts(c=>({ ...c, [k]:v }))))}
-      </div>
-      <div style={{ borderTop:'1px solid var(--line)', marginTop:16, paddingTop:14 }} aria-live="polite">
-        {mortgage == null
-          ? <p style={{ fontSize:15, color:'var(--text-2)', margin:0 }}>Enter your mortgage rate to see the monthly cost.</p>
-          : <>
-              <div style={{ display:'flex', justifyContent:'space-between', fontSize:15, color:'var(--text-2)', marginBottom:6 }}><span>Mortgage payment</span><span>{fmtM(mortgage)}</span></div>
-              {extras > 0 && <div style={{ display:'flex', justifyContent:'space-between', fontSize:15, color:'var(--text-2)', marginBottom:6 }}><span>Other costs you entered</span><span>{fmtM(extras)}</span></div>}
-              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', fontWeight:600 }}><span style={{ fontSize:15 }}>Monthly cost</span><span style={{ fontSize:22 }}>{fmtM(mortgage+extras)}</span></div>
-            </>}
-      </div>
-      <p style={{ fontSize:15, color:'var(--text-2)', margin:'12px 0 0', lineHeight:1.6 }}>
-        Based only on the numbers you enter. Assumes a fixed rate compounded twice a year. {downPct < 20 ? 'With less than 20% down, mortgage default insurance is usually added and is not included here. ' : ''}Not financial advice.
-      </p>
-    </div>
-  );
-}
-
 
 function PropertyMap({ listing }) {
   const lat=listing.Latitude, lng=listing.Longitude;
@@ -234,6 +175,7 @@ export default function ListingDetailPage() {
   const saved   = isSaved(listing.ListingKey);
   const isLease = listing.TransactionType === 'For Lease';
   const isSold  = listing.StandardStatus === 'Closed';
+  const monthly = !isSold && !isLease ? monthlyCost(listing) : null;
   const closedLabel = isLease ? 'Leased' : 'Sold';
   const currentPhoto = photos[photoIdx]?.large || photos[photoIdx]?.url || null;
   const photoCount   = photos.length;
@@ -281,7 +223,7 @@ export default function ListingDetailPage() {
           <div style={{ fontSize:16, fontWeight:600 }}>
             {isSold ? <span style={{ color:'#B42318' }}>{closedLabel}</span> : fmt(listing.ListPrice)}
           </div>
-          <div style={{ fontSize:15, color:'var(--text-2)' }}>{listing.BedroomsTotal}bd · {listing.BathroomsTotalInteger}ba</div>
+          <div style={{ fontSize:13, color:'var(--text-2)' }}>{monthly ? `${range(monthly.total)}/mo` : `${listing.BedroomsTotal} bed, ${listing.BathroomsTotalInteger} bath`}</div>
         </div>
         {!isSold && <AvailableButton listing={listing}/>}
       </div>
@@ -340,6 +282,7 @@ export default function ListingDetailPage() {
                 <>
                   <div className="serif" style={{ fontSize:34, marginBottom:4 }}>{fmt(listing.ListPrice)}{isLease && <span style={{ fontSize:15, fontFamily:'var(--sans)', fontWeight:400 }}>/month</span>}</div>
                   <h1 className="rail-address">{address.split(', ')[0]}<span>{address.split(', ').slice(1).join(', ')}</span></h1>
+                  {!isLease && <MonthlyLine listing={listing}/>}
                   <AvailableButton listing={listing}/>
                 </>
               )}
@@ -367,9 +310,9 @@ export default function ListingDetailPage() {
               <p style={{ fontSize:15, color:'var(--text-2)' }}>Listed by <strong style={{ color:'var(--ink)' }}>{listing.ListOfficeName||'—'}</strong> · MLS® {listing.ListingId||listing.ListingKey}</p>
             </div>
 
+            {!isSold&&!isLease&&listing.ListPrice>0&&<MonthlyCalculator key={listing.ListingKey} listing={listing}/>}
             {!isSold && <Signal listing={listing}/>}
             {!isSold&&!isLease&&<PriceSqFt listing={listing}/>}
-            {!isSold&&!isLease&&listing.ListPrice>0&&<Calculator key={listing.ListingKey} price={listing.ListPrice}/>}
             <PropertyMap listing={listing}/>
           </div>
         </div>

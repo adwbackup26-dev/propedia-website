@@ -98,7 +98,7 @@ export default function ComparePage() {
                         <th scope="col" key={k}>
                           <div className="cmp-home">
                             <button className="cmp-x" onClick={() => remove(k)} aria-label={`Remove ${l ? formatAddress(l) : k}`}>×</button>
-                            <Photo listingKey={k} alt="" style={{ width: '100%', height: 130, borderRadius: 8 }}/>
+                            <Photo listingKey={k} alt="" style={{ width: '100%', height: 130, borderRadius:10 }}/>
                             {l === undefined ? <p className="cmp-dim">Loading…</p> : l === null ? <p className="cmp-dim">This home ({k}) is no longer available.</p> : (
                               <>
                                 <p className="cmp-price">{price(l)}</p>

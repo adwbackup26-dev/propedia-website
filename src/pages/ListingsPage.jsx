@@ -133,7 +133,7 @@ function SortDropdown({ current, onChange }) {
         <div style={{
           position:'absolute', top:'calc(100% + 4px)', right:0, zIndex:400,
           background:'#fff', border:'1px solid var(--line)',
-          borderRadius:8, boxShadow:'0 8px 24px rgba(20,33,61,.18)',
+          borderRadius:10, boxShadow:'0 8px 24px rgba(20,33,61,.18)',
           minWidth:200, overflow:'hidden',
         }}>
           {SORT_OPTIONS.map((o, i) => {
@@ -304,11 +304,11 @@ export default function ListingsPage() {
           {acOpen && search.length >= 2 && (
             <div style={{
               position:'absolute', top:'calc(100% + 4px)', left:0, minWidth:'100%', maxWidth:'calc(100vw - 28px)', zIndex:500,
-              background:'#fff', border:'1px solid var(--line)', borderRadius:8,
+              background:'#fff', border:'1px solid var(--line)', borderRadius:10,
               boxShadow:'0 8px 24px rgba(20,33,61,.18)', overflow:'hidden',
             }}>
               {suggestions.length === 0 ? (
-                <div style={{ padding:'10px 14px', fontSize:12, color:'var(--text-2)' }}>No suggestions</div>
+                <div style={{ padding:'10px 14px', fontSize:13, color:'var(--text-2)' }}>No suggestions</div>
               ) : suggestions.map((s, i) => {
                 const isListing = s.type === 'listing';
                 const isActive  = i === acIdx;
@@ -327,17 +327,17 @@ export default function ListingsPage() {
                     }}
                   >
                     <i className={`ti ${TYPE_ICON[s.type] || 'ti-map-pin'}`}
-                       style={{ fontSize:12, color: isActive ? '#0F4C5C' : isListing ? 'var(--cream)' : 'var(--cream)', flexShrink:0, width:14, textAlign:'center' }}/>
+                       style={{ fontSize:13, color: isActive ? '#0F4C5C' : isListing ? 'var(--cream)' : 'var(--cream)', flexShrink:0, width:14, textAlign:'center' }}/>
                     <span style={{ flex:1, minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                       {s.label}
-                      {!isListing && s.city ? <span style={{ color:'var(--text-2)', marginLeft:4, fontSize:12 }}>· {s.city}</span> : null}
+                      {!isListing && s.city ? <span style={{ color:'var(--text-2)', marginLeft:4, fontSize:13 }}>· {s.city}</span> : null}
                     </span>
                     {isListing ? (
-                      <span style={{ fontSize:12, fontWeight:600, padding:'2px 6px', borderRadius:3, background: 'var(--cream)', color: statusColor, flexShrink:0 }}>
+                      <span style={{ fontSize:13, fontWeight:600, padding:'2px 6px', borderRadius:6, background: 'var(--cream)', color: statusColor, flexShrink:0 }}>
                         {s.status}
                       </span>
                     ) : (
-                      <span style={{ fontSize:12, color:'var(--text-2)', flexShrink:0 }}>{s.display}</span>
+                      <span style={{ fontSize:13, color:'var(--text-2)', flexShrink:0 }}>{s.display}</span>
                     )}
                   </div>
                 );
@@ -368,7 +368,7 @@ export default function ListingsPage() {
           <div className="listings-toolbar">
             <h1 className="listings-count">
               {loading ? 'Searching…'
-                : error   ? <span style={{ color:'var(--red)' }}>Error loading listings</span>
+                : error   ? 'Homes could not load'
                 : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
               }
             </h1>
@@ -384,7 +384,7 @@ export default function ListingsPage() {
             </div>
           </div>
 
-          {tip && saved.length === 0 && (
+          {tip && saved.length === 0 && !loading && listings.length > 0 && (
             <div className="tour-tip">
               <p><strong>See several homes in one go.</strong> Tap Select on the homes you like, then book one tour.</p>
               <button onClick={hideTip} aria-label="Hide this tip">×</button>
@@ -395,8 +395,8 @@ export default function ListingsPage() {
           {error && !loading ? (
             <div className="listings-empty" role="alert">
               <i className="listings-empty__icon ti ti-alert-triangle" aria-hidden="true"/>
-              <h2>Something went wrong</h2><p>{error}</p>
-              <button className="reset-btn" onClick={handleReset}>Reset &amp; try again</button>
+              <h2>We can't reach the listings</h2><p>Please try again in a minute. Your search and filters are still here.</p>
+              <button className="reset-btn" onClick={() => applyWith({})}>Try again</button>
             </div>
           ) : (
             <div className={`listings-grid${viewMode==='list' ? ' listings-grid--list' : ''}`} aria-busy={loading} aria-live="polite">
@@ -406,8 +406,8 @@ export default function ListingsPage() {
                 ? (
                   <div className="listings-empty">
                     <i className="listings-empty__icon ti ti-search" aria-hidden="true"/>
-                    <h2>No listings found</h2>
-                    <p>Try widening your search or clearing all filters.</p>
+                    <h2>No homes match this search</h2>
+                    <p>Try fewer filters, a wider price range or a nearby area.</p>
                     <button className="reset-btn" onClick={handleReset}>Clear all filters</button>
                   </div>
                 )

@@ -171,7 +171,7 @@ export function readBackup(text, now = new Date().toISOString()) {
   const leads = (d.leads || []).filter(okId).map(l => (fresh ? l : oldLead(l, now)));
   const events = (d.events || []).filter(okId).map(e => (fresh ? e : oldEvent(e, now)));
   const { marks: inner, ...st } = d.streak || {};
-  return { leads, events, streak: Array.isArray(st.habits) ? st : null, marks: d.marks || inner || {}, settings: fresh ? d.settings || null : null };
+  return { leads, events, streak: Array.isArray(st.habits) ? st : null, marks: d.marks || inner || {}, settings: fresh ? d.settings || null : null, emails: fresh ? d.emails || null : null };
 }
 function oldLead(l, now) {
   const stage = l.status === 'closed' ? 'closed' : l.status === 'dead' ? 'lost' : 'contacted';

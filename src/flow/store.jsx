@@ -85,7 +85,7 @@ export function StoreProvider({ children }) {
       ready, live,
       leads: allLeads.filter(l => !l.deletedAt), events: allEvents.filter(e => !e.deletedAt),
       deleted: [...allLeads.map(x => ({ ...x, kind: 'leads' })), ...allEvents.map(x => ({ ...x, kind: 'events' }))].filter(x => x.deletedAt).sort((a, b) => b.deletedAt.localeCompare(a.deletedAt)),
-      streak: st, marks: Object.fromEntries(rows('marks').map(({ id, ...m }) => [id, m])), rates: { ...RATES, ...meta.settings?.rates },
+      streak: st, marks: Object.fromEntries(rows('marks').map(({ id, ...m }) => [id, m])), rates: { ...RATES, ...meta.settings?.rates }, mail: meta.emails || null,
       addLead(form) { const id = newId(); put('leads', id, { stage: 'new', log: [], ...form, createdAt: now(), updatedAt: now() }); return id; },
       saveLead: (id, patch, note) => put('leads', id, { ...patch, updatedAt: now(), ...(note ? { log: arrayUnion({ at: now(), text: note }) } : {}) }),
       addEvent(form) { const id = newId(); put('events', id, { type: 'task', scope: 'day', done: false, importance: 'normal', order: Date.now(), ...form, createdAt: now() }); return id; },
@@ -97,8 +97,9 @@ export function StoreProvider({ children }) {
       restore: (kind, id) => put(kind, id, { deletedAt: deleteField() }),
       mark: (day, habit, v) => put('marks', day, { [habit]: v || deleteField() }),
       saveStreak: patch => put('meta', 'streak', patch),
+      saveMail: patch => put('meta', 'emails', patch),
       saveRates: rates => put('meta', 'settings', { rates }),
-      snapshot: () => ({ app: 'instantflow-2', exportedAt: now(), leads: allLeads, events: allEvents, streak: st, marks: Object.fromEntries(rows('marks').map(({ id, ...m }) => [id, m])), settings: meta.settings || null }),
+      snapshot: () => ({ app: 'instantflow-2', exportedAt: now(), leads: allLeads, events: allEvents, streak: st, marks: Object.fromEntries(rows('marks').map(({ id, ...m }) => [id, m])), settings: meta.settings || null, emails: meta.emails || null }),
       /** Adds what is missing. Never changes or removes a record that is already here. */
       async importBackup(b) {
         const add = [];
@@ -118,6 +119,7 @@ export function StoreProvider({ children }) {
           add.push(['meta', 'streak', { habits: merged, shootDay: st?.shootDay ?? b.streak.shootDay ?? 0, weekShoot: { ...b.streak.weekShoot, ...st?.weekShoot } }]);
         }
         if (b.settings?.rates && !meta.settings) add.push(['meta', 'settings', { rates: b.settings.rates }]);
+        if (b.emails && !meta.emails) { const { id, ...e } = b.emails; add.push(['meta', 'emails', e]); }
         for (let i = 0; i < add.length; i += 400) {
           const batch = writeBatch(db);
           add.slice(i, i + 400).forEach(([n, id, d]) => batch.set(ref(n, id), JSON.parse(JSON.stringify(d)), { merge: true }));
@@ -147,6 +149,13 @@ export function StoreProvider({ children }) {
   }, [live, today]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <Ctx.Provider value={{ ...value, today, clock, error, clearError: () => setError(''), unsaved, toast, say, hideToast: () => setToast(null) }}>{children}</Ctx.Provider>;
+}
+
+/** Asks the server to send one email. Throws with a reason he can read. */
+export async function sendEmail(what) {
+  let r, d = {};
+  try { r = await fetch('/instantflow/mail', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...what, idToken: await idToken() }) }); d = await r.json(); } catch { /* handled below */ }
+  if (!r?.ok || !d.sent) throw new Error(d.error && r.status !== 404 ? (d.error === 'temporarily_unavailable' ? 'InstantFlow could not reach the database. Please try again.' : d.error) : 'Could not reach the server. Check your internet. If you are not sure it was sent, look at the history of the lead.');
 }
 
 /** Where Claude is connected. Removing one stops it at once. */

@@ -5,6 +5,7 @@ import { StoreProvider, leave, signIn, useStore, useUser } from './store.jsx';
 import { SheetHost } from './ui.jsx';
 import Today from './Today.jsx';
 import { LeadPage, LeadsPage } from './Leads.jsx';
+import { EmailsPage, PlanPage } from './Emails.jsx';
 import CalendarPage from './Calendar.jsx';
 import HabitsPage from './Habits.jsx';
 import SettingsPage from './Settings.jsx';
@@ -42,7 +43,7 @@ function Gate({ wrong }) {
   );
 }
 
-const TABS = [['/', 'Today'], ['/leads', 'Leads'], ['/calendar', 'Calendar'], ['/habits', 'Habits']];
+const TABS = [['/', 'Today'], ['/leads', 'Leads'], ['/calendar', 'Calendar'], ['/emails', 'Emails'], ['/habits', 'Habits']];
 function Shell() {
   const s = useStore();
   const { pathname } = useLocation();
@@ -65,6 +66,8 @@ function Shell() {
             <Route path="/leads" element={<LeadsPage />} />
             <Route path="/leads/:id" element={<LeadPage />} />
             <Route path="/calendar" element={<CalendarPage />} />
+            <Route path="/emails" element={<EmailsPage />} />
+            <Route path="/emails/:key" element={<PlanPage />} />
             <Route path="/habits" element={<HabitsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

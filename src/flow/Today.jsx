@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ago, dayItems, habitsOn, isActive, longDay, needsText, openShowings, shortDay, time12, typeName, whenText } from './logic.js';
+import { isDue } from './emails.js';
 import { useStore } from './store.jsx';
 import { AddButton, ContactButtons, Header, Icon, TaskRow, useSheet } from './ui.jsx';
 
@@ -17,6 +18,7 @@ export default function Today() {
   const plan = timed.filter(e => !askIds.has(e.id) && !e.cancelled);
   const todos = todo.filter(e => !askIds.has(e.id) && !e.cancelled);
   const habits = habitsOn(s.streak, s.marks, today, today), left = habits.filter(x => x.c === 'none').length;
+  const mails = s.leads.filter(l => isDue(l, today)).length;
   const empty = !s.leads.length && !s.events.length;
   return <>
     <Header title="Today" sub={longDay(today)}>
@@ -33,6 +35,7 @@ export default function Today() {
           <ContactButtons lead={l} />
           {l.asked && l.stage !== 'new' && <button className="textlink" onClick={() => s.saveLead(l.id, { asked: '' })}>I have replied</button>}
         </section>)}
+        {mails > 0 && <Link className="mailbar" to="/emails"><b>{mails === 1 ? '1 email is' : `${mails} emails are`} ready to send</b><span>Read and send</span></Link>}
         <section>
           <h2>Follow up today</h2>
           {due.length ? <ul className="list">{due.map(l => <li key={l.id} className="lead">

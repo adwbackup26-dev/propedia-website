@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { STAGES, TYPES, budgetText, commission, fullDate, iso, isActive, isRental, money, needsText, num, search, shortDay, sortLeads, stageName, time12, typeName, whenText } from './logic.js';
+import { MailBox } from './Emails.jsx';
 import { useStore } from './store.jsx';
 import { AddButton, ContactButtons, Header, Icon, Tag, useSheet } from './ui.jsx';
 
@@ -65,7 +66,7 @@ export function LeadPage() {
     if (k === 'closed') return show('close', { lead: l });
     s.saveLead(id, { stage: k, ...(l.asked && k !== 'new' ? { asked: '' } : {}) }, `Moved to ${stageName(k)}`);
   }
-  const need = [[l.type === 'sell' ? 'Asking price' : isRental(l) ? 'Monthly rent' : 'Budget', budgetText(l).replace(' a month', '')], ['Beds', l.beds], ['Baths', l.baths], [l.type === 'sell' || l.type === 'landlord' ? 'Property' : 'Areas', l.area], [l.type === 'sell' || l.type === 'landlord' ? 'Ready from' : 'Move-in', fullDate(l.moveDate)], ['Came from', l.source], ['Phone', l.phone], ['Email', l.email], ['Wants a reply by', l.replyBy], ['Marketing emails', l.emailOk && `Agreed ${fullDate(iso(new Date(l.emailOkAt)))}`]].filter(x => x[1]);
+  const need = [[l.type === 'sell' ? 'Asking price' : isRental(l) ? 'Monthly rent' : 'Budget', budgetText(l).replace(' a month', '')], ['Beds', l.beds], ['Baths', l.baths], [l.type === 'sell' || l.type === 'landlord' ? 'Property' : 'Areas', l.area], [l.type === 'sell' || l.type === 'landlord' ? 'Ready from' : 'Move-in', fullDate(l.moveDate)], ['Came from', l.source], ['Phone', l.phone], ['Email', l.email], ['Wants a reply by', l.replyBy]].filter(x => x[1]);
   return <>
     <Header title={l.name} sub={`${typeName(l.type)}, added ${fullDate(iso(new Date(l.createdAt || Date.now())))}`} back={['/leads', 'All leads']}>
       <button className="head__icon" aria-pressed={!!l.starred} aria-label="Star this lead" onClick={() => s.saveLead(id, { starred: !l.starred })}><Icon n="star" fill={l.starred} /></button><button className="head__btn" onClick={() => show('lead', { lead: l })}>Edit</button></Header>
@@ -86,6 +87,7 @@ export function LeadPage() {
       <div className="one__b">
         <section><div className="row"><h2>Showings and tasks</h2><button className="textlink" onClick={() => show('event', { preset: { type: 'showing', leadId: id, title: l.name, date: s.today } })}>Add showing</button></div>
           {visits.length ? <ul className="list">{visits.map(e => <li key={e.id} className="visit"><button onClick={() => show('event', { event: e })}><strong>{[shortDay(e.date), time12(e.time)].filter(Boolean).join(', ')}</strong><span>{e.type === 'showing' ? e.address || 'Address not set' : e.title}</span></button><span className="quiet">{e.cancelled ? 'Cancelled' : e.done ? 'Done' : ''}</span></li>)}</ul> : <p className="quiet">None yet.</p>}</section>
+        <MailBox lead={l} />
         <section><h2>History</h2>
           <form className="note" onSubmit={e => { e.preventDefault(); if (!note.trim()) return; s.saveLead(id, {}, note.trim()); setNote(''); }}><label className="field"><span>Add a note</span><input value={note} onChange={e => setNote(e.target.value)} /></label><button className="btn line">Add</button></form>
           {log.length > 0 && <ul className="log">{log.map((x, i) => <li key={i}><time>{shortDay(iso(new Date(x.at)))}</time><span>{x.text}</span></li>)}</ul>}</section>

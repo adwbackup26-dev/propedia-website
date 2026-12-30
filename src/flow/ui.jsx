@@ -25,7 +25,7 @@ export function SheetHost({ children }) {
   const [open, setOpen] = useState(null);
   const show = (kind, props = {}) => setOpen({ kind, props, key: Math.random() });
   const close = () => setOpen(null);
-  const K = open && { lead: LeadForm, event: EventForm, contact: AfterContact, next: NextForm, close: CloseForm }[open.kind];
+  const K = open && { consent: ConsentForm, lead: LeadForm, event: EventForm, contact: AfterContact, next: NextForm, close: CloseForm }[open.kind];
   return <SheetCtx.Provider value={show}>{children}{K && <K key={open.key} {...open.props} close={close} />}</SheetCtx.Provider>;
 }
 export function Sheet({ title, close, dirty, children, foot, onSubmit }) {
@@ -165,6 +165,29 @@ function CloseForm({ lead, close }) {
       <Field label="Address" wide><input value={v.closedAddress} onChange={e => set('closedAddress', typing(e))} /></Field>
     </Sheet>
   );
+}
+
+/** How and when someone agreed to emails: his proof under Canada's anti-spam law */
+const HOW = ['In person', 'On a call', 'By text or WhatsApp', 'By email', 'On a signed form'];
+function ConsentForm({ lead, close }) {
+  const s = useStore();
+  const [v, set, dirty] = useForm({ how: '', on: s.today, email: lead.email || '', note: '' });
+  const [err, setErr] = useState('');
+  function save() {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) return setErr('Please enter a valid email address.');
+    if (!v.how) return setErr('Please choose how they agreed.');
+    if (!v.on || v.on > s.today) return setErr('Please choose the day they agreed. It cannot be in the future.');
+    const how = `${v.how}${v.note.trim() ? `: ${v.note.trim()}` : ''}`;
+    s.saveLead(lead.id, { email: v.email.trim(), emailOk: true, emailOkAt: v.on === s.today ? new Date().toISOString() : `${v.on}T17:00:00.000Z`, emailOkHow: how }, `Agreed to emails. ${how}`);
+    s.say('Saved.'); close();
+  }
+  return <Sheet title={`${lead.name} agreed to emails`} close={close} dirty={dirty} onSubmit={save} foot={<>{err && <p className="err" role="alert">{err}</p>}<button className="btn gold wide">Save</button></>}>
+    <p className="field--w">Only save this if they clearly said yes to getting marketing emails from you. This is your proof.</p>
+    <Field label="Their email" wide><input type="email" inputMode="email" autoCapitalize="none" autoComplete="off" value={v.email} onChange={e => { set('email', typing(e)); setErr(''); }} /></Field>
+    <Field label="How they agreed"><select value={v.how} onChange={e => { set('how', typing(e)); setErr(''); }}><option value="">Choose</option>{HOW.map(h => <option key={h}>{h}</option>)}</select></Field>
+    <Field label="Day they agreed"><input type="date" max={s.today} value={v.on} onChange={e => { set('on', typing(e)); setErr(''); }} /></Field>
+    <Field label="Note" wide><input value={v.note} onChange={e => set('note', typing(e))} placeholder="At the showing on Main St" /></Field>
+  </Sheet>;
 }
 
 const WHAT = [['showing', 'Showing'], ['day', 'To-do'], ['week', 'This week'], ['month', 'This month']];

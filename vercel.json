@@ -12,6 +12,8 @@
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/instantflow/mcp", "destination": "/api/flow?part=mcp" },
     { "source": "/instantflow/oauth/:part(register|token|approve)", "destination": "/api/flow?part=:part" },
+    { "source": "/instantflow/mail", "destination": "/api/flow?part=mail" },
+    { "source": "/unsubscribe/:key", "destination": "/api/flow?part=unsubscribe&key=:key" },
     { "source": "/.well-known/oauth-protected-resource/:rest*", "destination": "/api/flow?part=resource" },
     { "source": "/.well-known/oauth-protected-resource", "destination": "/api/flow?part=resource" },
     { "source": "/.well-known/oauth-authorization-server", "destination": "/api/flow?part=server" },

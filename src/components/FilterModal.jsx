@@ -1,6 +1,7 @@
 // src/components/FilterModal.jsx — bottom-sheet filter modal for Propedia
 
 import React, { useState, useEffect, useRef } from 'react';
+import { EMPTY_PLACE, resolvePlace, suggestPlaces } from '../utils/places.js';
 
 export const PROP_TYPES = [
   { id: 'res-sale',  label: 'Buy',             sub: 'Residential Sale',   tx: 'For Sale',  pt: 'Residential' },
@@ -22,7 +23,7 @@ export const DEFAULT_MODAL = {
   baths:      '',
   parking:    '',
   structures: [],
-  city:       '',
+  place:      EMPTY_PLACE,
 };
 
 // ── style tokens ──────────────────────────────────────────────────────────────
@@ -51,7 +52,7 @@ const inp = {
 };
 
 // ── component ─────────────────────────────────────────────────────────────────
-export default function FilterModal({ isOpen, onClose, onApply, initialValues, citySuggestions = [] }) {
+export default function FilterModal({ isOpen, onClose, onApply, initialValues }) {
   const [local, setLocal] = useState(DEFAULT_MODAL);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchInput, setSearchInput] = useState('');
@@ -60,7 +61,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
   useEffect(() => {
     if (isOpen) {
       setLocal(initialValues ?? DEFAULT_MODAL);
-      setSearchInput(initialValues?.city || '');
+      setSearchInput(initialValues?.place?.label || '');
       setSearchOpen(false);
     }
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,45 +76,21 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
     return () => document.removeEventListener('click', handleClickOutside);
   }, [searchOpen]);
 
-  // Auto-apply search input as user types (debounced)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (searchInput.trim() && searchInput !== local.city) {
-        const newLocal = { ...local, city: searchInput };
-        setLocal(newLocal);
-        onApply(newLocal);
-      }
-    }, 300); // 300ms debounce
-    return () => clearTimeout(timer);
-  }, [searchInput]); // eslint-disable-line react-hooks/exhaustive-deps
-
   if (!isOpen) return null;
 
   const set = patch => setLocal(p => ({ ...p, ...patch }));
 
-  const filteredSuggestions = searchInput.trim()
-    ? citySuggestions.filter(s =>
-        s.label.toLowerCase().includes(searchInput.toLowerCase()) ||
-        (s.searchCity && s.searchCity.toLowerCase().includes(searchInput.toLowerCase()))
-      ).slice(0, 8)
-    : [];
+  const filteredSuggestions = suggestPlaces(searchInput);
 
-  const handleSelectCity = s => {
-    const newLocal = { ...local, city: s.searchCity || s.label };
+  const handleSelectPlace = p => {
+    const newLocal = { ...local, place: p };
     setLocal(newLocal);
-    setSearchInput(s.searchCity || s.label);
+    setSearchInput(p.label);
     setSearchOpen(false);
-    // Immediately apply filter on city selection
     onApply(newLocal);
   };
 
-  const handleRemoveCity = () => {
-    const newLocal = { ...local, city: '' };
-    setLocal(newLocal);
-    setSearchInput('');
-    // Immediately apply filter on city removal
-    onApply(newLocal);
-  };
+  const handleRemovePlace = () => handleSelectPlace(EMPTY_PLACE);
 
   const isRent      = local.propType === 'res-rent' || local.propType === 'com-rent';
   const showStructure = true;
@@ -123,8 +100,13 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
       ? local.structures.filter(x => x !== s)
       : [...local.structures, s] });
 
-  const handleApply = () => { onApply(local); onClose(); };
-  const handleClear = () => setLocal(DEFAULT_MODAL);
+  const handleApply = () => {
+    // Text typed without picking a suggestion still counts
+    const typed = searchInput.trim();
+    onApply(typed === local.place.label ? local : { ...local, place: resolvePlace(typed) });
+    onClose();
+  };
+  const handleClear = () => { setLocal(DEFAULT_MODAL); setSearchInput(''); };
 
   // active filter count for footer hint
   const activeCount = [
@@ -135,12 +117,12 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
     !!local.baths,
     !!local.parking,
     local.structures.length > 0,
-    !!local.city,
+    !!local.place.label,
   ].filter(Boolean).length;
 
   // Format applied filters for display
   const appliedLabels = [];
-  if (local.city) appliedLabels.push({ key: 'city', label: local.city });
+  if (local.place.label) appliedLabels.push({ key: 'place', label: local.place.label });
   if (local.minPrice || local.maxPrice) {
     const priceLabel = [local.minPrice || '—', local.maxPrice || '—'].join('–');
     appliedLabels.push({ key: 'price', label: `$${priceLabel}` });
@@ -194,7 +176,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
             <input
               ref={searchRef}
               type="text"
-              placeholder="City, address, postal code..."
+              placeholder="City, neighbourhood, street or postal code"
               value={searchInput}
               onChange={e => { setSearchInput(e.target.value); setSearchOpen(true); }}
               onFocus={() => setSearchOpen(true)}
@@ -202,7 +184,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
             />
             {searchInput && (
               <button
-                onClick={() => { setSearchInput(''); set({ city: '' }); }}
+                onClick={() => { setSearchInput(''); set({ place: EMPTY_PLACE }); }}
                 style={{
                   position:'absolute', right:12, top:'50%', transform:'translateY(-50%)',
                   width:24, height:24, border:'none', background:'transparent',
@@ -220,8 +202,8 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
               }}>
                 {filteredSuggestions.map(s => (
                   <button
-                    key={s.label}
-                    onClick={() => handleSelectCity(s)}
+                    key={`${s.type}-${s.key}`}
+                    onClick={() => handleSelectPlace(s)}
                     style={{
                       width:'100%', textAlign:'left', padding:'12px', border:'none',
                       background:'transparent', color:'rgba(255,255,255,.8)',
@@ -229,7 +211,7 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
                     }}
                   >
                     {s.label}
-                    {s.display && <div style={{ fontSize:10, color:'rgba(255,255,255,.3)' }}>{s.display}</div>}
+                    {s.display && <div style={{ fontSize:10, color:'rgba(255,255,255,.3)' }}>{s.city ? `${s.display} · ${s.city}` : s.display}</div>}
                   </button>
                 ))}
               </div>
@@ -252,8 +234,8 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues, c
                   <button
                     onClick={() => {
                       let newLocal = { ...local };
-                      if (f.key === 'city') {
-                        handleRemoveCity();
+                      if (f.key === 'place') {
+                        handleRemovePlace();
                         return;
                       } else if (f.key === 'price') newLocal = { ...local, minPrice:'', maxPrice:'' };
                       else if (f.key === 'beds') newLocal = { ...local, beds:'' };

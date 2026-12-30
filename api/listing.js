@@ -95,6 +95,8 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: 'Listing not authorised for display' });
     }
 
+    listing.PropertySubType = (listing.PropertySubType || '').trim();   // TRREB sends 'Semi-Detached '
+
     // Sold homes: no prices of any kind leave the server
     if (listing.StandardStatus === 'Closed') {
       delete listing.ListPrice;

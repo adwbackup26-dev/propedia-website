@@ -23,12 +23,28 @@ export default async function handler(req, res) {
     minParking      = '',
     structures      = '',
     propertySubType = '',
-    city            = '',
+    city            = '',   // several can be given: 'Ajax|Whitby'
+    community       = '',   // exact TRREB CityRegion values: 'Rouge E10|Rouge E11'
+    near            = '',   // free text: street name or community
     postalCode      = '',
-    search          = '',
+    search          = '',   // exact street name, without Street/Road/Avenue
+    cross           = '',   // both streets of an intersection: 'Yonge|Bloor'
     sortBy          = 'ModificationTimestamp',
     sortDir         = 'desc',
-  } = req.query;
+  } = Object.fromEntries(Object.entries(req.query).map(([k, v]) => [k, String(Array.isArray(v) ? v[0] : v).slice(0, 700)]));
+
+  // Text inside a TRREB filter: a single quote is written as two
+  const q     = v => `'${v.replace(/'/g, "''")}'`;
+  const num   = v => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : null; };
+  const parts = v => v.split('|').map(t => t.trim()).filter(Boolean).slice(0, 20);
+  // TRREB finds nothing when a value contains an apostrophe, even an escaped one, so
+  // "Fletcher's Meadow" is matched by its pieces: contains 'Fletcher' and contains 's Meadow'
+  const has   = (field, v) => {
+    const bits = v.split(/['\u2018\u2019]/).map(b => b.trim()).filter(b => b.length > 1);
+    return bits.length ? `(${bits.map(b => `contains(${field},${q(b)})`).join(' and ')})` : "StandardStatus eq 'None'";
+  };
+  const is    = (field, v) => (/['\u2018\u2019]/.test(v) ? has(field, v) : `${field} eq ${q(v)}`);
+  const anyOf = clauses => (clauses.length > 1 ? `(${clauses.join(' or ')})` : clauses[0]);
 
   const top  = Math.min(parseInt(limit) || 20, 50);
   const skip = (Math.max(parseInt(page) || 1, 1) - 1) * top;
@@ -48,53 +64,43 @@ export default async function handler(req, res) {
     filters.push("PropertyType eq 'Commercial'");
   }
 
-  if (minPrice)   filters.push(`ListPrice ge ${parseInt(minPrice)}`);
-  if (maxPrice)   filters.push(`ListPrice le ${parseInt(maxPrice)}`);
-  if (minBeds)    filters.push(`BedroomsTotal ge ${parseInt(minBeds)}`);
-  if (minBaths)   filters.push(`BathroomsTotalInteger ge ${parseInt(minBaths)}`);
-  if (minParking) filters.push(`ParkingSpaces ge ${parseInt(minParking)}`);
-  // Prefix match is needed for Toronto district codes, but 'King' must not match 'Kingston'
-  if (city)       filters.push(city.toLowerCase() === 'king'
-    ? "City eq 'King'"
-    : `startswith(City,'${city.replace(/'/g, "''")}')`);
-  if (postalCode) filters.push(`startswith(PostalCode,'${postalCode.replace(/\s/g, '').toUpperCase().slice(0,3)}')`);
-  if (search)     filters.push(`contains(StreetName,'${search.replace(/'/g, "''")}')`);
+  if (num(minPrice) !== null)   filters.push(`ListPrice ge ${num(minPrice)}`);
+  if (num(maxPrice) !== null)   filters.push(`ListPrice le ${num(maxPrice)}`);
+  if (num(minBeds) !== null)    filters.push(`BedroomsTotal ge ${num(minBeds)}`);
+  if (num(minBaths) !== null)   filters.push(`BathroomsTotalInteger ge ${num(minBaths)}`);
+  if (num(minParking) !== null) filters.push(`ParkingSpaces ge ${num(minParking)}`);
+  // Prefix match is needed for Toronto district codes and places like 'London North'.
+  // These names are also the start of a different municipality, so they must match exactly.
+  const EXACT = ['king', 'brock', 'hamilton', 'guelph', 'tay', 'tiny', 'midland', 'essa'];
+  const cities = parts(city);
+  if (cities.length) filters.push(anyOf(cities.map(c => (EXACT.includes(c.toLowerCase()) ? `City eq ${q(c)}` : `startswith(City,${q(c)})`))));
+  const communities = parts(community);
+  if (communities.length) filters.push(anyOf(communities.map(c => is('CityRegion', c))));
+  if (near)       filters.push(`(${has('StreetName', near)} or ${has('CityRegion', near)})`);
+  if (postalCode) filters.push(`startswith(PostalCode,${q(postalCode.replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 3))})`);
+  if (search)     filters.push(`(${is('StreetName', search)} or startswith(StreetName,${q(search + ' ')}))`);
+  for (const st of parts(cross).slice(0, 2)) filters.push(has('CrossStreet', st));
 
-  // structures: comma-separated list → PropertySubType OR filter
-  // mapping: Freehold→PropertyType, Detached/Semi-Detached/Townhouse/Condo→PropertySubType, Basement→PropertySubType variants
+  // Home types. These are the exact values TRREB returned on December 29, 2026.
+  // 'Semi-Detached ' has a trailing space in TRREB, so it is matched by its start.
   if (structures) {
-    const list = structures.split(',').map(s => s.trim()).filter(Boolean);
-    if (list.length > 0) {
-      const SUBTYPE_MAP = {
-        'Freehold':                null,                 // handled via PropertyType
-        'Detached':                'Detached',
-        'Semi-Detached':           'Semi-Detached',
-        'Townhouse':               'Att/Row/Twnhouse',
-        'Condo':                   null,                 // handled specially below (two TRREB values)
-        'Basement / Lower Unit':   null,                 // handled specially below (multiple variants)
-      };
-      const subtypeClauses = list
-        .filter(s => SUBTYPE_MAP[s] !== undefined && SUBTYPE_MAP[s] !== null)
-        .map(s => `PropertySubType eq '${SUBTYPE_MAP[s]}'`);
-      if (list.includes('Condo')) {
-        subtypeClauses.push("(PropertySubType eq 'Condo Apt' or PropertySubType eq 'Condo Apartment' or PropertySubType eq 'Co-op Apt')");
-      }
-      if (list.includes('Basement / Lower Unit')) {
-        subtypeClauses.push("(PropertySubType eq 'Basement' or PropertySubType eq 'Bsmt' or PropertySubType eq 'Lower')");
-      }
-      const hasFreehold = list.includes('Freehold');
-      const allClauses = [
-        ...subtypeClauses,
-        ...(hasFreehold ? ["PropertyType eq 'Residential Freehold'"] : []),
-      ];
-      if (allClauses.length === 1) {
-        filters.push(allClauses[0]);
-      } else if (allClauses.length > 1) {
-        filters.push(`(${allClauses.join(' or ')})`);
-      }
-    }
+    const TYPES = {
+      'Detached':      "PropertySubType eq 'Detached'",
+      'Semi-Detached': "startswith(PropertySubType,'Semi-Detached')",
+      'Townhouse':     "(PropertySubType eq 'Att/Row/Townhouse' or PropertySubType eq 'Condo Townhouse')",
+      'Condo':         "(PropertySubType eq 'Condo Apartment' or PropertySubType eq 'Co-op Apartment' or PropertySubType eq 'Co-Ownership Apartment' or PropertySubType eq 'Leasehold Condo')",
+    };
+    const list     = structures.split(',').map(t => t.trim());
+    const freehold = list.includes('Freehold');
+    const houses   = ['Detached', 'Semi-Detached', 'Townhouse'].filter(t => list.includes(t)).map(t => TYPES[t]);
+    const clauses  = [];
+    // 'Freehold' with 'Townhouse' means freehold townhouses, not every freehold home
+    if (freehold)           clauses.push(houses.length ? `(PropertyType eq 'Residential Freehold' and ${anyOf(houses)})` : "PropertyType eq 'Residential Freehold'");
+    else                    clauses.push(...houses);
+    if (list.includes('Condo')) clauses.push(TYPES.Condo);
+    if (clauses.length) filters.push(anyOf(clauses));
   } else if (propertySubType) {
-    filters.push(`PropertySubType eq '${propertySubType}'`);
+    filters.push(`startswith(PropertySubType,${q(propertySubType)})`);
   }
 
   const select = [
@@ -104,7 +110,7 @@ export default async function handler(req, res) {
     'City', 'StateOrProvince', 'PostalCode',
     'BedroomsTotal', 'BathroomsTotalInteger',
     'PropertyType', 'PropertySubType',
-    'LivingAreaRange', 'DaysOnMarket',
+    'LivingAreaRange', 'OriginalEntryTimestamp', 'CityRegion',
     'InternetEntireListingDisplayYN',
     'ListAgentFullName', 'ListOfficeName',
     'ModificationTimestamp',
@@ -112,16 +118,17 @@ export default async function handler(req, res) {
     'ParkingSpaces',
   ].join(',');
 
+  const SORTS   = ['ModificationTimestamp', 'OriginalEntryTimestamp', 'ListPrice'];
+  const orderBy = `${SORTS.includes(sortBy) ? sortBy : SORTS[0]} ${sortDir === 'asc' ? 'asc' : 'desc'}`;
+
   const qs = [
     `$filter=${encodeURIComponent(filters.join(' and '))}`,
     `$top=${top}`,
     `$skip=${skip}`,
-    `$orderby=${encodeURIComponent(sortBy + ' ' + sortDir)}`,
+    `$orderby=${encodeURIComponent(orderBy)}`,
     `$select=${encodeURIComponent(select)}`,
     `$count=true`,
   ].join('&');
-
-  console.log('[listings] URL:', `${RESO_BASE}?${qs}`);
 
   try {
     const r = await fetch(`${RESO_BASE}?${qs}`, {
@@ -135,21 +142,16 @@ export default async function handler(req, res) {
 
     if (!r.ok) {
       const body = await r.text();
-      console.error('[listings] error:', r.status, body);
-      return res.status(r.status).json({
-        error: 'TRREB API returned an error',
-        status: r.status,
-        detail: body.substring(0, 500),
+      console.error('[listings] error:', r.status, body.slice(0, 500));
+      return res.status(502).json({
+        error: 'Listings are unavailable right now',
       });
     }
 
     const data = await r.json();
-    const listings = (data.value || []).filter(
-      l => l.InternetEntireListingDisplayYN === true
-    );
-    // Diagnostic: log unique PropertyType values to understand TRREB's actual data
-    const ptValues = [...new Set(listings.map(l => l.PropertyType).filter(Boolean))];
-    console.log('[listings] PropertyType values in response:', ptValues, '| propertyType param:', propertyType, '| tx:', transactionType);
+    const listings = (data.value || [])
+      .filter(l => l.InternetEntireListingDisplayYN === true)
+      .map(l => ({ ...l, PropertySubType: (l.PropertySubType || '').trim() }));
 
     return res.status(200).json({
       listings,
@@ -163,7 +165,6 @@ export default async function handler(req, res) {
     console.error('[listings] fetch error:', err);
     return res.status(500).json({
       error: 'Failed to reach TRREB API',
-      detail: err.message,
     });
   }
 }

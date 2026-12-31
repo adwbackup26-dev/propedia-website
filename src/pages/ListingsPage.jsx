@@ -8,6 +8,7 @@ import FilterModal, { PROP_TYPES, DEFAULT_MODAL } from '../components/FilterModa
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
 import TourBar from '../components/TourBar.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
+import Pagination from '../components/Pagination.jsx';
 import SelectAll from '../components/SelectAll.jsx';
 import { DEFAULT_FILTERS, useClearOnNewSearch, useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
@@ -68,28 +69,6 @@ function useAddressSearch(query) {
 }
 
 // ── Pagination ────────────────────────────────────────────────────────────────
-function Pagination({ page, pages, onPageChange }) {
-  if (pages <= 1) return null;
-  const nums = [];
-  if (pages <= 7) { for (let i = 1; i <= pages; i++) nums.push(i); }
-  else {
-    nums.push(1);
-    if (page > 3) nums.push('…');
-    for (let i = Math.max(2, page-1); i <= Math.min(pages-1, page+1); i++) nums.push(i);
-    if (page < pages-2) nums.push('…');
-    nums.push(pages);
-  }
-  return (
-    <nav className="pagination" aria-label="Listings pagination">
-      <button className="pagination__btn" onClick={() => onPageChange(page-1)} disabled={page===1} aria-label="Previous">‹</button>
-      {nums.map((p,i) => p === '…'
-        ? <span key={`e${i}`} className="pagination__ellipsis">…</span>
-        : <button key={p} className={`pagination__btn${p===page?' active':''}`} onClick={() => onPageChange(p)} aria-current={p===page?'page':undefined}>{p}</button>)}
-      <button className="pagination__btn" onClick={() => onPageChange(page+1)} disabled={page===pages} aria-label="Next">›</button>
-    </nav>
-  );
-}
-
 // ── active filter count for Filters button badge ──────────────────────────────
 function countActive(m) {
   return [
@@ -351,6 +330,8 @@ export default function ListingsPage() {
             </div>
           )}
         </div>
+
+        <Link to="/finds" className="mp-nav__finds">Finds</Link>
 
         {/* Filters button */}
         <button className={`mp-nav__filters${activeCount > 0 ? ' active' : ''}`} onClick={() => setModalOpen(true)} aria-haspopup="dialog">

@@ -22,6 +22,7 @@
 .mp-nav__search-icon { padding: 0 11px 0 14px; color: var(--teal); display: flex; flex-shrink: 0; }
 .mp-nav__search-btn { height: 44px; padding: 0 22px; background: var(--gold); color: var(--ink); font-size: 15px; font-weight: 700; flex-shrink: 0; }
 .mp-nav__search-btn:hover { background: var(--gold-lt); }
+.mp-nav__finds { display: flex; align-items: center; min-height: 44px; padding: 0 4px; color: #fff; font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .mp-nav__filters { min-height: 44px; padding: 0 16px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 10px; color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mp-nav__filters:hover { border-color: #fff; }
 .mp-nav__filters.active { background: #fff; border-color: #fff; color: var(--teal); }
@@ -106,7 +107,8 @@
 @media (max-width: 768px) {
   .mp-nav { flex-wrap: wrap; gap: 10px 12px; padding: 10px 14px 12px; min-height: 0; }
   .mp-nav__find { order: 3; flex: 1 0 100%; max-width: none; }
-  .mp-nav__filters { margin-left: auto; min-height: 42px; }
+  .mp-nav__finds { margin-left: auto; }
+  .mp-nav__filters { min-height: 42px; }
   .mp-nav__right { display: none; }
   .mp-nav__search-btn { padding: 0 16px; }
   .listings-main { padding: 14px; }

@@ -2,6 +2,8 @@
 // Returns similar active listings for the detail page "You may also like" row.
 // GET /api/similar?city=Oakville&type=Detached&price=1489000&exclude=LISTING_KEY&tx=For+Sale
 
+import { realPrice } from '../lib/price.js';
+
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
 
 export default async function handler(req, res) {
@@ -23,6 +25,7 @@ export default async function handler(req, res) {
     'InternetEntireListingDisplayYN eq true',
     "StandardStatus eq 'Active'",
     `TransactionType eq ${text(req.query.tx) === 'For Lease' ? "'For Lease'" : "'For Sale'"}`,
+    realPrice(),
   ];
   if (city)  filters.push(`City eq ${q(city)}`);
   if (type)  filters.push(`startswith(PropertySubType,${q(type)})`);   // TRREB stores 'Semi-Detached ' with a space

@@ -1,21 +1,15 @@
 import { minSizeFilter, pageBySize } from '../lib/sizes.js';
+import { realPrice } from '../lib/price.js';
+import { odata } from '../lib/trreb.js';
+import { PRICE_FINDS, SCHOOL_FINDS, searchFor } from '../lib/finds.js';
 
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
 
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+const NOT_HOMES = ['Vacant Land', 'Farm', 'Modular Home', 'MobileTrailer', 'Parking Space', 'Locker', 'Room', 'Shared Room'];
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-
-  const token = process.env.TRREB_IDX_TOKEN || process.env.TRREB_TOKEN;
-  if (!token) return res.status(500).json({ error: 'No token' });
-
+/** The visitor's choices as one TRREB filter */
+function filterFor(query) {
   const {
-    page            = '1',
-    limit           = '20',
     transactionType = 'For Sale',
     propertyType    = '',
     minPrice        = '',
@@ -33,9 +27,8 @@ export default async function handler(req, res) {
     postalCode      = '',
     search          = '',   // exact street name, without Street/Road/Avenue
     cross           = '',   // both streets of an intersection: 'Yonge|Bloor'
-    sortBy          = 'ModificationTimestamp',
-    sortDir         = 'desc',
-  } = Object.fromEntries(Object.entries(req.query).map(([k, v]) => [k, String(Array.isArray(v) ? v[0] : v).slice(0, 700)]));
+    homes           = '',   // '1' leaves out land, farms, trailers, parking spaces and single rooms
+  } = Object.fromEntries(Object.entries(query).map(([k, v]) => [k, String(Array.isArray(v) ? v[0] : v).slice(0, 700)]));
 
   // Text inside a TRREB filter: a single quote is written as two
   const q     = v => `'${v.replace(/'/g, "''")}'`;
@@ -49,9 +42,6 @@ export default async function handler(req, res) {
   };
   const is    = (field, v) => (/['\u2018\u2019]/.test(v) ? has(field, v) : `${field} eq ${q(v)}`);
   const anyOf = clauses => (clauses.length > 1 ? `(${clauses.join(' or ')})` : clauses[0]);
-
-  const top  = Math.min(parseInt(limit) || 20, 50);
-  const skip = (Math.max(parseInt(page) || 1, 1) - 1) * top;
 
   const filters = [
     'InternetEntireListingDisplayYN eq true',
@@ -68,6 +58,8 @@ export default async function handler(req, res) {
     filters.push("PropertyType eq 'Commercial'");
   }
 
+  filters.push(realPrice(transactionType === 'For Lease' ? 'For Lease' : 'For Sale', propertyType));
+  if (homes === '1') filters.push(...NOT_HOMES.map(t => `PropertySubType ne '${t}'`));
   if (num(minPrice) !== null)   filters.push(`ListPrice ge ${num(minPrice)}`);
   if (num(maxPrice) !== null)   filters.push(`ListPrice le ${num(maxPrice)}`);
   const picks = (v, test) => {
@@ -118,6 +110,25 @@ export default async function handler(req, res) {
   } else if (propertySubType) {
     filters.push(`startswith(PropertySubType,${q(propertySubType)})`);
   }
+  return filters.join(' and ');
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+
+  const token = process.env.TRREB_IDX_TOKEN || process.env.TRREB_TOKEN;
+  if (!token) return res.status(500).json({ error: 'No token' });
+
+  if (req.query.counts === 'finds') return findCounts(res);
+
+  const { page = '1', limit = '20', sortBy = 'ModificationTimestamp', sortDir = 'desc', propertyType = '' } = req.query;
+  const top  = Math.min(parseInt(limit) || 20, 50);
+  const skip = (Math.max(parseInt(page) || 1, 1) - 1) * top;
 
   const select = [
     'ListingKey', 'ListingId', 'StandardStatus', 'TransactionType',
@@ -163,7 +174,7 @@ export default async function handler(req, res) {
   };
 
   try {
-    const filter = filters.join(' and ');
+    const filter = filterFor(req.query);
     const data   = sortBy === 'Size' && propertyType !== 'Commercial'
       ? await pageBySize(ask, filter, { top, skip, dir: sortDir === 'asc' ? 'asc' : 'desc' })
       : await ask(filter, top, skip, orderBy);
@@ -186,4 +197,26 @@ export default async function handler(req, res) {
       error: 'Failed to reach TRREB API',
     });
   }
+}
+
+// How many homes each curated list has now. Kept for 15 minutes, so a busy page does not ask TRREB again and again.
+let kept = null;
+async function findCounts(res) {
+  if (!kept || Date.now() - kept.at > 15 * 60e3) {
+    const jobs = [...PRICE_FINDS.map(f => [f, 'For Sale']), ...SCHOOL_FINDS.flatMap(f => [[f, 'For Sale'], [f, 'For Lease']])];
+    const out = {}; let failed = 0;
+    const work = async () => {
+      for (let job = jobs.shift(); job; job = jobs.shift()) {
+        const [f, tx] = job;
+        try {
+          const d = await odata('Property', [['$filter', filterFor(searchFor(f, tx))], ['$top', 1], ['$select', 'ListingKey'], ['$count', 'true']]);
+          (out[f.slug] ||= {})[tx === 'For Lease' ? 'lease' : 'sale'] = d['@odata.count'];
+        } catch { failed += 1; }
+      }
+    };
+    await Promise.all(Array.from({ length: 8 }, work));
+    if (failed) return res.status(200).json({ counts: { ...kept?.counts, ...out } });   // show what we have, try again next time
+    kept = { at: Date.now(), counts: out };
+  }
+  return res.status(200).json({ counts: kept.counts });
 }

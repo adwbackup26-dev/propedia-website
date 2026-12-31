@@ -1,0 +1,55 @@
+/* Curated lists. The price is the picture here: big Fraunces numbers on solid brand colours. */
+.cmp-head { display: flex; align-items: center; gap: 18px; padding: 0 24px; min-height: 68px; background: var(--teal); color: #fff; }
+.finds { min-height: 100vh; background: #fff; }
+.finds-head { justify-content: space-between; }
+.finds-back { display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.finds-main { max-width: 1240px; margin: 0 auto; padding: 44px 24px; }
+.finds h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(34px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -.015em; text-wrap: balance; }
+.finds-main > h2 { font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; margin-top: 64px; text-wrap: balance; }
+.finds-lead { font-size: 16px; line-height: 1.6; color: var(--text-2); max-width: 60ch; margin-top: 12px; }
+.finds-one { display: inline-flex; align-items: center; width: auto; margin-top: 20px; }
+
+.finds-prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+.find-price { display: flex; flex-direction: column; padding: 24px; border-radius: 12px; background: var(--teal); color: #fff; }
+.find-price:nth-child(2) { background: var(--ink); }
+.find-price:nth-child(3) { background: var(--cream); color: var(--ink); }
+.find-price__top { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.find-price__big { font-family: var(--serif); font-weight: 700; font-size: clamp(46px, 5.1vw, 66px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: lining-nums; margin: 26px 0 18px; }
+.find-price__big small { display: block; font-size: 22px; letter-spacing: 0; margin-bottom: 4px; }
+.find-price__why { font-size: 15px; line-height: 1.55; margin-bottom: 24px; }
+.find-price__go { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: auto; border-radius: 10px; background: var(--gold); color: var(--ink); font-size: 16px; font-weight: 700; }
+.find-price:hover .find-price__go { background: var(--gold-lt); }
+
+.finds-cities { display: flex; gap: 8px; overflow-x: auto; margin: 22px -24px 0; padding: 4px 24px; scrollbar-width: none; }
+.finds-cities a { display: flex; align-items: center; flex-shrink: 0; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--teal); border-radius: 10px; color: var(--teal); font-size: 15px; font-weight: 600; }
+.finds-cities a:hover { background: var(--teal); color: #fff; }
+.finds-schools { columns: 2; column-gap: 48px; margin-top: 12px; }
+.finds-schools section { break-inside: avoid; padding-top: 28px; scroll-margin-top: 8px; }
+.finds-schools h3 { font-family: var(--serif); font-size: 26px; line-height: 1.2; padding-bottom: 10px; border-bottom: 3px solid var(--gold); }
+.finds-schools ul { list-style: none; }
+.finds-schools li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.finds-schools p { min-width: 0; font-size: 16px; line-height: 1.35; }
+.finds-schools p span { display: block; font-size: 13px; color: var(--text-2); margin-top: 3px; }
+.finds-schools li div { display: flex; gap: 8px; flex-shrink: 0; }
+.finds-schools li a { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 72px; min-height: 52px; border-radius: 10px; background: rgba(15,76,92,.08); color: var(--teal); font-size: 13px; line-height: 1.25; }
+.finds-schools li a b { font-size: 18px; min-height: 22px; font-variant-numeric: lining-nums; }
+.finds-schools li a:hover { background: var(--teal); color: #fff; }
+.finds-note { font-size: 15px; line-height: 1.65; color: var(--text-2); max-width: 76ch; margin: 36px 0; }
+.finds-note a { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
+
+.find-top { background: var(--teal); color: #fff; }
+.find-top > div { max-width: 1440px; margin: 0 auto; padding: 22px 24px 34px; }
+.find-top h1 { max-width: 18ch; }
+.find-top p { font-size: 16px; line-height: 1.55; max-width: 60ch; margin-top: 14px; overflow-wrap: anywhere; }
+.find-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.find-tabs { display: flex; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.16); }
+.find-tabs a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; font-size: 15px; font-weight: 600; }
+.find-tabs [aria-current] { background: #fff; color: var(--teal); }
+.find-share { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 18px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 10px; font-size: 15px; font-weight: 600; }
+.find-share:hover { border-color: #fff; }
+
+@media (max-width: 960px) { .finds-prices { grid-template-columns: 1fr; } .find-price__big { font-size: clamp(56px, 17vw, 84px); margin: 18px 0 14px; } .finds-schools { columns: 1; } }
+@media (max-width: 640px) {
+  .cmp-head { padding: 0 14px; min-height: 60px; } .finds-main { padding: 28px 14px; } .finds-prices { margin-top: 24px; } .find-price { padding: 20px 18px 18px; }
+  .finds-cities { margin: 18px -14px 0; padding: 4px 14px; } .find-top > div { padding: 16px 14px 24px; } .finds-main > h2 { margin-top: 48px; }
+}

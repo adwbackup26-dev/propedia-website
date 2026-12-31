@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import { getListing, getPhotos, isKey } from '../lib/trreb.js';
 import { MAX_CODE, readList } from '../lib/links.js';
 import { listingMeta, SITE } from '../lib/seo.js';
+import { FINDS_META, findBySlug } from '../lib/finds.js';
 
+const OPERATED = 'Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage.';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let page;   // the built index.html, read once
 
@@ -29,7 +31,11 @@ export default async function handler(req, res) {
   catch (e) { console.error('[page]', e.message); return res.status(500).send('This page could not be loaded. Please try again.'); }
 
   let status = 404, keep = false, meta = { title: 'Home not found | Propedia', description: SITE.description, closed: true }, image = SITE.image;
-  if (code) {
+  const find = req.query.find === undefined ? null : String(req.query.find), list = find && findBySlug(find);
+  if (find !== null) {
+    if (find && !list) meta.title = 'List not found | Propedia';
+    if (!find || list) { status = 200; keep = true; meta = list ? { title: `${list.title} | Propedia`, description: `${list.why} Updated from TRREB whenever you open it. ${OPERATED}` } : { title: FINDS_META.title, description: `${FINDS_META.description} ${OPERATED}` }; }
+  } else if (code) {
     // A shared list: private to whoever has the link, so it is kept out of Google
     meta = { title: 'Homes to look at | Propedia', description: SITE.description, closed: true };
     const keys = await readList(code).catch(() => undefined);   // undefined = storage is down: still open the page
@@ -52,7 +58,7 @@ export default async function handler(req, res) {
     else if (found.status === 502) { status = 200; meta = { title: SITE.title, description: SITE.description, closed: false }; }
   }
 
-  const url  = `https://propedia.ca/${code ? 'h' : 'listing'}/${encodeURIComponent(code || key)}`;
+  const url  = find !== null ? `https://propedia.ca/finds${find ? `/${encodeURIComponent(find)}` : ''}` : `https://propedia.ca/${code ? 'h' : 'listing'}/${encodeURIComponent(code || key)}`;
   const tags = `<title>${esc(meta.title)}</title>
     <meta name="description" content="${esc(meta.description)}" />
     ${meta.closed ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${esc(url)}" />`}

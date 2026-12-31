@@ -21,6 +21,7 @@ export const DEFAULT_FILTERS = {
   near:            '',
   cross:           '',
   search:          '',
+  homes:           '',
   sortBy:          'ModificationTimestamp',
   sortDir:         'desc',
 };
@@ -151,7 +152,8 @@ export function useClearOnNewSearch(changed, { saved, addAll, clearAll }) {
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     sp.delete('sort'); sp.sort();
-    const now = sp.toString();
+    // The list and the map show the same search. Each curated list is a search of its own
+    const at = window.location.pathname, now = `${at.startsWith('/finds/') ? at : ''}${sp}`;
     let before = null;
     try { before = localStorage.getItem(SEARCH); localStorage.setItem(SEARCH, now); } catch { return; }
     if (before === now) return;

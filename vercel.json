@@ -9,6 +9,8 @@
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/listing/:key", "destination": "/api/page?key=:key" },
     { "source": "/h/:code", "destination": "/api/page?list=:code" },
+    { "source": "/finds", "destination": "/api/page?find=" },
+    { "source": "/finds/:slug", "destination": "/api/page?find=:slug" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/instantflow/mcp", "destination": "/api/flow?part=mcp" },
     { "source": "/instantflow/oauth/:part(register|token|approve)", "destination": "/api/flow?part=:part" },

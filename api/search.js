@@ -6,6 +6,8 @@
 // Sold prices are never requested or returned (VOW data, needs a verified login).
 // Returns: { results: [{ listingKey, address, city, province, postalCode, status, transactionType }] }
 
+import { realPrice } from '../lib/price.js';
+
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
 
 const ADDRESS_SELECT = [
@@ -104,6 +106,7 @@ export default async function handler(req, res) {
   const baseActive = [
     'InternetEntireListingDisplayYN eq true',
     "StandardStatus eq 'Active'",
+    realPrice(),
     streetFilter,
   ].join(' and ');
 

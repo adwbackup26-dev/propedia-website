@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { OWNER } from './logic.js';
 import { StoreProvider, leave, signIn, useStore, useUser } from './store.jsx';
-import { Icon, SheetHost } from './ui.jsx';
+import { Icon, SheetHost, useSheet } from './ui.jsx';
+import { VoiceSheet } from './Voice.jsx';
 import Today from './Today.jsx';
 import { LeadPage, LeadsPage } from './Leads.jsx';
 import { EmailsPage, PlanPage } from './Emails.jsx';
@@ -17,7 +18,7 @@ export default function App() {
   if (!user) return <Gate />;
   if (user.email !== OWNER || !user.emailVerified) return <Gate wrong={user.email} />;
   if (window.location.pathname === '/instantflow/connect') return <Connect user={user} />;
-  return <StoreProvider><SheetHost><Shell /></SheetHost></StoreProvider>;
+  return <StoreProvider><SheetHost more={{ voice: VoiceSheet }}><Shell /></SheetHost></StoreProvider>;
 }
 
 function Gate({ wrong }) {
@@ -47,6 +48,7 @@ const TABS = [['/', 'Today', 'sun'], ['/leads', 'Leads', 'people'], ['/calendar'
 function Shell() {
   const s = useStore();
   const { pathname } = useLocation();
+  const show = useSheet();
   const [slow, setSlow] = useState(false);
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   useEffect(() => { const t = setTimeout(() => setSlow(true), 9000); return () => clearTimeout(t); }, []);
@@ -75,6 +77,7 @@ function Shell() {
         )}
         <Offline />
       </div>
+      {s.ready && <button className="mic" aria-label="Speak to add or update" title="Speak" onClick={() => show('voice', { about: pathname.match(/^\/leads\/([^/]+)/)?.[1] })}><Icon n="mic" size={26} /></button>}
       {s.toast && <div className="toast" role="status"><span>{s.toast.text}</span>{s.toast.undo && <button onClick={() => { s.toast.undo(); s.hideToast(); }}>Undo</button>}</div>}
     </div>
   );

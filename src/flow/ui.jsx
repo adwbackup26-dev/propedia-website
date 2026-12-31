@@ -5,7 +5,7 @@ import { SOURCES, STAGES, TYPES, addDays, contactLinks, findSame, importance, nu
 import { useStore } from './store.jsx';
 
 const P = {
-  plus: 'M12 5v14M5 12h14', phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2', msg: 'M4 5h16v11H9l-5 4z',
+  plus: 'M12 5v14M5 12h14', mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6', stop: 'M7 7h10v10H7z', phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2', msg: 'M4 5h16v11H9l-5 4z',
   left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', x: 'M6 6l12 12M18 6L6 18', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4',
   people: 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M2.5 20a6.5 6.5 0 0 1 13 0M16 4.9a3.5 3.5 0 0 1 0 6.2M18 14.2a6.5 6.5 0 0 1 3.5 5.8',
@@ -31,11 +31,11 @@ export const Tag = ({ stage }) => <span className={`tag${stage === 'new' ? ' tag
 /* ── Pop-up forms ── */
 const SheetCtx = createContext(null);
 export const useSheet = () => useContext(SheetCtx);
-export function SheetHost({ children }) {
+export function SheetHost({ children, more }) {
   const [open, setOpen] = useState(null);
   const show = (kind, props = {}) => setOpen({ kind, props, key: Math.random() });
   const close = () => setOpen(null);
-  const K = open && { consent: ConsentForm, lead: LeadForm, event: EventForm, contact: AfterContact, next: NextForm, close: CloseForm }[open.kind];
+  const K = open && { consent: ConsentForm, lead: LeadForm, event: EventForm, contact: AfterContact, next: NextForm, close: CloseForm, ...more }[open.kind];
   return <SheetCtx.Provider value={show}>{children}{K && <K key={open.key} {...open.props} close={close} />}</SheetCtx.Provider>;
 }
 export function Sheet({ title, close, dirty, children, foot, onSubmit }) {
@@ -68,13 +68,18 @@ export function Sheet({ title, close, dirty, children, foot, onSubmit }) {
   );
 }
 export const Field = ({ label, wide, children, hint }) => <label className={`field${wide ? ' field--w' : ''}`}><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
-const useForm = init => { const [v, setV] = useState(init); const [first] = useState(JSON.stringify(init)); return [v, (k, x) => setV(o => ({ ...o, [k]: x })), JSON.stringify(v) !== first, setV]; };
+export const useForm = init => { const [v, setV] = useState(init); const [first] = useState(JSON.stringify(init)); return [v, (k, x) => setV(o => ({ ...o, [k]: x })), JSON.stringify(v) !== first, setV]; };
 const typing = e => e.target.value;
 
 const BLANK = { name: '', phone: '', email: '', type: '', budgetMin: '', budget: '', beds: '', baths: '', area: '', moveDate: '', needs: '', source: '', notes: '', nextStep: '', nextDate: '' };
-function LeadForm({ lead, close, onSaved }) {
+/** What he said, on top of a form that was filled in from it */
+export function Heard({ text }) {
+  const show = useSheet();
+  return text ? <div className="heard field--w"><p><span>You said</span>{text}</p><button type="button" className="mini" onClick={() => show('voice')}><Icon n="mic" size={16} />Again</button></div> : null;
+}
+function LeadForm({ lead, preset, heard, close, onSaved }) {
   const s = useStore(), show = useSheet();
-  const [v, set, dirty] = useForm({ ...BLANK, ...Object.fromEntries(Object.keys(BLANK).map(k => [k, lead?.[k] ?? ''])) });
+  const [v, set, dirty] = useForm({ ...BLANK, ...Object.fromEntries(Object.keys(BLANK).map(k => [k, (lead || preset)?.[k] ?? ''])) });
   const [err, setErr] = useState('');
   const same = findSame(s.leads, { id: lead?.id, phone: v.phone, email: v.email });
   const rent = v.type === 'lease' || v.type === 'landlord', owner = v.type === 'sell' || v.type === 'landlord';
@@ -86,8 +91,9 @@ function LeadForm({ lead, close, onSaved }) {
   }
   const input = (k, label, o = {}) => <Field label={label} wide={o.wide}><input value={v[k]} onChange={e => set(k, typing(e))} {...o.p} /></Field>;
   return (
-    <Sheet title={lead ? 'Edit lead' : 'New lead'} close={close} dirty={dirty} onSubmit={save} foot={<button className="btn gold wide">{lead ? 'Save' : 'Save lead'}</button>}>
-      <Field label="Name" wide><input id="lead-name" value={v.name} onChange={e => { set('name', typing(e)); setErr(''); }} autoFocus={!lead} autoComplete="off" aria-invalid={!!err} /></Field>
+    <Sheet title={lead ? 'Edit lead' : 'New lead'} close={close} dirty={dirty || !!heard} onSubmit={save} foot={<button className="btn gold wide">{lead ? 'Save' : 'Save lead'}</button>}>
+      <Heard text={heard} />
+      <Field label="Name" wide><input id="lead-name" value={v.name} onChange={e => { set('name', typing(e)); setErr(''); }} autoFocus={!lead && !heard} autoComplete="off" aria-invalid={!!err} /></Field>
       {err && <small className="err field--w" role="alert">{err}</small>}
       {input('phone', 'Phone', { p: { type: 'tel', inputMode: 'tel', autoComplete: 'off' } })}
       {input('email', 'Email', { p: { type: 'email', inputMode: 'email', autoComplete: 'off', autoCapitalize: 'none' } })}
@@ -106,7 +112,7 @@ function LeadForm({ lead, close, onSaved }) {
     </Sheet>
   );
 }
-function NextFields({ v, set }) {
+export function NextFields({ v, set }) {
   const { today } = useStore();
   return <>
     <Field label="Next step" wide><input value={v.nextStep} onChange={e => set('nextStep', typing(e))} placeholder="Send listings" /></Field>
@@ -202,7 +208,7 @@ function ConsentForm({ lead, close }) {
 }
 
 const WHAT = [['showing', 'Showing'], ['day', 'To-do'], ['week', 'This week'], ['month', 'This month']];
-function EventForm({ event, preset = {}, close }) {
+function EventForm({ event, preset = {}, heard, close }) {
   const s = useStore();
   const e0 = event || { type: 'task', scope: 'day', date: s.today, ...preset };
   const [v, set, dirty, setAll] = useForm({ kind: e0.type === 'showing' ? 'showing' : e0.scope || 'day', title: e0.title || '', leadId: e0.leadId || '', address: e0.address || '', date: e0.date, time: e0.time || '', notes: e0.notes || '', importance: importance(e0.importance) });
@@ -220,11 +226,12 @@ function EventForm({ event, preset = {}, close }) {
     s.say('Saved.'); close();
   }
   return (
-    <Sheet title={event ? 'Edit' : 'Add to calendar'} close={close} dirty={dirty} onSubmit={save}
+    <Sheet title={event ? 'Edit' : 'Add to calendar'} close={close} dirty={dirty || !!heard} onSubmit={save}
       foot={<>{err && <p className="err" role="alert">{err}</p>}<div className={event ? 'two' : ''}><button className="btn gold wide">Save</button>{event && <button type="button" className="btn line red" onClick={() => { s.remove('events', event); close(); }}>Delete</button>}</div></>}>
+      <Heard text={heard} />
       <div className="field field--w"><Seg small label="What is it" items={WHAT} value={v.kind} onChange={x => { set('kind', x); setErr(''); }} /></div>
       {v.kind === 'showing' && <Field label="Lead" wide><select value={v.leadId} onChange={e => { const l = s.leads.find(x => x.id === e.target.value); setAll(o => ({ ...o, leadId: e.target.value, title: l ? l.name : o.title })); setErr(''); }}><option value="">Not linked to a lead</option>{[...s.leads].sort((a, b) => a.name.localeCompare(b.name)).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}</select></Field>}
-      <Field label={v.kind === 'showing' ? 'Name' : 'What needs to be done'} wide><input value={v.title} autoFocus={!event && !preset.leadId} onChange={e => { set('title', typing(e)); setErr(''); }} /></Field>
+      <Field label={v.kind === 'showing' ? 'Name' : 'What needs to be done'} wide><input value={v.title} autoFocus={!event && !preset.leadId && !heard} onChange={e => { set('title', typing(e)); setErr(''); }} /></Field>
       {v.kind === 'showing' && <Field label="Address" wide><input value={v.address} onChange={e => set('address', typing(e))} /></Field>}
       {day && <><Field label="Day"><input type="date" value={v.date} onChange={e => set('date', typing(e))} /></Field><Field label="Time"><input type="time" value={v.time} onChange={e => set('time', typing(e))} /></Field>
         <div className="chips field--w">{[['Today', 0], ['Tomorrow', 1], ['1 week', 7]].map(([t, n]) => <button type="button" key={t} aria-pressed={v.date === addDays(s.today, n)} onClick={() => set('date', addDays(s.today, n))}>{t}</button>)}</div></>}

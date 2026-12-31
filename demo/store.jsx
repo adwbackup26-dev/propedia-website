@@ -64,8 +64,8 @@ function Film({ close }) {
   const d = useRef();
   useEffect(() => { d.current.showModal(); }, []);
   return <dialog ref={d} className="demo__film" aria-label="Video tour" onClose={close} onClick={e => e.target === d.current && d.current.close()}>
-    <div><h2>Video tour, 2 minutes</h2><button onClick={() => d.current.close()}>Close</button></div>
-    <video src="/instantflow-video/tour.mp4" poster="/instantflow-video/poster.jpg" controls autoPlay playsInline />
+    <div><h2>Video tour, 3 minutes</h2><button onClick={() => d.current.close()}>Close</button></div>
+    <video src="/instantflow-video/tour.mp4" poster="/instantflow-video/poster.jpg" controls autoPlay playsInline><track kind="captions" src="/instantflow-video/tour.vtt" srcLang="en" label="English" /></video>
   </dialog>;
 }
 export function StoreProvider({ children }) {

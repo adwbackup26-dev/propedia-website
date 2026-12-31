@@ -3,7 +3,17 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/page.js": { "includeFiles": "dist/index.html" }
+    "api/page.js": {
+      "includeFiles": "dist/index.html"
+    },
+    "api/alerts.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ],
+      "maxDuration": 300
+    }
   },
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
@@ -11,6 +21,9 @@
     { "source": "/h/:code", "destination": "/api/page?list=:code" },
     { "source": "/finds", "destination": "/api/page?find=" },
     { "source": "/finds/:slug", "destination": "/api/page?find=:slug" },
+    { "source": "/api/register", "destination": "/api/tour?form=register" },
+    { "source": "/api/alert", "destination": "/api/flow?part=alert" },
+    { "source": "/alerts/:part(confirm|stop)/:key", "destination": "/api/flow?part=:part&key=:key" },
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/instantflow/mcp", "destination": "/api/flow?part=mcp" },
     { "source": "/instantflow/oauth/:part(register|token|approve)", "destination": "/api/flow?part=:part" },
@@ -31,16 +44,35 @@
     {
       "source": "/instantflow(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "X-Frame-Options", "value": "DENY" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
       ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     }
-  ]
+  ],
+  "schedules": {
+    "finds-alerts": {
+      "schedule": "0 8 * * *",
+      "timezone": "America/Toronto",
+      "function": "api/alerts"
+    }
+  }
 }

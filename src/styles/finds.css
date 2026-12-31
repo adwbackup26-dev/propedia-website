@@ -45,6 +45,7 @@
 .find-tabs { display: flex; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.16); }
 .find-tabs a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 8px; font-size: 15px; font-weight: 600; }
 .find-tabs [aria-current] { background: #fff; color: var(--teal); }
+.find-alert { width: auto; min-height: 50px; }
 .find-share { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 18px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 10px; font-size: 15px; font-weight: 600; }
 .find-share:hover { border-color: #fff; }
 

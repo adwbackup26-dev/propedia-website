@@ -8,6 +8,7 @@ import SelectAll from '../components/SelectAll.jsx';
 import SiteLegal from '../components/SiteLegal.jsx';
 import TourBar from '../components/TourBar.jsx';
 import { DEFAULT_FILTERS, useClearOnNewSearch, useCompare, useListings } from '../hooks/useListings.js';
+import AlertSheet from '../components/AlertSheet.jsx';
 import { findBySlug, searchFor } from '../../lib/finds.js';
 import { SITE } from '../../lib/seo.js';
 import '../styles/listings.css';
@@ -29,7 +30,7 @@ function List({ find, lease }) {
   const { listings, total, pages, page, loading, error, applied, applyWith, fetchAll, goToPage } = useListings({ ...DEFAULT_FILTERS, ...searchFor(find, lease ? 'For Lease' : 'For Sale') });
   const { saved, full, toggleSave, isSaved, addAll, removeAll, clearAll } = useCompare();
   const last = useClearOnNewSearch(applied, { saved, addAll, clearAll });
-  const [told, setTold] = useState('');
+  const [told, setTold] = useState(''), [alerts, setAlerts] = useState(false);
   useEffect(() => { document.title = `${find.title} | Propedia`; window.scrollTo(0, 0); return () => { document.title = SITE.title; }; }, [find]);
 
   const share = async () => {
@@ -51,6 +52,7 @@ function List({ find, lease }) {
               <Link to={`/finds/${find.slug}`} replace aria-current={lease ? undefined : 'page'}>For sale</Link>
               <Link to={`/finds/${find.slug}?for=lease`} replace aria-current={lease ? 'page' : undefined}>For lease</Link>
             </nav>}
+            <button className="available-btn find-alert" onClick={() => setAlerts(true)}>Email me new homes</button>
             <button className="find-share" onClick={share}>Share this list</button>
           </div>
           {told && <p role="status">{told}</p>}
@@ -74,6 +76,7 @@ function List({ find, lease }) {
         {find.school && <SchoolNote city={find.city}/>}
         <SiteLegal/>
       </main>
+      {alerts && <AlertSheet find={find} lease={lease} onClose={() => setAlerts(false)}/>}
       <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll} last={last}/>
     </div>
   );

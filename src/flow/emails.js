@@ -289,7 +289,7 @@ export function firstName(name) {
   return /\s(and|&)\s/i.test(n) ? n : n.split(/\s+/)[0];
 }
 export const fill = (text, l) => String(text).replaceAll('{name}', firstName(l.name));
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // [words](https://address): only https addresses become links
 const LINK = /\[([^\]\n]+)\]\((https:\/\/[^\s)"<>]+)\)/g;
 const inline = s => { let out = '', at = 0; for (const m of s.matchAll(LINK)) { out += esc(s.slice(at, m.index)) + `<a href="${esc(m[2])}" style="color:#0F4C5C;font-weight:600">${esc(m[1])}</a>`; at = m.index + m[0].length; } return out + esc(s.slice(at)); };
@@ -300,8 +300,8 @@ export function bodyHtml(text) {
       : `<p style="margin:0 0 16px">${lines.map(inline).join('<br>')}</p>`;
   }).join('');
 }
-const WHO = ['Anirudha Warhadpande, Salesperson', 'HomeLife Miracle Realty Ltd., Brokerage', '1339 Matheson Blvd E, Mississauga, ON L4W 1R1', '647-803-5288 | propedia.ca'];
-const LEGAL = 'Not intended to solicit buyers or sellers currently under contract with a brokerage.';
+export const WHO = ['Anirudha Warhadpande, Salesperson', 'HomeLife Miracle Realty Ltd., Brokerage', '1339 Matheson Blvd E, Mississauga, ON L4W 1R1', '647-803-5288 | propedia.ca'];
+export const LEGAL = 'Not intended to solicit buyers or sellers currently under contract with a brokerage.';
 const why = on => `You are getting this because you agreed to emails from me${on ? ` on ${on}` : ''}.`;
 export function toEmail(text, { on, stop }) {
   return {

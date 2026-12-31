@@ -3,6 +3,7 @@
 //   /instantflow/oauth/register|token|approve   connecting, renewing and Anirudha's "Allow"
 //   /instantflow/mail                      sends one plan email after he taps Send
 //   /unsubscribe/<key>                     the link at the bottom of those emails
+//   /api/alert, /alerts/confirm/<key>, /alerts/stop/<key>   the email alerts for the curated lists
 //   /.well-known/oauth-...                 tells Claude where to sign in
 
 import { ready } from '../lib/firestore.js';
@@ -10,6 +11,7 @@ import { answer } from '../lib/mcp.js';
 import { send as sendMail, unsubscribe, unsubscribePage } from '../lib/mail.js';
 import { BASE, approve, connection, register, resourceInfo, serverInfo, token } from '../lib/oauth.js';
 import { save } from '../lib/firestore.js';
+import { alertPage, ask, confirm, readAlerts, readAsk, stop } from '../lib/alerts.js';
 
 export default async function handler(req, res) {
   const part = [].concat(req.query?.part || '').at(-1);
@@ -28,6 +30,17 @@ export default async function handler(req, res) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('X-Frame-Options', 'DENY'); res.setHeader('X-Robots-Tag', 'noindex'); res.setHeader('Referrer-Policy', 'no-referrer');
       return res.status(state === 'bad' ? 404 : 200).end(unsubscribePage(state));
     }
+    if (part === 'confirm' || part === 'stop') {
+      const key = String([].concat(req.query.key || '').at(-1)), yes = req.method === 'POST';
+      res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('X-Frame-Options', 'DENY'); res.setHeader('X-Robots-Tag', 'noindex'); res.setHeader('Referrer-Policy', 'no-referrer');
+      if (part === 'confirm') {
+        const a = yes ? await confirm(key) : await readAsk(key);
+        return res.status(a ? 200 : 404).end(a ? alertPage(yes || a.used ? 'yes' : 'ask', { list: a.listInfo }) : alertPage('old'));
+      }
+      // Gmail's own Unsubscribe button also posts here, without choosing a list: that stops everything
+      const one = body?.list && body.list !== 'all' ? String(body.list) : '', a = yes ? await stop(key, one) : await readAlerts(key);
+      return res.status(a ? 200 : 404).end(a ? alertPage(yes && !a.infos.length ? 'off' : 'change', { infos: a.infos, done: yes }) : alertPage('bad'));
+    }
     if (part === 'mcp') {
       const c = await connection(req);
       if (!c) {
@@ -40,6 +53,7 @@ export default async function handler(req, res) {
       return reply ? send({ status: 200, body: reply }) : res.status(202).end();
     }
     if (req.method !== 'POST') return send({ status: 405, body: { error: 'invalid_request' } });
+    if (part === 'alert')    return send(await ask(body));
     if (part === 'register') return send(register(body));
     if (part === 'token')    return send(await token(body));
     if (part === 'approve')  return send(await approve(body));

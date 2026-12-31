@@ -89,3 +89,4 @@
 .tour-check { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .tour-done { padding: 18px 22px 24px; font-size: 16px; line-height: 1.55; gap: 14px; }
 .tour-more { justify-self: start; margin-top: -14px; padding: 0; }
+@media (max-width: 768px) { .tour-bar--note { flex-wrap: nowrap; padding-top: 10px; } .tour-bar--note p { flex: 1 1 auto; } .tour-bar--note p span { display: block; } }

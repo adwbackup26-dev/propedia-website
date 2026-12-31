@@ -15,7 +15,7 @@ import { SITE } from '../../lib/seo.js';
 import { locate } from '../utils/geocode.js';
 import TourBar from '../components/TourBar.jsx';
 import SelectButton from '../components/SelectButton.jsx';
-import { useCompare } from '../hooks/useListings.js';
+import { useClearOnNewSearch, useCompare } from '../hooks/useListings.js';
 import { modalToURL, placeText, sortFromURL, urlToApiFilters, urlToModal } from '../utils/urlFilters.js';
 import '../styles/map.css';
 
@@ -63,7 +63,8 @@ export default function MapPage() {
   const [tool, setTool]     = useState(null);     // 'circle' | 'area' | null
   const [area, setArea]     = useState(null);     // { has(lat, lng) } | null
 
-  const { saved, full, toggleSave, isSaved, clearAll } = useCompare();
+  const { saved, full, toggleSave, isSaved, addAll, clearAll } = useCompare();
+  const last = useClearOnNewSearch(modal, { saved, addAll, clearAll });
   const lease = modal.propType.endsWith('rent');
 
   useEffect(() => {
@@ -261,7 +262,7 @@ export default function MapPage() {
         </div>
       </div>
 
-      <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll}/>
+      <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll} last={last}/>
       <FilterModal isOpen={filtersOpen} onClose={() => setFiltersOpen(false)} onApply={apply} initialValues={modal}/>
     </div>
   );

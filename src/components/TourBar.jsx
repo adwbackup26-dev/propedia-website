@@ -166,11 +166,17 @@ export function TourSheet({ homes, onRemove, onClose, ask = '' }) {
   );
 }
 
-export default function TourBar({ saved, full, onRemove, onClear }) {
+export default function TourBar({ saved, full, onRemove, onClear, last }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [sharing, setSharing] = useState(false);
-  if (!saved.length) return null;
+  if (!saved.length) return last?.cleared.length ? (
+    <div className="tour-bar tour-bar--note" role="status">
+      <p><strong>New search, nothing selected</strong><span>Your last {homesText(last.cleared.length)} {last.cleared.length === 1 ? 'was' : 'were'} cleared.</span></p>
+      <button className="tour-bar__quiet" onClick={last.undo}>Undo</button>
+      <button className="tour-bar__quiet" onClick={last.hide}>OK</button>
+    </div>
+  ) : null;
   return (
     <>
       <div className="tour-spacer" aria-hidden="true"/>

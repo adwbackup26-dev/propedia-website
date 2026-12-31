@@ -138,3 +138,26 @@ export function useCompare() {
   const clearAll = useCallback(() => { setFull(false); setSaved([]); }, []);
   return { saved, full, toggleSave, isSaved, addAll, removeAll, clearAll };
 }
+
+/**
+ * A new search starts with nothing selected, so homes from the last search are never sent by mistake.
+ * Changing the sort or page, opening a home, or moving between the list and the map keeps them.
+ * changed: anything that changes when the search does. The search itself is read from the web address.
+ */
+const SEARCH = 'propedia_search';
+export const forgetSearch = () => { try { localStorage.removeItem(SEARCH); } catch { /* ignore */ } };
+export function useClearOnNewSearch(changed, { saved, addAll, clearAll }) {
+  const [cleared, setCleared] = useState([]);
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    sp.delete('sort'); sp.sort();
+    const now = sp.toString();
+    let before = null;
+    try { before = localStorage.getItem(SEARCH); localStorage.setItem(SEARCH, now); } catch { return; }
+    if (before === now) return;
+    const old = before === null ? [] : saved;
+    setCleared(old);
+    if (old.length) clearAll();
+  }, [changed]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { cleared, undo: () => { addAll(cleared); setCleared([]); }, hide: () => setCleared([]) };
+}

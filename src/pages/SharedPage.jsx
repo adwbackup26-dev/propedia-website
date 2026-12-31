@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
 import ListingNotice from '../components/ListingNotice.jsx';
 import TourBar from '../components/TourBar.jsx';
-import { useCompare } from '../hooks/useListings.js';
+import { forgetSearch, useCompare } from '../hooks/useListings.js';
 import { formatAddress } from '../utils/format.js';
 import { LISTINGS_AT_ONCE } from '../../lib/limits.js';
 import { SITE } from '../../lib/seo.js';
@@ -20,6 +20,8 @@ function Gone({ home }) {
 export default function SharedPage() {
   const { code } = useParams();
   const { saved, full, toggleSave, isSaved, addAll, clearAll } = useCompare();
+  // Homes picked from a shared list stay selected when the visitor goes on to search for more
+  useEffect(forgetSearch, []);
   const [list, setList]   = useState({ state: 'loading', keys: [] });
   const [homes, setHomes] = useState({});   // key → home, null = not available, 'error' = could not load
   const [tries, setTries] = useState(0);

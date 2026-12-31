@@ -9,7 +9,7 @@ import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx'
 import TourBar from '../components/TourBar.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
 import SelectAll from '../components/SelectAll.jsx';
-import { DEFAULT_FILTERS, useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
+import { DEFAULT_FILTERS, useClearOnNewSearch, useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
 import { SORT_OPTIONS, isHome, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText } from '../utils/urlFilters.js';
 import '../styles/listings.css';
@@ -171,6 +171,7 @@ export default function ListingsPage() {
   const { listings, total, pages, page, filters, loading, error, applied, fetchAll,
           applyWith, goToPage } = useListings(urlToApiFilters());
   const { saved, full, toggleSave, isSaved, addAll, removeAll, clearAll } = useCompare();
+  const last = useClearOnNewSearch(applied, { saved, addAll, clearAll });
   const [tip, setTip] = useState(() => { try { return !localStorage.getItem('propedia_tip'); } catch { return true; } });
   const hideTip = () => { setTip(false); try { localStorage.setItem('propedia_tip', '1'); } catch { /* ignore */ } };
   const navigate = useNavigate();
@@ -438,7 +439,7 @@ export default function ListingsPage() {
       </div>
 
       {/* Compare bar */}
-      <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll}/>
+      <TourBar saved={saved} full={full} onRemove={toggleSave} onClear={clearAll} last={last}/>
 
       {/* VOW wall */}
       {vowOpen && <VOWSignupWall trigger="general" onSuccess={handleVOWSuccess} onDismiss={() => setVowOpen(false)}/>}

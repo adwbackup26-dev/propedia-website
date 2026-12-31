@@ -50,7 +50,8 @@ export function resolvePlace(text) {
   if (!raw) return EMPTY_PLACE;
   if (POSTAL.test(raw)) return postalPlace(raw);
 
-  const name  = raw.replace(/[\s,]+(on|ont|ontario)\.?$/i, '').trim();   // "Milton, ON" → "Milton"
+  // "Milton, ON" → "Milton", but "All of Ontario" is a place of its own
+  const name  = PLACES.some(p => p.key.toLowerCase() === raw.toLowerCase()) ? raw : raw.replace(/[\s,]+(on|ont|ontario)\.?$/i, '').trim();
   const lower = name.toLowerCase();
   const exact = PLACES.find(p => p.key.toLowerCase() === lower) || PLACES.find(p => p.label.toLowerCase() === lower);
   if (exact) return exact;

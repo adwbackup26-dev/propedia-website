@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { step, useSwipe } from '../hooks/useSwipe.js';
+import PhotoDots from './PhotoDots.jsx';
 import SelectButton from './SelectButton.jsx';
 import { bedsText, formatPrice, formatAddress, formatCityLine, daysListed,
          propertyTypeLabel } from '../utils/format.js';
@@ -144,6 +145,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
           </span>
         )}
 
+        <PhotoDots index={photoIdx} count={photoCount}/>
         <SelectButton on={!!isSaved} onToggle={() => onSave?.(listing)} address={address}/>
       </div>
 

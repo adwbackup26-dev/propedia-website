@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { listingMeta, SITE } from '../../lib/seo.js';
 import AvailableButton from '../components/AvailableButton.jsx';
+import PhotoDots from '../components/PhotoDots.jsx';
 import ListingCard from '../components/ListingCard.jsx';
 import PriceHistorySection from '../components/PriceHistorySection.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
@@ -252,11 +253,7 @@ export default function ListingDetailPage() {
             {photoCount>0&&<button onClick={()=>setLightbox(true)} className="view-all-photos-btn" style={{ position:'absolute', bottom:12, right:12, minHeight:44, padding:'0 16px', background:'rgba(20,33,61,.86)', border:'1px solid rgba(255,255,255,.18)', borderRadius:10, color:'#fff', fontWeight:600, fontSize:15, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
               <i className="ti ti-camera" style={{ fontSize:14 }}/>View all {photoCount} photos
             </button>}
-            <div style={{ position:'absolute', bottom:18, left:16, display:'flex', gap:6 }}>
-              {Array.from({ length:Math.min(photoCount,8) }).map((_,i)=>(
-                <div key={i} onClick={()=>setPhotoIdx(i)} style={{ width:photoIdx===i?22:7, height:7, borderRadius:6, background:photoIdx===i?'#0F4C5C':'rgba(255,255,255,.35)', cursor:'pointer', transition:'all .25s' }}/>
-              ))}
-            </div>
+            <PhotoDots index={photoIdx} count={photoCount}/>
           </div>
           {photoCount>0&&(
             <div style={{ display:'flex', gap:6, padding:'10px 12px', background:'#fff', overflowX:'auto', scrollbarWidth:'thin', borderBottom:'1px solid var(--line)' }}>

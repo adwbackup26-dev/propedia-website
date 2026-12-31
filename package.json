@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node qna/build.js && node about/build.js && vite build",
+    "build": "node qna/build.js && node about/build.js && node card/build.js && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

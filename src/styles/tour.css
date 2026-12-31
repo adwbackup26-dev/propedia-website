@@ -53,7 +53,7 @@
   .tour-spacer { height: 126px; }
   .tour-bar { flex-wrap: wrap; padding: 4px 12px max(10px, env(safe-area-inset-bottom)); gap: 2px 8px; }
   .tour-bar p { flex: 1 0 60%; }
-  .tour-bar .available-btn { flex: 1 1 auto; }
+  .tour-bar .available-btn { flex: 1 1 40%; }   /* Share and Book a tour always sit together on their own row */
   .tour-bar__thumbs { display: none; }
   .tour-bar p { font-size: 15px; }
   .tour-bar p span { display: none; }

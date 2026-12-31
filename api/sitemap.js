@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   const homes = [...new Map(parts.flat().map(l => [l.ListingKey, l])).values()];
 
   const day  = t => { const d = new Date(t || NaN); return Number.isNaN(d.getTime()) ? '' : `<lastmod>${d.toISOString().slice(0, 10)}</lastmod>`; };
-  const urls = ['', 'map', 'anirudha', 'businesscard', 'privacy', 'terms', 'qna', 'finds', ...FINDS.map(f => `finds/${f.slug}`)].map(p => `<url><loc>https://propedia.ca/${p}</loc></url>`)
+  const urls = ['', 'map', 'anirudha', 'businesscard', 'consult', 'privacy', 'terms', 'qna', 'finds', ...FINDS.map(f => `finds/${f.slug}`)].map(p => `<url><loc>https://propedia.ca/${p}</loc></url>`)
     .concat(QUESTIONS.map(x => `<url><loc>https://propedia.ca/qna/${x.slug}</loc><lastmod>${x.updated}</lastmod></url>`))
     .concat(homes.map(l => `<url><loc>https://propedia.ca/listing/${encodeURIComponent(l.ListingKey)}</loc>${day(l.ModificationTimestamp)}</url>`));
 

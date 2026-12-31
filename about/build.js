@@ -7,7 +7,7 @@ import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const TEL = '+16478035288', WA = 'https://wa.me/16478035288', GOOGLE = 'https://share.google/Wq6OkzZhIS7K6UqpM';
-const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSf-XH8aTMGooHwr9myuq0mCf6eSsJlxxf_Z17gTJRClq13LYQ/viewform';
+const FORM = '/consult';
 const I = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICON = {
   call: I('M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'), wa: I('M3 21l1.700-4.500A9 9 0 1 1 8 19.700zM9 9c0 3.500 2.500 6 6 6'),
@@ -45,21 +45,21 @@ const sky = [['brampton', 40], ['mississauga', 400]].map(([c, x], i) => `<g tran
 const CSS = ['../src/styles/wordmark.css', './about.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
 const JS = readFileSync(new URL('./about.client.js', import.meta.url), 'utf8');
 const QR = readFileSync(new URL('./qr.svg', import.meta.url), 'utf8');
-const desc = 'I loved buying our first home so much that I left my corporate career to help others do it. Full-time realtor in Mississauga, Peel and Halton. HomeLife Miracle Realty Ltd., Brokerage.';
+const desc = 'I loved buying our first home so much that I left my corporate career to help others do it. Full-time REALTOR® in Mississauga, Peel and Halton. HomeLife Miracle Realty Ltd., Brokerage.';
 
 const html = `<!DOCTYPE html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light"><meta name="theme-color" content="#0A3440">
-<title>Anirudha Warhadpande, Mississauga realtor | My story</title><meta name="description" content="${desc}">
+<title>Anirudha Warhadpande, Mississauga REALTOR® | My story</title><meta name="description" content="${desc}">
 <link rel="canonical" href="https://propedia.ca/anirudha"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta property="og:type" content="profile"><meta property="og:url" content="https://propedia.ca/anirudha"><meta property="og:title" content="Anirudha Warhadpande, realtor"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://propedia.ca/businesscard/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="profile"><meta property="og:url" content="https://propedia.ca/anirudha"><meta property="og:title" content="Anirudha Warhadpande, REALTOR®"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://propedia.ca/businesscard/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style><noscript><style>.stage svg{opacity:1!important}.g{stroke-dashoffset:0!important}</style></noscript></head><body>
 <header class="hero">
 <nav class="bar in" aria-label="Main"><a class="w" href="/">${WORDMARK}</a><span><a href="/finds">Finds</a><a href="/qna">Questions</a></span></nav>
 <div class="hero__in in"><div class="say"><h1>I loved buying our home so much, I made it my life’s work.</h1>
-<p>I’m Anirudha Warhadpande, a full-time realtor in Mississauga. I help families across Peel and Halton find the right home at the right price.</p>
+<p>I’m Anirudha Warhadpande, a full-time REALTOR® in Mississauga. I help families across Peel and Halton find the right home at the right price.</p>
 <div class="btns"><a class="btn gold" href="/finds">See my handpicked homes</a><a class="btn line" href="${WA}" target="_blank" rel="noopener">${ICON.wa}Talk to me</a></div>
-<p class="who">Real Estate Salesperson<br>HomeLife Miracle Realty Ltd., Brokerage</p></div>
+<p class="who">REALTOR®<br>HomeLife Miracle Realty Ltd., Brokerage</p></div>
 <div class="port"><div class="arch"><svg class="sky" viewBox="400 118 460 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}</svg></div>
 <svg class="gild" viewBox="0 0 500 590" aria-hidden="true"><path pathLength="1" d="M-13 590V250a263 263 0 0 1 526 0V590"/></svg>
 <div class="cut"><img class="me" src="/anirudha/me-evening.webp" width="1080" height="1218" alt="Anirudha Warhadpande smiling in a navy blazer" fetchpriority="high"></div></div></div>
@@ -89,13 +89,13 @@ const html = `<!DOCTYPE html>
 <section class="ask in" aria-labelledby="ask-h"><div><h2 id="ask-h">Questions I get most</h2><p class="sub">Short answers from me. Tap through for the full one.</p><a class="btn quiet" href="/qna">See all questions</a></div>
 <div>${ASKED.map(q => `<details><summary>${esc(q.q)}${ICON.plus}</summary><p>${esc(q.short)}</p><a href="/qna/${q.slug}">Read the full answer</a></details>`).join('')}</div></section>
 
-<section class="cardsec" aria-labelledby="card-h"><div class="in"><div><h2 id="card-h">Keep my card</h2><p class="sub">Save me in your phone, for the day you need a realtor or just an honest opinion.</p>
+<section class="cardsec" aria-labelledby="card-h"><div class="in"><div><h2 id="card-h">Keep my card</h2><p class="sub">Save me in your phone, for the day you need a REALTOR® or just an honest opinion.</p>
 <div class="btns"><a class="btn gold" href="/businesscard/anirudha-warhadpande.vcf" download="Anirudha Warhadpande.vcf">${ICON.save}Save my contact</a><a class="btn line" href="/businesscard">Open my card</a></div></div>
-<div class="card"><div><p class="card__n">Anirudha<br>Warhadpande</p><p class="card__r">Real Estate Salesperson<br>HomeLife Miracle Realty Ltd., Brokerage</p><p class="card__c"><a href="tel:${TEL}">647-803-5288</a><a href="mailto:adwpande@gmail.com">adwpande@gmail.com</a></p></div><a class="qr" href="/businesscard" aria-label="Open my business card">${QR}<span>Scan me</span></a></div></div></section>
+<div class="card"><div><p class="card__n">Anirudha<br>Warhadpande</p><p class="card__r">REALTOR®<br>HomeLife Miracle Realty Ltd., Brokerage</p><p class="card__c"><a href="tel:${TEL}">647-803-5288</a><a href="mailto:adwpande@gmail.com">adwpande@gmail.com</a></p></div><a class="qr" href="/businesscard" aria-label="Open my business card">${QR}<span>Scan me</span></a></div></div></section>
 </main>
 <footer class="end"><div class="in"><h2>Tell me what home means to you.</h2><p class="sub">I’ll listen first. Then we start looking.</p>
-<div class="btns"><a class="btn gold" href="tel:${TEL}">${ICON.call}Call me</a><a class="btn gold" href="${WA}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a><a class="btn line" href="${FORM}" target="_blank" rel="noopener">Book a free consult</a></div>
-<p class="legal">Anirudha Warhadpande, Salesperson, RECO #6011384<br>HomeLife Miracle Realty Ltd., Brokerage<br>1339 Matheson Blvd E, Mississauga, ON L4W 1R1<br>Not intended to solicit buyers or sellers already under contract with a brokerage.<br><a href="/terms">Terms</a> <a href="/privacy">Privacy</a></p></div></footer>
+<div class="btns"><a class="btn gold" href="tel:${TEL}">${ICON.call}Call me</a><a class="btn gold" href="${WA}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a><a class="btn line" href="${FORM}">Book a free consult</a></div>
+<p class="legal">Anirudha Warhadpande, REALTOR®, RECO #6011384<br>HomeLife Miracle Realty Ltd., Brokerage<br>1339 Matheson Blvd E, Mississauga, ON L4W 1R1<br>Not intended to solicit buyers or sellers already under contract with a brokerage.<br>The trademark REALTOR® is controlled by The Canadian Real Estate Association (CREA) and identifies real estate professionals who are members of CREA.<br><a href="/terms">Terms</a> <a href="/privacy">Privacy</a></p></div></footer>
 <dialog class="play" aria-label="Video"><button aria-label="Close the video">${ICON.x}</button><div></div></dialog>
 <script>${FIRST_JS}${JS}</script></body></html>
 `;

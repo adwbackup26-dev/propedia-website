@@ -9,7 +9,7 @@ const date = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-CA', { year:
 const ld   = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 /** First sentence of the answer, or the first two when the first is very short. */
 const teaser = t => { const s = t.split(/(?<=\.)\s+(?=[A-Z])/); return s[0].length < 45 && s[1] ? `${s[0]} ${s[1]}` : s[0]; };
-const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSf-XH8aTMGooHwr9myuq0mCf6eSsJlxxf_Z17gTJRClq13LYQ/viewform';
+const FORM = '/consult';
 
 const AGENT = {
   '@type': 'RealEstateAgent', '@id': `${SITE}/anirudha#agent`, name: 'Anirudha Warhadpande', url: `${SITE}/anirudha`,
@@ -45,7 +45,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': data })}</head><body>
 <nav class="bar"><div class="in"><a class="w" href="/">${WORDMARK}</a><a href="/">Search homes</a></div></nav><script>${FIRST_JS}</script>
 <main><div class="in">${main}</div></main>
 <footer class="reach"><div class="in"><h2>Have a question about your own move?</h2><p>Ask Anirudha directly. He helps buyers, sellers, tenants and landlords across Peel and Halton.</p>
-<div class="act"><a href="tel:+16478035288">Call 647-803-5288</a><a href="https://wa.me/16478035288" target="_blank" rel="noopener">WhatsApp</a><a class="o" href="${FORM}" target="_blank" rel="noopener">Book a free consult</a></div>
+<div class="act"><a href="tel:+16478035288">Call 647-803-5288</a><a href="https://wa.me/16478035288" target="_blank" rel="noopener">WhatsApp</a><a class="o" href="${FORM}">Book a free consult</a></div>
 <p class="legal"><a href="/anirudha">Anirudha Warhadpande</a>, Salesperson, RECO #6011384<br>HomeLife Miracle Realty Ltd., Brokerage<br>1339 Matheson Blvd E, Mississauga, ON L4W 1R1<br>Not intended to solicit buyers or sellers already under contract with a brokerage. <a href="/terms">Terms</a> and <a href="/privacy">privacy</a></p></div></footer></body></html>
 `;
 const save = (dir, html) => { const d = new URL(dir, OUT); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), html); };

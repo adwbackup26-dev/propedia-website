@@ -22,6 +22,7 @@
     { "source": "/finds", "destination": "/api/page?find=" },
     { "source": "/finds/:slug", "destination": "/api/page?find=:slug" },
     { "source": "/api/register", "destination": "/api/tour?form=register" },
+    { "source": "/api/consult", "destination": "/api/tour?form=consult" },
     { "source": "/api/alert", "destination": "/api/flow?part=alert" },
     { "source": "/alerts/:part(confirm|stop)/:key", "destination": "/api/flow?part=:part&key=:key" },
     { "source": "/api/(.*)", "destination": "/api/$1" },

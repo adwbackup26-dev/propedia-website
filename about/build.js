@@ -29,6 +29,22 @@ const STORY = [
 ];
 
 /* ── Videos, newest first. The covers are in public/anirudha/v ── */
+// Homes his clients leased. No street numbers: people live there. Photos belong to the listing brokerages, so each is named.
+const LEASED = [
+  ['apricot', 'Semi-detached, Lisgar', 'Mississauga', 'B2B Realty Inc.'],
+  ['falconer', 'Townhouse, Streetsville', 'Mississauga', 'KW Living Realty'],
+  ['cranberry', 'Detached house', 'Milton', 'Century 21 Green Realty Inc.'],
+  ['huntingfield', 'House', 'Mississauga', 'Gold Estate Realty Inc.'],
+  ['redstone', 'Townhouse', 'Oakville', ''],
+  ['milkwood', 'House', 'Mississauga', 'Royal LePage Flower City Realty'],
+  ['manzanillo', 'House', 'Mississauga', 'Highland Realty'],
+  ['skyharbour', 'Condo', 'Brampton', 'Access Homes Realty Services Inc.'],
+  ['whitehorn', 'Townhouse', 'Mississauga', 'HomeLife Landmark Realty Inc.'],
+  ['francine', 'House', 'Mississauga', 'Century 21 People’s Choice Realty Inc.'],
+  ['cardingmill', 'Condo by the pond', 'Oakville', 'HC Realty Group Inc.'],
+  ['eastmill', 'Townhouse', 'Mississauga', 'Sam McDadi Real Estate Inc.'],
+  ['eva', 'Condo', 'Toronto', 'Century 21 Property Zone Realty Inc.'],
+];
 const VIDEOS = [
   ['FiyYjhj4gyE', '$700K or $800K, same monthly cost?'], ['eCfXaTsvcFg', 'What $2,999 a month gets you in Milton'], ['4MuVAt5HLx4', 'Would you make this your next home?'], ['aIrCu26X8yk', 'A townhouse in Meadowvale Village'], ['_lX6_Hx5ZME', 'Why rent a shoebox?'],
   ['fJatvXzp-K4', 'A 4 bed townhouse in Mississauga'], ['dEtumybSflI', 'A 2024 detached home in Milton'], ['08SZ3KHe7dc', 'A 3+1 bed townhome in Mississauga'], ['bLyPOC3Phgk', 'A 4 bed detached home in Milton'], ['YvcOYBdJ3lU', 'Merry Christmas from me'],
@@ -52,7 +68,7 @@ const html = `<!DOCTYPE html>
 <title>Anirudha Warhadpande, Mississauga realtor | My story</title><meta name="description" content="${desc}">
 <link rel="canonical" href="https://propedia.ca/anirudha"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="profile"><meta property="og:url" content="https://propedia.ca/anirudha"><meta property="og:title" content="Anirudha Warhadpande, realtor"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://propedia.ca/businesscard/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style><noscript><style>.stage svg{opacity:1!important}.g{stroke-dashoffset:0!important}</style></noscript></head><body>
 <header class="hero">
 <nav class="bar in" aria-label="Main"><a class="w" href="/">${WORDMARK}</a><span><a href="/finds">Finds</a><a href="/qna">Questions</a></span></nav>
@@ -67,11 +83,14 @@ const html = `<!DOCTYPE html>
 <main>
 <section class="story" aria-labelledby="story"><h2 id="story" class="sr">My story</h2><div class="story__in in">
 <div class="stage" aria-hidden="true"><div>${STORY.map((s, i) => `<svg viewBox="0 40 400 350"${i ? '' : ' class="on"'}>${s.art}</svg>`).join('')}</div></div>
-<div class="chs">${STORY.map(s => `<article class="ch"><p class="tag">${s.tag}</p><h3>${s.h}</h3>${s.p.map(x => `<p>${x}</p>`).join('')}</article>`).join('')}</div></div></section>
+<div class="chs">${STORY.map(s => `<article class="ch"><svg class="art" viewBox="0 40 400 350" aria-hidden="true">${s.art}</svg><p class="tag">${s.tag}</p><h3>${s.h}</h3>${s.p.map(x => `<p>${x}</p>`).join('')}</article>`).join('')}</div></div></section>
 
 <section class="promise"><div class="in"><p class="big">I search as if I were the one moving in.</p>
 <div class="three"><div><h3>I explain every step</h3><p>What you are signing, what it costs and what comes next, in plain words.</p></div><div><h3>I look for value</h3><p>Seven years in the markets taught me to ask what something is really worth before paying for it.</p></div><div><h3>I build my own tools</h3><p>I made Propedia so you can see the homes, the monthly cost and the new finds in one place.</p></div></div>
 <p class="proof"><b>15+ families</b> moved into their next home with me in 2026.</p></div></section>
+
+<section class="leased" aria-labelledby="leased-h"><div class="in head"><div><h2 id="leased-h">Homes my clients moved into</h2><p class="sub">Leased with my help in Mississauga, Milton, Oakville, Brampton and Toronto.</p></div><div class="arrows"><button aria-label="Pause the slideshow" class="hold">${I('M9 6v12M15 6v12')}</button><button aria-label="Earlier homes" data-by="-1">${ICON.left}</button><button aria-label="More homes" data-by="1">${ICON.right}</button></div></div>
+<ul class="rail homes" tabindex="0" aria-label="Leased homes">${LEASED.map(([f, t, c, by]) => `<li><div><img src="/anirudha/h/${f}.webp" width="720" height="720" alt="${t} in ${c}" loading="lazy"><i>Leased</i></div><p><b>${t}</b>${c}${by ? `<span>Listed by ${by}</span>` : ''}</p></li>`).join('')}</ul></section>
 
 <section class="words" id="reviews" aria-labelledby="words-h"><div class="in head"><div><h2 id="words-h">${REVIEWS.length ? 'What my clients say' : 'Worked with me?'}</h2><p class="sub">${REVIEWS.length ? 'Google reviews, in their own words.' : 'Your honest words help the next family choose with confidence.'}</p></div><div class="arrows"${REVIEWS.length ? '' : ' hidden'}><button aria-label="Earlier messages" data-by="-1">${ICON.left}</button><button aria-label="More messages" data-by="1">${ICON.right}</button></div></div>
 <ul class="rail msgs" tabindex="0" aria-label="Messages from clients"${REVIEWS.length ? '' : ' hidden'}>${REVIEWS.map(bubble).join('')}</ul>

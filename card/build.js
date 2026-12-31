@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
+import { VISITS } from '../lib/visits.js';
 
 const CSS = ['../src/styles/wordmark.css', './card.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
 const I = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, P = d => I(`<path d="${d}"/>`);
@@ -37,7 +38,7 @@ const html = `<!DOCTYPE html>
 <link rel="canonical" href="https://propedia.ca/businesscard"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:url" content="https://propedia.ca/businesscard"><meta property="og:title" content="Anirudha Warhadpande | REALTOR®, GTA"><meta property="og:description" content="Every way to reach me, on one screen. HomeLife Miracle Realty Ltd., Brokerage."><meta property="og:image" content="https://propedia.ca/businesscard/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
-<style>${CSS}</style></head><body>
+<style>${CSS}</style>${VISITS}</head><body>
 <header class="top"><a class="w" href="/">${WORDMARK}</a>
 <div class="port"><div class="arch"><svg class="sky" viewBox="400 118 460 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}</svg></div><svg class="gild" viewBox="0 0 500 590" aria-hidden="true"><path pathLength="1" d="M-20 590V250a270 270 0 0 1 540 0V590"/></svg><div class="cut"><img class="me" src="/anirudha/me-evening.webp" width="1080" height="1218" alt="Anirudha Warhadpande smiling in a navy blazer" fetchpriority="high"></div></div>
 ${ID}${NUMBERS}${save}</header>

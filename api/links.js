@@ -1,12 +1,12 @@
 // POST /api/links { keys: ['W123', 'N456'] } → { code }     make a short link
 // GET  /api/links?code=k7m2xqp                → { keys }     the homes behind it
 
-import { cleanKeys, readList, saveList } from '../lib/links.js';
+import { MAX_CODE, cleanKeys, readList, saveList } from '../lib/links.js';
 
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
-      const keys = await readList(String(req.query.code || '').slice(0, 900));
+      const keys = await readList(String(req.query.code || '').slice(0, MAX_CODE));
       return keys ? res.status(200).json({ keys }) : res.status(404).json({ error: 'This link was not found' });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });

@@ -8,6 +8,7 @@ import FilterModal, { PROP_TYPES, DEFAULT_MODAL } from '../components/FilterModa
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
 import TourBar from '../components/TourBar.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
+import SelectAll from '../components/SelectAll.jsx';
 import { DEFAULT_FILTERS, useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
 import { SORT_OPTIONS, isHome, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText } from '../utils/urlFilters.js';
@@ -167,9 +168,9 @@ function SortDropdown({ current, onChange, homes }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function ListingsPage() {
-  const { listings, total, pages, page, filters, loading, error,
+  const { listings, total, pages, page, filters, loading, error, applied, fetchAll,
           applyWith, goToPage } = useListings(urlToApiFilters());
-  const { saved, full, toggleSave, isSaved, clearAll } = useCompare();
+  const { saved, full, toggleSave, isSaved, addAll, removeAll, clearAll } = useCompare();
   const [tip, setTip] = useState(() => { try { return !localStorage.getItem('propedia_tip'); } catch { return true; } });
   const hideTip = () => { setTip(false); try { localStorage.setItem('propedia_tip', '1'); } catch { /* ignore */ } };
   const navigate = useNavigate();
@@ -386,11 +387,12 @@ export default function ListingsPage() {
               </div>
               <SortDropdown homes={isHome(modalValues)} current={sortId} onChange={handleSort}/>
             </div>
+            {!loading && !error && total > 1 && <SelectAll key={JSON.stringify(applied)} total={total} fetchAll={fetchAll} isSaved={isSaved} addAll={addAll} removeAll={removeAll}/>}
           </div>
 
           {tip && saved.length === 0 && !loading && listings.length > 0 && (
             <div className="tour-tip">
-              <p><strong>See several homes in one go.</strong> Tap Select on the homes you like, then book one tour.</p>
+              <p><strong>See several homes in one go.</strong> Tap Select on the homes you like, or Select all, then share them or book one tour.</p>
               <button onClick={hideTip} aria-label="Hide this tip">×</button>
             </div>
           )}

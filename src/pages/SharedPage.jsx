@@ -6,6 +6,7 @@ import ListingNotice from '../components/ListingNotice.jsx';
 import TourBar from '../components/TourBar.jsx';
 import { useCompare } from '../hooks/useListings.js';
 import { formatAddress } from '../utils/format.js';
+import { LISTINGS_AT_ONCE } from '../../lib/limits.js';
 import { SITE } from '../../lib/seo.js';
 import '../styles/compare.css';
 
@@ -33,10 +34,14 @@ export default function SharedPage() {
         const { keys } = await r.json();
         if (!live) return undefined;
         setList({ state: 'ready', keys });
-        keys.forEach(k => fetch(`/api/listing?listingKey=${encodeURIComponent(k)}`)
-          .then(async x => (x.ok ? (await x.json()).listing : [403, 404].includes(x.status) ? null : 'error'))
-          .catch(() => 'error')
-          .then(h => live && setHomes(all => ({ ...all, [k]: h }))));
+        // Homes come in groups, so a long list opens quickly
+        for (let i = 0; i < keys.length; i += LISTINGS_AT_ONCE) {
+          const group = keys.slice(i, i + LISTINGS_AT_ONCE);
+          fetch(`/api/listing?listingKeys=${encodeURIComponent(group.join(','))}`)
+            .then(async x => { if (!x.ok) throw new Error('listing'); const d = await x.json(); return Object.fromEntries(group.map(k => [k, d.failed.includes(k) ? 'error' : d.homes[k] ?? null])); })
+            .catch(() => Object.fromEntries(group.map(k => [k, 'error'])))
+            .then(got => live && setHomes(all => ({ ...all, ...got })));
+        }
         return undefined;
       })
       .catch(() => live && setList({ state: 'error', keys: [] }));

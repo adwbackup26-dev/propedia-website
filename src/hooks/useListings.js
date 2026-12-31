@@ -1,6 +1,7 @@
 // src/hooks/useListings.js — data hook with full filter/sort/pagination state
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { MAX_HOMES as MAX_PICKS } from '../../lib/limits.js';
 
 export const DEFAULT_FILTERS = {
   transactionType: 'For Sale',
@@ -66,9 +67,20 @@ export function useListings(initialFilters = DEFAULT_FILTERS) {
     setPage(1);
   }, []);
   const resetFilters = useCallback(() => { setFiltersState(DEFAULT_FILTERS); setApplied(DEFAULT_FILTERS); setPage(1); }, []);
+  /** Every home in this search, not only this page, up to max. Throws if any part cannot load. */
+  const fetchAll = useCallback(async max => {
+    const size = 50, pagesOf = Math.ceil(Math.min(total, max) / size);
+    const params = Object.fromEntries(Object.entries(applied).filter(([, v]) => v !== ''));
+    const parts = await Promise.all(Array.from({ length: pagesOf }, async (_, i) => {
+      const r = await fetch(`/api/listings?${new URLSearchParams({ ...params, page: i + 1, limit: size })}`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return (await r.json()).listings || [];
+    }));
+    return [...new Map(parts.flat().map(l => [l.ListingKey, l])).values()].slice(0, max);
+  }, [applied, total]);
   const goToPage = useCallback(p => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
 
-  return { listings, total, pages, page, filters, loading, error, setFilters, applyFilters, applyWith, resetFilters, goToPage };
+  return { listings, total, pages, page, filters, applied, fetchAll, loading, error, setFilters, applyFilters, applyWith, resetFilters, goToPage };
 }
 
 export function getVOWSession() {
@@ -100,7 +112,7 @@ export function getUserPrefs() {
 }
 
 // Homes picked for a tour or to compare. Kept on this device, so they are still there tomorrow.
-export const MAX_PICKS = 20;
+export { MAX_PICKS };
 const PICKS = 'propedia_picks';
 const readPicks = () => { try { const v = JSON.parse(localStorage.getItem(PICKS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const PICK_FIELDS = ['ListingKey', 'ListingId', 'ListPrice', 'TransactionType', 'UnparsedAddress', 'StreetNumber', 'StreetName', 'UnitNumber', 'City', 'PostalCode', 'ListOfficeName'];
@@ -122,6 +134,7 @@ export function useCompare() {
     const next = [...saved, ...list.filter(l => !saved.some(s => s.ListingKey === l.ListingKey)).map(slim)];
     setFull(next.length > MAX_PICKS); setSaved(next.slice(0, MAX_PICKS));
   }, [saved]);
+  const removeAll = useCallback(keys => { setFull(false); setSaved(s => s.filter(l => !keys.includes(l.ListingKey))); }, []);
   const clearAll = useCallback(() => { setFull(false); setSaved([]); }, []);
-  return { saved, full, toggleSave, isSaved, addAll, clearAll };
+  return { saved, full, toggleSave, isSaved, addAll, removeAll, clearAll };
 }

@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   const lines = v => (Array.isArray(v) ? v : []).map(t => text(t, 20)).slice(0, 4).join(', ');
   const saved = await saveLead({
     kind: 'tour', name, email, phone, contact,
-    address: text(body.homes, 1800),
+    address: text(body.homes, 12000),
     mls:     keys.join(', '),
     link:    keys.length === 1 ? `https://propedia.ca/listing/${keys[0]}` : `https://propedia.ca/h/${code}`,
     when:    [lines(body.days), lines(body.times)].filter(Boolean).join(' / '),

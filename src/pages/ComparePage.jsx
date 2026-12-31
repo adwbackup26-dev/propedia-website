@@ -7,6 +7,7 @@ import Photo from '../components/Photo.jsx';
 import { TourSheet } from '../components/TourBar.jsx';
 import { useCompare } from '../hooks/useListings.js';
 import { bedsText, formatAddress, propertyTypeLabel, daysListed } from '../utils/format.js';
+import { MAX_COMPARE } from '../../lib/limits.js';
 import '../styles/compare.css';
 
 const money = n => `$${Math.round(n).toLocaleString('en-CA')}`;
@@ -36,7 +37,7 @@ export default function ComparePage() {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const raw  = sp.get('keys') || '';
-  const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, 20);
+  const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, MAX_COMPARE);
   const { saved, toggleSave } = useCompare();
   const [homes, setHomes] = useState({});   // key → listing, or null if it could not be loaded
   const [copied, setCopied] = useState(false);

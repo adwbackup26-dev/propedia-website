@@ -4,7 +4,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getListing, getPhotos, isKey } from '../lib/trreb.js';
-import { readList } from '../lib/links.js';
+import { MAX_CODE, readList } from '../lib/links.js';
 import { listingMeta, SITE } from '../lib/seo.js';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -23,7 +23,7 @@ async function template(host) {
 }
 
 export default async function handler(req, res) {
-  const key = String(req.query.key || ''), code = String(req.query.list || '').slice(0, 900);
+  const key = String(req.query.key || ''), code = String(req.query.list || '').slice(0, MAX_CODE);
   let html;
   try { html = await template(req.headers.host); }
   catch (e) { console.error('[page]', e.message); return res.status(500).send('This page could not be loaded. Please try again.'); }

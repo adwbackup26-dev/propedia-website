@@ -25,8 +25,19 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
   const [photos, setPhotos] = useState([]);
   const [loadingPhotos, setLoadingPhotos] = useState(true);
 
+  // Photos load when the card is close to the screen, so a page of 100 homes stays fast
+  const card = useRef(null);
+  const [near, setNear] = useState(() => !('IntersectionObserver' in window));
+  useEffect(() => {
+    if (near) return undefined;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setNear(true); } }, { rootMargin: '600px' });
+    io.observe(card.current);
+    return () => io.disconnect();
+  }, [near]);
+
   // ── Fetch photos from /api/photos endpoint ──────────────────────────
   useEffect(() => {
+    if (!near) return;
     const fetchPhotos = async () => {
       try {
         setLoadingPhotos(true);
@@ -46,7 +57,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
     };
     
     fetchPhotos();
-  }, [listing.ListingKey]);
+  }, [listing.ListingKey, near]);
 
   const photo     = photos[photoIdx]?.thumb || photos[photoIdx]?.url || null;
   const photoCount = photos.length;
@@ -88,7 +99,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
   }, [photoCount]);
 
   return (
-    <article
+    <article ref={card}
       className={`listing-card${listView ? ' listing-card--list' : ''}${isSaved ? ' is-picked' : ''}`}
       onClick={handleCard}
       role="button" tabIndex={0}

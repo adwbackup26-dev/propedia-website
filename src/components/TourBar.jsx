@@ -8,6 +8,7 @@ import Sheet from './Sheet.jsx';
 import ShareSheet from './ShareSheet.jsx';
 import { useShareLink } from '../hooks/useShareLink.js';
 import { MAX_PICKS } from '../hooks/useListings.js';
+import { MAX_COMPARE } from '../../lib/limits.js';
 import { cleanPhone } from '../../lib/phone.js';
 import { formatPrice, formatAddress } from '../utils/format.js';
 import '../styles/tour.css';
@@ -69,6 +70,7 @@ const ASK = {
 export function TourSheet({ homes, onRemove, onClose, ask = '' }) {
   const [f, setF] = useState({ name: '', phone: '', email: '', contact: 'whatsapp', days: [], times: [], note: '', marketing: false, tour_check: '' });
   const [errors, setErrors] = useState({});
+  const [allShown, setAllShown] = useState(homes.length <= 5);   // a long list would push the form off the screen
   const [state, setState]   = useState('form');   // form, saving, sent, failed
   const set = patch => { setF(p => ({ ...p, ...patch })); setErrors(e => Object.fromEntries(Object.entries(e).filter(([k]) => !(k in patch)))); };
 
@@ -125,7 +127,7 @@ export function TourSheet({ homes, onRemove, onClose, ask = '' }) {
       <form className="tour-form" onSubmit={submit} noValidate>
         <div className="tour-body">
           <ol className="tour-homes">
-            {homes.map(l => (
+            {(allShown ? homes : homes.slice(0, 3)).map(l => (
               <li key={l.ListingKey}>
                 <Photo listingKey={l.ListingKey} style={{ width: 68, height: 50, borderRadius:10, flexShrink: 0 }}/>
                 <span><strong>{priceText(l)}</strong>{formatAddress(l)}{l.ListOfficeName && <em>{l.ListOfficeName}</em>}</span>
@@ -133,6 +135,7 @@ export function TourSheet({ homes, onRemove, onClose, ask = '' }) {
               </li>
             ))}
           </ol>
+          {!allShown && <button type="button" className="tour-bar__quiet tour-more" onClick={() => setAllShown(true)}>Show all {homes.length} homes</button>}
           <Field id="tour-name" label="Your name" type="text" autoComplete="name" maxLength={100} required value={f.name} error={errors.name} onChange={e => set({ name: e.target.value })}/>
           <Field id="tour-phone" label="Phone number" type="tel" autoComplete="tel" maxLength={30} required value={f.phone} error={errors.phone} onChange={e => set({ phone: e.target.value })}/>
           <Field id="tour-email" label="Email address" type="email" autoComplete="email" maxLength={200} required value={f.email} error={errors.email} onChange={e => set({ email: e.target.value })}/>
@@ -177,7 +180,7 @@ export default function TourBar({ saved, full, onRemove, onClear }) {
         </div>
         <p aria-live="polite"><strong>{homesText(saved.length)} selected</strong><span className={full ? 'full' : undefined}>{full ? `${MAX_PICKS} is the most at one time` : 'Share them or see them in one tour'}</span></p>
         <button className="tour-bar__quiet" onClick={onClear}>Clear</button>
-        {saved.length > 1 && <button className="tour-bar__quiet" onClick={() => navigate(`/compare?keys=${saved.map(l => l.ListingKey).join(',')}`)}>Compare</button>}
+        {saved.length > 1 && saved.length <= MAX_COMPARE && <button className="tour-bar__quiet" onClick={() => navigate(`/compare?keys=${saved.map(l => l.ListingKey).join(',')}`)}>Compare</button>}
         <button className="available-btn available-btn--quiet" onClick={() => setSharing(true)}>Share</button>
         <button className="available-btn" onClick={() => setOpen(true)}>Book a tour</button>
       </div>

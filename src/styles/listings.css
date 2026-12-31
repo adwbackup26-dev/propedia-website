@@ -3,9 +3,11 @@
 /* Photos: up and down scrolls the page, sideways changes the photo (useSwipe.js). The hidden side buttons are for a mouse only. */
 /* Kept at the very bottom edge so the brokerage name printed on the photo stays readable */
 .photo-dots { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; pointer-events: none; }
+.detail-hero .photo-dots { left: 18px; bottom: 30px; transform: none; gap: 7px; }
 .photo-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.6); box-shadow: 0 0 2px rgba(0,0,0,.65); transition: transform .2s, background .2s; }
 .photo-dots .is-on { background: #fff; transform: scale(1.35); }
 .photo-dots .is-end { transform: scale(.65); }
+@media (max-width: 760px) { .listing-card--list .photo-dots { display: none; } }   /* the photo is too small there */
 .swipe-x { touch-action: pan-y pinch-zoom; }
 @media (hover: none), (pointer: coarse) { .photo-side { pointer-events: none; } }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }

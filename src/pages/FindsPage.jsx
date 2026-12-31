@@ -41,7 +41,7 @@ export default function FindsPage() {
         </div>
 
         <h2>Near highly rated high schools</h2>
-        <p className="finds-lead">Every home around each school, at any price, for sale or for lease.</p>
+        <p className="finds-lead">Homes in the neighbourhood around each school, at any price, for sale or for lease.</p>
         <nav className="finds-cities" aria-label="Choose a city">{SCHOOL_CITIES.map(c => <a key={c} href={`#${id(c)}`}>{c}</a>)}</nav>
         <div className="finds-schools">
           {SCHOOL_CITIES.map(c => (

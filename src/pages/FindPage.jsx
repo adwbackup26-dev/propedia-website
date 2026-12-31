@@ -51,7 +51,7 @@ function List({ find, lease }) {
               <Link to={`/finds/${find.slug}`} replace aria-current={lease ? undefined : 'page'}>For sale</Link>
               <Link to={`/finds/${find.slug}?for=lease`} replace aria-current={lease ? 'page' : undefined}>For lease</Link>
             </nav>}
-            <button className="find-share" onClick={share}><i className="ti ti-share" aria-hidden="true"/>Share this list</button>
+            <button className="find-share" onClick={share}>Share this list</button>
           </div>
           {told && <p role="status">{told}</p>}
         </div>

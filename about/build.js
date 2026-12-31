@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { QUESTIONS } from '../qna/questions.js';
 import { drawPanorama, drawScene } from '../src/utils/cityScenes.js';
 import { REVIEWS } from './reviews.js';
+import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const TEL = '+16478035288', WA = 'https://wa.me/16478035288', GOOGLE = 'https://share.google/Wq6OkzZhIS7K6UqpM';
@@ -34,11 +35,14 @@ const VIDEOS = [
 ];
 const SOCIAL = [['Instagram', 'https://www.instagram.com/anirudha.finds/'], ['TikTok', 'https://www.tiktok.com/@anirudha.finds'], ['YouTube', 'https://www.youtube.com/@anirudhafinds'], ['Facebook', 'https://www.facebook.com/profile.php?id=61590530723559']];
 const ASKED = ['minimum-down-payment-ontario', 'closing-costs-peel-halton', 'freehold-vs-condo-townhouse-vs-potl', 'rent-in-ontario-newcomer-no-credit-history', 'sell-first-or-buy-first', 'what-does-a-buyers-agent-do-who-pays'].map(s => { const q = QUESTIONS.find(x => x.slug === s); if (!q) throw new Error(`No question called ${s}`); return q; });
-const bubble = r => `<li class="msg"><blockquote>${esc(r.text)}</blockquote><p><b>${esc(r.name)}</b>${r.where ? `, ${esc(r.where)}` : ''}<span>${[r.note, r.from && `Sent on ${r.from}`].filter(Boolean).map(esc).join('. ')}</span></p></li>`;
+const STAR = '<path d="M12 2.6l2.9 6 6.500.9-4.700 4.600 1.100 6.500L12 17.500l-5.800 3.100 1.100-6.500L2.600 9.500l6.500-.9z"/>';
+const stars = n => `<svg class="stars" viewBox="0 0 126 24" role="img" aria-label="${n} out of 5 stars">${[0, 1, 2, 3, 4].map(k => `<g transform="translate(${k * 25.5})"${k < n ? '' : ' class="off"'}>${STAR}</g>`).join('')}</svg>`;
+const bubble = r => `<li class="msg"><blockquote>${r.stars ? stars(r.stars) : ''}${esc(r.text)}${r.full ? `<details><summary>Read the full review</summary><p>${esc(r.full)}</p></details>` : ''}</blockquote><p><b>${esc(r.name)}</b>${r.where ? `, ${esc(r.where)}` : ''}<span>${[r.note, r.from && (r.from === 'Google' ? 'Google review' : `Sent on ${r.from}`)].filter(Boolean).map(esc).join('. ')}</span></p></li>`;
 
 // The Mississauga towers stand beside him, with Milton's cliffs behind the words
-const sky = drawPanorama('a').replace(/<g transform="translate\(0\)">[\s\S]*$/, '').split('<g transform')[0] + [['brampton', -320], ['milton', 80], ['halton-hills', 880], ['mississauga', 480]].map(([c, x], i) => `<g transform="translate(${x})">${drawScene(c, `h${i}`, 'none')}</g>`).join('');
-const CSS = readFileSync(new URL('./about.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
+// The evening city seen through the arch behind him
+const sky = [['brampton', 40], ['mississauga', 400]].map(([c, x], i) => `<g transform="translate(${x})">${drawScene(c, `h${i}`, 'none')}</g>`).join('');
+const CSS = ['../src/styles/wordmark.css', './about.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
 const JS = readFileSync(new URL('./about.client.js', import.meta.url), 'utf8');
 const QR = readFileSync(new URL('./qr.svg', import.meta.url), 'utf8');
 const desc = 'I loved buying our first home so much that I left my corporate career to help others do it. Full-time realtor in Mississauga, Peel and Halton. HomeLife Miracle Realty Ltd., Brokerage.';
@@ -51,13 +55,14 @@ const html = `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style><noscript><style>.stage svg{opacity:1!important}.g{stroke-dashoffset:0!important}</style></noscript></head><body>
 <header class="hero">
-<svg class="sky" viewBox="0 130 1200 370" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}</svg>
-<nav class="bar in" aria-label="Main"><a class="w" href="/">Propedia</a><span><a href="/finds">Finds</a><a href="/qna">Questions</a></span></nav>
+<nav class="bar in" aria-label="Main"><a class="w" href="/">${WORDMARK}</a><span><a href="/finds">Finds</a><a href="/qna">Questions</a></span></nav>
 <div class="hero__in in"><div class="say"><h1>I loved buying our home so much, I made it my life’s work.</h1>
 <p>I’m Anirudha Warhadpande, a full-time realtor in Mississauga. I help families across Peel and Halton find the right home at the right price.</p>
 <div class="btns"><a class="btn gold" href="/finds">See my handpicked homes</a><a class="btn line" href="${WA}" target="_blank" rel="noopener">${ICON.wa}Talk to me</a></div>
 <p class="who">Real Estate Salesperson<br>HomeLife Miracle Realty Ltd., Brokerage</p></div>
-<img class="me" src="/businesscard/me.webp" width="720" height="812" alt="Anirudha Warhadpande smiling in a navy blazer" fetchpriority="high"></div>
+<div class="port"><div class="arch"><svg class="sky" viewBox="400 118 460 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}</svg></div>
+<svg class="gild" viewBox="0 0 500 590" aria-hidden="true"><path pathLength="1" d="M-13 590V250a263 263 0 0 1 526 0V590"/></svg>
+<div class="cut"><img class="me" src="/anirudha/me-evening.webp" width="1080" height="1218" alt="Anirudha Warhadpande smiling in a navy blazer" fetchpriority="high"></div></div></div>
 </header>
 <main>
 <section class="story" aria-labelledby="story"><h2 id="story" class="sr">My story</h2><div class="story__in in">
@@ -68,7 +73,7 @@ const html = `<!DOCTYPE html>
 <div class="three"><div><h3>I explain every step</h3><p>What you are signing, what it costs and what comes next, in plain words.</p></div><div><h3>I look for value</h3><p>Seven years in the markets taught me to ask what something is really worth before paying for it.</p></div><div><h3>I build my own tools</h3><p>I made Propedia so you can see the homes, the monthly cost and the new finds in one place.</p></div></div>
 <p class="proof"><b>15+ families</b> moved into their next home with me in 2026.</p></div></section>
 
-<section class="words" id="reviews" aria-labelledby="words-h"><div class="in head"><div><h2 id="words-h">${REVIEWS.length ? 'What my clients wrote to me' : 'Worked with me?'}</h2><p class="sub">${REVIEWS.length ? 'Real messages, in their own words.' : 'Your honest words help the next family choose with confidence.'}</p></div><div class="arrows"${REVIEWS.length ? '' : ' hidden'}><button aria-label="Earlier messages" data-by="-1">${ICON.left}</button><button aria-label="More messages" data-by="1">${ICON.right}</button></div></div>
+<section class="words" id="reviews" aria-labelledby="words-h"><div class="in head"><div><h2 id="words-h">${REVIEWS.length ? 'What my clients say' : 'Worked with me?'}</h2><p class="sub">${REVIEWS.length ? 'Google reviews, in their own words.' : 'Your honest words help the next family choose with confidence.'}</p></div><div class="arrows"${REVIEWS.length ? '' : ' hidden'}><button aria-label="Earlier messages" data-by="-1">${ICON.left}</button><button aria-label="More messages" data-by="1">${ICON.right}</button></div></div>
 <ul class="rail msgs" tabindex="0" aria-label="Messages from clients"${REVIEWS.length ? '' : ' hidden'}>${REVIEWS.map(bubble).join('')}</ul>
 <div class="in btns"><a class="btn teal" href="${GOOGLE}" target="_blank" rel="noopener">Read or write a Google review</a></div></section>
 
@@ -92,6 +97,6 @@ const html = `<!DOCTYPE html>
 <div class="btns"><a class="btn gold" href="tel:${TEL}">${ICON.call}Call me</a><a class="btn gold" href="${WA}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a><a class="btn line" href="${FORM}" target="_blank" rel="noopener">Book a free consult</a></div>
 <p class="legal">Anirudha Warhadpande, Salesperson, RECO #6011384<br>HomeLife Miracle Realty Ltd., Brokerage<br>1339 Matheson Blvd E, Mississauga, ON L4W 1R1<br>Not intended to solicit buyers or sellers already under contract with a brokerage.<br><a href="/terms">Terms</a> <a href="/privacy">Privacy</a></p></div></footer>
 <dialog class="play" aria-label="Video"><button aria-label="Close the video">${ICON.x}</button><div></div></dialog>
-<script>${JS}</script></body></html>
+<script>${FIRST_JS}${JS}</script></body></html>
 `;
 writeFileSync(new URL('../public/anirudha/index.html', import.meta.url), html);

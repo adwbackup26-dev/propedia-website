@@ -15,6 +15,7 @@ import { findBySlug, searchFor } from '../../lib/finds.js';
 import { SITE } from '../../lib/seo.js';
 import '../styles/listings.css';
 import '../styles/finds.css';
+import Wordmark from '../components/Wordmark.jsx';
 
 export default function FindPage() {
   const { slug } = useParams();
@@ -26,7 +27,7 @@ export default function FindPage() {
   return <List key={`${slug}${lease}`} find={find} lease={lease}/>;
 }
 
-const Head = () => <header className="cmp-head finds-head"><Link to="/" className="wordmark">Propedia</Link><Link to="/finds" className="finds-back">All finds</Link></header>;
+const Head = () => <header className="cmp-head finds-head"><Wordmark/><Link to="/finds" className="finds-back">All finds</Link></header>;
 
 function List({ find, lease }) {
   const { listings, total, pages, page, loading, error, applied, applyWith, fetchAll, goToPage } = useListings({ ...DEFAULT_FILTERS, ...searchFor(find, lease ? 'For Lease' : 'For Sale') });

@@ -1,5 +1,6 @@
 // Writes the plain web pages for propedia.ca/qna into public/qna. Runs before every build.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 import { QUESTIONS, TOPICS } from './questions.js';
 
 const SITE = 'https://propedia.ca', OUT = new URL('../public/qna/', import.meta.url);
@@ -19,7 +20,7 @@ const AGENT = {
   sameAs: ['https://www.instagram.com/anirudha.finds/', 'https://www.tiktok.com/@anirudha.finds', 'https://www.youtube.com/@anirudhafinds', 'https://www.facebook.com/profile.php?id=61590530723559'],
 };
 
-const CSS = `:root{--teal:#0F4C5C;--deep:#0A3844;--gold:#D9B25F;--light:#F2D08A;--cream:#F7F1E6;--ink:#14213D;--soft:#4A5368;--line:#14213d29;--serif:Fraunces,Georgia,serif}
+const CSS = readFileSync(new URL('../src/styles/wordmark.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '') + `:root{--teal:#0F4C5C;--deep:#0A3844;--gold:#D9B25F;--light:#F2D08A;--cream:#F7F1E6;--ink:#14213D;--soft:#4A5368;--line:#14213d29;--serif:Fraunces,Georgia,serif}
 *{box-sizing:border-box;min-width:0}body{color-scheme:only light;margin:0;background:#fff;color:var(--ink);font:17px/1.65 Inter,Arial,sans-serif;overflow-x:clip}
 h1,h2,p,ul{margin:0}h1,h2{font-family:var(--serif);font-weight:700;text-wrap:balance}a{color:var(--teal)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .in{max-width:768px;margin:auto;padding-inline:24px}.bar{background:var(--teal)}.bar .in{max-width:1120px;display:flex;justify-content:space-between;align-items:center;min-height:68px}
@@ -41,7 +42,7 @@ const page = ({ path, title, desc, type, main, data }) => `<!DOCTYPE html>
 <meta property="og:type" content="${type}"><meta property="og:url" content="${SITE}${path}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/businesscard/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>${CSS}</style>
 ${ld({ '@context': 'https://schema.org', '@graph': data })}</head><body>
-<nav class="bar"><div class="in"><a class="w" href="/">Propedia</a><a href="/">Search homes</a></div></nav>
+<nav class="bar"><div class="in"><a class="w" href="/">${WORDMARK}</a><a href="/">Search homes</a></div></nav><script>${FIRST_JS}</script>
 <main><div class="in">${main}</div></main>
 <footer class="reach"><div class="in"><h2>Have a question about your own move?</h2><p>Ask Anirudha directly. He helps buyers, sellers, tenants and landlords across Peel and Halton.</p>
 <div class="act"><a href="tel:+16478035288">Call 647-803-5288</a><a href="https://wa.me/16478035288" target="_blank" rel="noopener">WhatsApp</a><a class="o" href="${FORM}" target="_blank" rel="noopener">Book a free consult</a></div>

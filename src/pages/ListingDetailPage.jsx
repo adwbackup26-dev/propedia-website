@@ -20,6 +20,7 @@ import '../styles/monthly.css';
 import ListingNotice from '../components/ListingNotice.jsx';
 import { bedsText, formatPrice, formatAddress, propertyTypeLabel } from '../utils/format.js';
 import '../styles/listings.css';
+import Wordmark from '../components/Wordmark.jsx';
 
 let _mapboxToken = null;
 async function getMapboxToken() {
@@ -166,7 +167,7 @@ export default function ListingDetailPage() {
 
   if (error||!listing) return (
     <>
-      <header className="mp-nav"><Link to="/" className="wordmark">Propedia</Link></header>
+      <header className="mp-nav"><Wordmark/></header>
       <div className="listings-empty" style={{ paddingTop:96 }}>
         <i className="listings-empty__icon ti ti-home-off" aria-hidden="true"/>
         <h2>{error === 'down' ? "This home could not load" : "This home isn't available"}</h2>
@@ -217,7 +218,7 @@ export default function ListingDetailPage() {
 
       {/* Nav */}
       <header className="mp-nav">
-        <Link to="/" className="wordmark">Propedia</Link>
+        <Wordmark/>
         <button className="mp-nav__link" onClick={()=>navigate(-1)}>← Back<span className="wide-only"> to homes</span></button>
         {picks.length > 0 && <button className="mp-nav__filters active" style={{ marginLeft:'auto' }} onClick={()=>setTourOpen(true)}>My tour ({picks.length})</button>}
       </header>

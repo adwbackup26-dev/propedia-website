@@ -1,0 +1,22 @@
+/* The word Propedia. Once per visit a gold dot bounces across the letters and lands as the dot of the i. After that it gives a small hop now and then. */
+.pw { display: inline-block; white-space: nowrap; line-height: 1; }
+.pw span { display: inline-block; }
+.pw .pw-i { position: relative; }
+.pw .pw-x { position: absolute; left: 50%; top: .035em; width: .215em; height: .215em; margin-left: -.112em; }
+.pw .pw-d { display: block; width: 100%; height: 100%; border-radius: 50%; background: #F2D08A; transform-origin: 50% 100%; animation: pw-hop 8s 5s infinite; }
+.pw.is-first .pw-l { animation: pw-rise .7s cubic-bezier(.16,1,.3,1) calc(var(--w, 0s) + var(--n) * 60ms) both; }
+.pw.is-first .pw-x { animation: pw-across 1.35s linear calc(var(--w, 0s) + .3s) both; }
+.pw.is-first .pw-d { animation: pw-bounce 1.35s calc(var(--w, 0s) + .3s) both, pw-land .8s cubic-bezier(.16,1,.3,1) calc(var(--w, 0s) + 1.65s), pw-hop 8s calc(var(--w, 0s) + 7s) infinite; }
+@keyframes pw-rise { from { opacity: 0; transform: translateY(.55em) rotate(5deg); } }
+@keyframes pw-across { from { transform: translateX(-3.35em); } }
+@keyframes pw-bounce {
+  0% { transform: translateY(-1.5em); opacity: 0; animation-timing-function: cubic-bezier(.5,0,.9,.6); } 8% { opacity: 1; }
+  22% { transform: translateY(0) scale(1.35, .6); animation-timing-function: cubic-bezier(.1,.5,.4,1); }
+  40% { transform: translateY(-.85em); animation-timing-function: cubic-bezier(.6,0,.9,.5); }
+  58% { transform: translateY(0) scale(1.28, .68); animation-timing-function: cubic-bezier(.1,.5,.4,1); }
+  78% { transform: translateY(-.62em); animation-timing-function: cubic-bezier(.6,0,.9,.5); }
+  100% { transform: none; }
+}
+@keyframes pw-land { 0% { transform: scale(1.7, .45); box-shadow: 0 0 0 0 #F2D08Acc; } 45% { transform: scale(.86, 1.22); } 100% { transform: none; box-shadow: 0 0 0 .55em #F2D08A00; } }
+@keyframes pw-hop { 0%, 7%, 100% { transform: none; } 1.2% { transform: scale(1.22, .74); } 3% { transform: translateY(-.26em) scale(.94, 1.08); } 5% { transform: scale(1.14, .84); } 6% { transform: translateY(-.05em); } }
+@media (prefers-reduced-motion: reduce) { .pw *, .pw.is-first * { animation: none !important; } }

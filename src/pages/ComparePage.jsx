@@ -9,6 +9,7 @@ import { useCompare } from '../hooks/useListings.js';
 import { bedsText, formatAddress, propertyTypeLabel, daysListed } from '../utils/format.js';
 import { MAX_COMPARE } from '../../lib/limits.js';
 import '../styles/compare.css';
+import Wordmark from '../components/Wordmark.jsx';
 
 const money = n => `$${Math.round(n).toLocaleString('en-CA')}`;
 
@@ -76,7 +77,7 @@ export default function ComparePage() {
   return (
     <div className="cmp-page">
       <header className="cmp-head">
-        <Link to="/" className="wordmark">Propedia</Link>
+        <Wordmark/>
         {/* Go back to the same search if they came from one */}
         <button className="cmp-back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}>← Back to homes</button>
         {keys.length > 1 && <button className="cmp-copy" onClick={copy} aria-live="polite">{copied ? 'Link copied' : 'Copy link to share'}</button>}

@@ -9,6 +9,7 @@ import { formatAddress } from '../utils/format.js';
 import { LISTINGS_AT_ONCE } from '../../lib/limits.js';
 import { SITE } from '../../lib/seo.js';
 import '../styles/compare.css';
+import Wordmark from '../components/Wordmark.jsx';
 
 const plural = n => `${n} home${n === 1 ? '' : 's'}`;
 
@@ -64,7 +65,7 @@ export default function SharedPage() {
   return (
     <div className="cmp-page">
       <header className="cmp-head">
-        <Link to="/" className="wordmark">Propedia</Link>
+        <Wordmark/>
         <Link to="/" className="cmp-back shared-search">Search all homes</Link>
       </header>
       <main className="cmp-main">

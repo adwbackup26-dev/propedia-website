@@ -1,9 +1,10 @@
-// Writes propedia.ca/businesscard into public/businesscard/index.html. One phone screen: who he is, every way to reach him, a one touch Google review, his finds and his five profiles.
+// Writes propedia.ca/businesscard into public/businesscard/index.html. One phone screen: who he is, every way to reach him, his five profiles, a one touch Google review, his finds, the referral promise and a share button.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 
 const CSS = ['../src/styles/wordmark.css', './card.css'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
+const JS = readFileSync(new URL('./card.client.js', import.meta.url), 'utf8');
 const I = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, P = d => I(`<path d="${d}"/>`);
 const out = 'target="_blank" rel="noopener"';
 const REVIEW = 'https://search.google.com/local/writereview?placeid=ChIJCWkaMNNJPSQRPzZCHbudfoA'; // opens the review box itself
@@ -27,7 +28,16 @@ const SOCIAL = [
   ['Google', 'My reviews', 'https://share.google/Wq6OkzZhIS7K6UqpM', P('M18.500 6.500A8.500 8.500 0 1 0 20.500 12H12.500')],
 ];
 const sky = [['brampton', 40], ['mississauga', 400]].map(([c, x], i) => `<g transform="translate(${x})">${drawScene(c, `h${i}`, 'none')}</g>`).join('');
-const save = `<a class="save" href="/businesscard/anirudha-warhadpande.vcf" download="Anirudha Warhadpande.vcf">${P('M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M18 14v7M14.500 17.500h7')}Save my contact</a>`;
+const SHARE = P('M12 15V3M8 7l4-4 4 4M5 12v8h14v-8');
+const save = `<div class="acts"><a class="save" href="/businesscard/anirudha-warhadpande.vcf" download="Anirudha Warhadpande.vcf">${P('M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M18 14v7M14.500 17.500h7')}Save my contact</a><button class="share" type="button" data-share>${SHARE}<span>Share me</span></button></div>`;
+// The donation is Anirudha's own promise (Dec 31, 2026). No SickKids logo without their yes. RECO Bulletin 5.1: the conditions of a promise must be stated, so they are in this panel.
+const HEART = P('M12 20.500S3 15 3 8.800A4.800 4.800 0 0 1 12 6.500 4.800 4.800 0 0 1 21 8.800C21 15 12 20.500 12 20.500z');
+const REFER = `<button class="refer" type="button" aria-haspopup="dialog" data-refer>${HEART}<span><b>Refer me, help SickKids</b><small>I donate 20% of my commission from it</small></span>${NEXT}</button>`;
+const PANEL = `<dialog class="panel" aria-labelledby="refer-h"><form method="dialog"><button class="x" aria-label="Close">${P('M6 6l12 12M18 6L6 18')}</button></form>
+<h2 id="refer-h">Your referral helps SickKids</h2><p>When someone you refer buys, sells or rents a home with me, I donate 20% of the commission I earn from it to SickKids hospital.</p>
+<ol><li>Share my card with someone who is planning a move.</li><li>Ask them to tell me you sent them.</li><li>Once their deal closes and I am paid, I make the donation.</li></ol>
+<button class="save" type="button" data-share>${SHARE}<span>Share my card</span></button>
+<p class="fine">This is my own promise, paid from my commission. It costs you and your friend nothing extra. SickKids does not sponsor or endorse it.</p></dialog>`;
 const ID = `<div class="id"><h1 class="name">Anirudha Warhadpande</h1><p class="role">REALTOR®<br>HomeLife Miracle Realty Ltd., Brokerage</p></div>`;
 
 const html = `<!DOCTYPE html>
@@ -43,8 +53,11 @@ const html = `<!DOCTYPE html>
 ${ID}${NUMBERS}${save}</header>
 <main class="low">${ID}${NUMBERS}${save}
 <nav class="four" aria-label="More ways to reach me">${REACH.map(([n, u, i, o]) => `<a href="${u}"${o ? ` ${out}` : ''}>${i}${n}</a>`).join('')}</nav>
-<nav class="soc" aria-label="My profiles">${SOCIAL.map(([n, h, u, i]) => `<a href="${u}" ${out}>${i}<span><b>${n}</b><small>${h}</small></span></a>`).join('')}<a class="rev" href="${REVIEW}" ${out}><span><b>Leave a review</b>${STARS}</span></a></nav>
-<a class="go" href="/finds"><b>See my handpicked finds</b>${NEXT}</a></main>
-<script>${FIRST_JS}</script></body></html>
+<nav class="soc" aria-label="My profiles">${SOCIAL.map(([n, h, u, i]) => `<a href="${u}" ${out} aria-label="${n}, ${h}">${i}${n}</a>`).join('')}</nav>
+<div class="two"><a class="rev" href="${REVIEW}" ${out}><span><b>Leave a review</b>${STARS}</span></a><a class="go" href="/finds"><b>Handpicked finds</b>${NEXT}</a></div>
+${REFER}
+<a class="site" href="/">propedia.ca</a></main>
+${PANEL}<p class="said" role="status"></p>
+<script>${FIRST_JS}${JS}</script></body></html>
 `;
 writeFileSync(new URL('../public/businesscard/index.html', import.meta.url), html);

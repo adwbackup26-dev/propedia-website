@@ -14,6 +14,7 @@ import { DEFAULT_FILTERS, useClearOnNewSearch, useListings, useCompare, getVOWSe
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
 import { SORT_OPTIONS, isHome, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText } from '../utils/urlFilters.js';
 import '../styles/listings.css';
+import Wordmark from '../components/Wordmark.jsx';
 
 // ── Icons ────────────────────────────────────────────────────────────────────
 const SearchIcon = () => <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>;
@@ -265,7 +266,7 @@ export default function ListingsPage() {
     <>
       {/* ── Nav ───────────────────────────────────────────────────────── */}
       <header className="mp-nav" role="banner">
-        <Link to="/" className="wordmark">Propedia</Link>
+        <Wordmark/>
 
         <div ref={searchWrapRef} className="mp-nav__find">
           <form className="mp-nav__search" onSubmit={handleSearch} role="search">

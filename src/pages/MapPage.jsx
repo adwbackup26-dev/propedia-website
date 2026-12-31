@@ -18,6 +18,7 @@ import SelectButton from '../components/SelectButton.jsx';
 import { useClearOnNewSearch, useCompare } from '../hooks/useListings.js';
 import { modalToURL, placeText, sortFromURL, urlToApiFilters, urlToModal } from '../utils/urlFilters.js';
 import '../styles/map.css';
+import Wordmark from '../components/Wordmark.jsx';
 
 const GTA = { center: [43.7, -79.5], zoom: 10 };
 const MAX_HOMES = 200;
@@ -217,7 +218,7 @@ export default function MapPage() {
   return (
     <div className="mp-page">
       <header className="mp-bar">
-        <Link to="/" className="wordmark">Propedia</Link>
+        <Wordmark/>
         <Link to={`/${window.location.search}`} className="mp-btn"><i className="ti ti-list" aria-hidden="true"/>List</Link>
         <PlaceSearch value={modal.place.label} onPick={place => apply({ ...modal, place })}/>
         <button className="mp-btn" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog"><i className="ti ti-adjustments-horizontal" aria-hidden="true"/>Filters</button>

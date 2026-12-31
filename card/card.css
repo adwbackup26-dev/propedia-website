@@ -1,0 +1,44 @@
+:root{--teal:#0F4C5C;--deep:#0A3440;--gold:#D9B25F;--light:#F2D08A;--cream:#F7F1E6;--ink:#14213D;--serif:Fraunces,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:var(--cream)}
+body{color-scheme:only light;margin:0;color:var(--ink);font:500 16px/1.4 Figtree,Arial,sans-serif;overflow-x:clip;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+h1,p{margin:0}a{color:inherit;text-decoration:none}
+.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+/* Top: name on the left, him in the gold doorway on the right. The doorway takes the height the phone has left, so everything stays on one screen. */
+.top{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:18px;background:linear-gradient(100deg,var(--deep),#0E4655);color:#fff;padding:0 20px 16px}
+.w{display:inline-flex;align-items:center;align-self:start;justify-self:start;min-height:48px;font:700 24px/1 var(--serif);letter-spacing:-.01em}
+.port{grid-column:2;grid-row:1/3;position:relative;height:42vw;aspect-ratio:500/590;margin:26px 8px 0 0;align-self:end}
+.top .id{align-self:end}
+.arch{position:absolute;inset:0;border-radius:999px 999px 0 0;overflow:hidden;background:radial-gradient(75% 40% at 76% 56%,#FFD99A 0,#F0B26ACC 34%,#F0B26A00 100%),linear-gradient(#174F63 0,#3F7079 26%,#A98F78 46%,#E3A766 62%,#0B303B 70%)}
+.sky{position:absolute;left:0;top:0;width:100%;height:70%}
+.gild{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--gold);stroke-width:5}.gild path{stroke-dasharray:1;animation:gild 1.8s cubic-bezier(.5,0,.1,1) .2s backwards}@keyframes gild{from{stroke-dashoffset:1}}
+.port::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-1px;height:2.5px;background:var(--gold)}
+.cut{position:absolute;inset:0;clip-path:inset(-30% 0 0)}.me{position:absolute;left:-6%;bottom:0;width:112%;max-width:none;height:auto}
+.sc-glow{animation:glow 7s ease-in-out infinite alternate}.sc-shine{animation:shine 4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.65}to{opacity:1}}@keyframes shine{from{opacity:.35}to{opacity:1}}
+.name{font:700 clamp(23px,6.6vw,29px)/1.08 var(--serif);letter-spacing:-.015em}
+.role{margin-top:7px;font-size:14px;line-height:1.35;color:#ffffffe6}
+.num{grid-column:1/3;margin-top:14px;border-top:1px solid #ffffff40}
+.num a{display:flex;align-items:center;gap:12px;min-height:44px;font-size:18px;font-weight:700;border-bottom:1px solid #ffffff40}.num a:hover{text-decoration:underline;text-underline-offset:4px}.num .i{width:20px;height:20px;color:var(--light)}
+.save{grid-column:1/3;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:12px;border-radius:10px;background:var(--gold);color:var(--ink);font-size:17px;font-weight:700;transition:background .2s}.save:hover{background:var(--light)}
+/* Bottom: three more ways to reach him, five profiles, one touch review, his finds */
+.low{width:100%;max-width:520px;margin:0 auto;padding:12px 20px max(12px,env(safe-area-inset-bottom))}.low>.id,.low>.num,.low>.save{display:none}
+.three{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
+.three a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 6px;border-radius:10px;background:var(--teal);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;transition:background .2s}.three a:hover{background:var(--deep)}.three .i{width:19px;height:19px}
+.soc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.soc a{display:flex;align-items:center;gap:11px;min-height:clamp(50px,7.7svh,70px);padding:4px 12px;border-radius:12px;background:#fff;line-height:1.25;transition:box-shadow .2s}.soc a:hover,.go:hover{box-shadow:0 6px 18px #14213d1f}
+.soc .i{width:26px;height:26px;color:var(--teal)}.soc b{display:block;font-size:16px;font-weight:700}.soc small{display:block;font-size:14px;color:#4A5368;white-space:nowrap}
+.soc .rev{background:var(--light);padding-left:16px}.stars{display:block;width:94px;height:18px;margin-top:2px;fill:#8A5A00}
+.go{display:flex;align-items:center;min-height:50px;margin-top:8px;padding:0 14px;border-radius:12px;border:1.5px solid var(--teal);color:var(--teal);font-size:16px;font-weight:700;transition:box-shadow .2s}.go b{flex:1}.go .i{width:20px;height:20px}
+@media(max-width:389px){.top,.low{padding-inline:14px}.top{column-gap:12px}.soc a{padding-inline:9px;gap:8px}.soc .i{width:23px;height:23px}.soc small{font-size:13px}.soc .rev{padding-left:12px}.three{gap:6px}.three a{font-size:14px;gap:5px}}
+@media(max-height:700px) and (max-width:759px){.w{min-height:38px;font-size:21px}.port{margin-top:18px;height:min(42vw,calc(100svh - 468px))}.role{font-size:13px;margin-top:4px;line-height:1.3}.num{margin-top:8px}.num a{min-height:40px;font-size:17px}.save{min-height:44px;margin-top:8px}.top{padding-bottom:10px}.low{padding-top:8px;padding-bottom:8px}.three a{min-height:42px}.soc{gap:6px;margin-top:6px}.soc a{min-height:48px}.soc b{font-size:15px}.go{min-height:44px;margin-top:6px}.stars{height:15px;width:78px}}
+@media(max-height:585px) and (max-width:759px){.soc a{min-height:45px}.save{min-height:42px}.go{min-height:42px}.num a{min-height:38px}}
+@media(min-height:790px) and (max-width:759px){.num a{min-height:50px;font-size:19px}.save{min-height:54px}.three a{min-height:50px}.go{min-height:54px}}
+/* Tablet and computer: him on the left, the card on the right, still one screen */
+@media(min-width:760px){
+body{flex-direction:row}.top{flex:1 1 50%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0 32px;overflow:hidden}.top .id,.top .num,.top .save{display:none}.w{align-self:flex-start;min-height:72px;font-size:28px}
+.port{height:min(76svh,620px,47vw);margin:auto 0 0}.gild{stroke-width:2.5}.port::after{left:-60vw;right:-60vw}
+.low{flex:1 1 50%;max-width:none;margin:0;padding:24px clamp(28px,6vw,96px);display:flex;flex-direction:column;justify-content:center}.low>*{width:100%;max-width:480px}.low>.id,.low>.num{display:block}.low>.save{display:flex}
+.name{font-size:clamp(30px,3.4vw,44px)}.low .role{color:var(--ink);font-size:16px;margin-top:8px}.low .num{border-color:#14213d29}.low .num a{border-color:#14213d29}.low .num .i{color:var(--teal)}.low .save{margin:14px 0 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

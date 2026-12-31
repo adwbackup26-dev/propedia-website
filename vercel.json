@@ -34,6 +34,8 @@
     { "source": "/.well-known/oauth-authorization-server", "destination": "/api/flow?part=server" },
     { "source": "/instantflow", "destination": "/instantflow.html" },
     { "source": "/instantflow/(.*)", "destination": "/instantflow.html" },
+    { "source": "/instantflowdemo", "destination": "/instantflowdemo.html" },
+    { "source": "/instantflowdemo/(.*)", "destination": "/instantflowdemo.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { step, useSwipe } from '../hooks/useSwipe.js';
 import SelectButton from './SelectButton.jsx';
 import { bedsText, formatPrice, formatAddress, formatCityLine, daysListed,
          propertyTypeLabel } from '../utils/format.js';
@@ -85,18 +86,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
   const handleCard = useCallback(() => navigate(`/listing/${listing.ListingKey}`), [navigate, listing.ListingKey]);
 
-  // Touch / swipe support
-  const touchX = useRef(null);
-  const onTouchStart = useCallback(e => { touchX.current = e.touches[0].clientX; }, []);
-  const onTouchEnd   = useCallback(e => {
-    if (touchX.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchX.current;
-    touchX.current = null;
-    if (Math.abs(dx) > 40) {
-      e.preventDefault(); // prevent synthetic click → navigation after swipe
-      dx < 0 ? setPhotoIdx(i => (i + 1) % photoCount) : setPhotoIdx(i => (i - 1 + photoCount) % photoCount);
-    }
-  }, [photoCount]);
+  const swipe = useSwipe(by => setPhotoIdx(i => step(i, by, photoCount)));
 
   return (
     <article ref={card}
@@ -107,7 +97,7 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
       aria-label={`${address} — ${formatPrice(price)}`}
     >
       {/* ── Photo ─────────────────────────────────────────────────────── */}
-      <div className={`card-photo`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={{
+      <div className="card-photo swipe-x" {...swipe} style={{
         position: 'relative',
         ...(listView ? {} : { paddingTop: '64%' }),
         background: '#F7F1E6', overflow: 'hidden', flexShrink: 0,
@@ -124,11 +114,11 @@ const ListingCard = memo(function ListingCard({ listing, isSaved, onSave, listVi
 
         {/* Carousel arrows */}
         {photoCount > 1 && <>
-          <button onClick={prevPhoto} aria-label="Previous photo"
+          <button className="photo-side" onClick={prevPhoto} aria-label="Previous photo"
             style={{ position:'absolute', left:0, top:0, bottom:0, width:34, background:'rgba(0,0,0,0)', border:'none', color:'rgba(255,255,255,0)', fontSize:22, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .2s,color .2s' }}
             onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,0,0,.5)';e.currentTarget.style.color='rgba(255,255,255,.9)'}}
             onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,0,0,0)';e.currentTarget.style.color='rgba(255,255,255,0)'}}>‹</button>
-          <button onClick={nextPhoto} aria-label="Next photo"
+          <button className="photo-side" onClick={nextPhoto} aria-label="Next photo"
             style={{ position:'absolute', right:0, top:0, bottom:0, width:34, background:'rgba(0,0,0,0)', border:'none', color:'rgba(255,255,255,0)', fontSize:22, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .2s,color .2s' }}
             onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,0,0,.5)';e.currentTarget.style.color='rgba(255,255,255,.9)'}}
             onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,0,0,0)';e.currentTarget.style.color='rgba(255,255,255,0)'}}>›</button>

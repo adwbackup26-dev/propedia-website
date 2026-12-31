@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { TourSheet } from '../components/TourBar.jsx';
 import PriceSqFt from '../components/PriceSqFt.jsx';
 import { MAX_PICKS, useCompare, getVOWSession } from '../hooks/useListings.js';
+import { step, useSwipe } from '../hooks/useSwipe.js';
 import { MonthlyLine, MonthlyCalculator } from '../components/MonthlyCost.jsx';
 import { monthlyCost, range } from '../utils/monthly.js';
 import '../styles/monthly.css';
@@ -107,6 +108,7 @@ export default function ListingDetailPage() {
   const [error,        setError]        = useState(null);
   const [photoIdx,     setPhotoIdx]     = useState(0);
   const [lightbox,     setLightbox]     = useState(false);
+  const swipe = useSwipe(by => setPhotoIdx(i => step(i, by, photos.length)));
   const [similar,      setSimilar]      = useState([]);
   const [hasVOW,       setHasVOW]       = useState(() => getVOWSession());
   const [vowOpen,      setVowOpen]      = useState(false);
@@ -234,14 +236,14 @@ export default function ListingDetailPage() {
 
         {/* Hero */}
         <div>
-          <div className="detail-hero" style={{ position:'relative', height:400, background:BG[photoIdx%BG.length], overflow:'hidden' }}>
+          <div className="detail-hero swipe-x" {...swipe} style={{ position:'relative', height:400, background:BG[photoIdx%BG.length], overflow:'hidden' }}>
             {currentPhoto
               ? <img src={currentPhoto} alt={address} style={{ width:'100%', height:'100%', objectFit:'cover' }} loading="eager"/>
               : <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center' }}><i className="ti ti-building-estate" style={{ fontSize:96, color:'rgba(255,255,255,.06)' }}/></div>
             }
             {photoCount>1 && <>
-              <button onClick={()=>setPhotoIdx(i=>(i-1+photoCount)%photoCount)} style={{ position:'absolute', left:0, top:0, bottom:0, width:52, background:'rgba(0,0,0,0)', border:'none', color:'rgba(255,255,255,0)', fontSize:26, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .2s,color .2s' }} onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,0,0,.4)';e.currentTarget.style.color='rgba(255,255,255,.9)'}} onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,0,0,0)';e.currentTarget.style.color='rgba(255,255,255,0)'}}>‹</button>
-              <button onClick={()=>setPhotoIdx(i=>(i+1)%photoCount)} style={{ position:'absolute', right:0, top:0, bottom:0, width:52, background:'rgba(0,0,0,0)', border:'none', color:'rgba(255,255,255,0)', fontSize:26, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .2s,color .2s' }} onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,0,0,.4)';e.currentTarget.style.color='rgba(255,255,255,.9)'}} onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,0,0,0)';e.currentTarget.style.color='rgba(255,255,255,0)'}}>›</button>
+              <button className="photo-side" aria-label="Previous photo" onClick={()=>setPhotoIdx(i=>(i-1+photoCount)%photoCount)} style={{ position:'absolute', left:0, top:0, bottom:0, width:52, background:'rgba(0,0,0,0)', border:'none', color:'rgba(255,255,255,0)', fontSize:26, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .2s,color .2s' }} onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,0,0,.4)';e.currentTarget.style.color='rgba(255,255,255,.9)'}} onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,0,0,0)';e.currentTarget.style.color='rgba(255,255,255,0)'}}>‹</button>
+              <button className="photo-side" aria-label="Next photo" onClick={()=>setPhotoIdx(i=>(i+1)%photoCount)} style={{ position:'absolute', right:0, top:0, bottom:0, width:52, background:'rgba(0,0,0,0)', border:'none', color:'rgba(255,255,255,0)', fontSize:26, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'background .2s,color .2s' }} onMouseEnter={e=>{e.currentTarget.style.background='rgba(0,0,0,.4)';e.currentTarget.style.color='rgba(255,255,255,.9)'}} onMouseLeave={e=>{e.currentTarget.style.background='rgba(0,0,0,0)';e.currentTarget.style.color='rgba(255,255,255,0)'}}>›</button>
             </>}
             <div style={{ position:'absolute', top:14, left:14, display:'flex', gap:8 }}>
               <span style={{ fontSize:15, fontWeight:700, padding:'4px 11px', borderRadius:6, background:isSold?'var(--ink)':isLease?'var(--gold)':'#0F4C5C', color:isLease&&!isSold?'var(--ink)':'#fff' }}>{isSold?closedLabel:listing.TransactionType}</span>
@@ -390,21 +392,13 @@ function Lightbox({ photos, startIdx, onClose }) {
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
   }, []);
 
-  const touchStart = React.useRef(null);
-  const onTouchStart = e => { touchStart.current = e.touches[0].clientX; };
-  const onTouchEnd   = e => {
-    if (touchStart.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStart.current;
-    if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
-    touchStart.current = null;
-  };
+  const swipe = useSwipe(by => setIdx(i => step(i, by, total)));
 
   const url = photos[idx]?.large || photos[idx]?.url;
 
   return (
     <div
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
+      className="swipe-x" {...swipe}
       style={{ position:'fixed', inset:0, zIndex:1000, background:'#0C0D10', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center' }}
     >
       {/* Close */}

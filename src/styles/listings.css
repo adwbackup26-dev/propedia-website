@@ -1,5 +1,8 @@
 /* Propedia list and listing pages */
 @keyframes card-photo-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Photos: up and down scrolls the page, sideways changes the photo (useSwipe.js). The hidden side buttons are for a mouse only. */
+.swipe-x { touch-action: pan-y pinch-zoom; }
+@media (hover: none), (pointer: coarse) { .photo-side { pointer-events: none; } }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
 /* ── Top bar ── */

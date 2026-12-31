@@ -17,7 +17,7 @@ export default function HabitsPage() {
   return <>
     <Header title="Habits" sub={`${monthDay(ws)} to ${monthDay(addDays(ws, 6))}`}><button className="head__btn" onClick={() => setEdit(true)}>Edit</button></Header>
     <main className="page">
-      <div className="row habbar"><div><p className="score">{score.pct === null ? 'No score yet' : `${score.pct}%`}</p><p className="quiet">{score.total > 0 && `${score.done} of ${score.total} done. `}{prev.total > 0 && `Week before: ${prev.pct}%`}</p></div>
+      <div className="row habbar"><div><p className="score">{score.pct === null ? 'No score yet' : `${score.pct}%`}</p><p className="quiet">{score.total > 0 && `${score.done} of ${score.total} done. `}{prev.total > 0 && `Week before: ${prev.pct}%`}</p>{score.total > 0 && <div className="meter" aria-hidden="true"><i style={{ width: `${score.pct}%` }} /></div>}</div>
         <div className="cal__nav"><button aria-label="Week before" onClick={() => setWs(addDays(ws, -7))}><Icon n="left" /></button><button className="cal__today" disabled={ws === weekStart(today)} onClick={() => setWs(weekStart(today))}>This week</button><button aria-label="Week after" disabled={ws >= weekStart(today)} onClick={() => setWs(addDays(ws, 7))}><Icon n="right" /></button></div></div>
       <div className="hab">
         <div className="hab__days" aria-hidden="true"><span />{days.map(d => <span key={d} className={d === today ? 'is-today' : ''}>{dow(d)}<b>{dayNum(d)}</b></span>)}</div>
@@ -25,7 +25,7 @@ export default function HabitsPage() {
           {days.map(d => { const c = cell(st, marks, h, d, today); return <button key={d} className={`c c--${c}`} disabled={!NEXT[c]} aria-label={`${h.name}, ${longDay(d)}: ${SAY[c]}`} onClick={() => tap(h, d, c)}><i>{c === 'done' ? <Icon n="check" size={18} /> : c === 'miss' ? <Icon n="x" size={15} /> : c === 'rest' ? <em>Off</em> : null}</i></button>; })}</div>; })}
       </div>
       <Field label={ws === weekStart(today) ? 'Shoot day this week' : 'Shoot day that week'} hint="Prospecting, Iteration Inc and Showings do not count on this day, unless you change that in Edit."><select value={shootIdx(st, ws)} onChange={e => s.saveStreak({ weekShoot: { [ws]: Number(e.target.value) } })}>{DOW.map((d, i) => <option key={d} value={i}>{longDay(addDays(ws, i))}</option>)}</select></Field>
-      {past.length > 0 && <section className="past"><h2>Past weeks</h2><ul className="list">{past.map(([w, x]) => <li key={w}><button onClick={() => { setWs(w); window.scrollTo(0, 0); }}><span>{monthDay(w)} to {monthDay(addDays(w, 6))}</span><b>{x.pct}%</b></button></li>)}</ul></section>}
+      {past.length > 0 && <section className="past"><h2>Past weeks</h2><ul className="list">{past.map(([w, x]) => <li key={w}><button onClick={() => { setWs(w); window.scrollTo(0, 0); }}><span>{monthDay(w)} to {monthDay(addDays(w, 6))}</span><span className="meter" aria-hidden="true"><i style={{ width: `${x.pct}%` }} /></span><b>{x.pct}%</b></button></li>)}</ul></section>}
     </main>
     {edit && <EditHabits close={() => setEdit(false)} />}
   </>;

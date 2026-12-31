@@ -7,6 +7,12 @@ import { useStore } from './store.jsx';
 const P = {
   plus: 'M12 5v14M5 12h14', phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2', msg: 'M4 5h16v11H9l-5 4z',
   left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', x: 'M6 6l12 12M18 6L6 18', gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4',
+  people: 'M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M2.5 20a6.5 6.5 0 0 1 13 0M16 4.9a3.5 3.5 0 0 1 0 6.2M18 14.2a6.5 6.5 0 0 1 3.5 5.8',
+  cal: 'M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5M3.5 10h17M8 2.8v4M16 2.8v4',
+  mail: 'M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5M3.5 6.5L12 13l8.5-6.5',
+  habit: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8 12.2l2.8 2.8L16 9.5', chat: 'M12 3.5a8.5 8.5 0 0 0-7.4 12.7L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.500M8.500 10.500h7M8.500 13.500h4.500',
+  pin: 'M12 21.500s7-6.300 7-11.500a7 7 0 1 0-14 0c0 5.200 7 11.500 7 11.500M12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',
   star: 'M12 17.8l-6.2 3.2 1.2-6.9-5-4.8 6.9-1L12 2l3.1 6.3 6.9 1-5 4.8 1.2 6.9z', grip: 'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01', check: 'M5 12l5 5L20 7',
 };
 export const Icon = ({ n, size = 20, fill }) => <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={n === 'grip' ? 2.8 : 2} strokeLinecap="round" strokeLinejoin="round"><path d={P[n]} /></svg>;
@@ -14,7 +20,11 @@ export const Icon = ({ n, size = 20, fill }) => <svg aria-hidden="true" width={s
 export function Header({ title, sub, children, back }) {
   return <header className="head"><div className="head__in"><div className="head__t">{back && <Link className="head__back" to={back[0]}><Icon n="left" size={18} />{back[1]}</Link>}<h1>{title}</h1>{sub && <p>{sub}</p>}</div><div className="head__r">{children}</div></div></header>;
 }
-export const AddButton = ({ label, onClick }) => <button className="add" aria-label={label} title={label} onClick={onClick}><Icon n="plus" size={22} /></button>;
+export const AddButton = ({ label, onClick }) => <button className="add" aria-label={label} title={label} onClick={onClick}><Icon n="plus" size={22} /><span>{label}</span></button>;
+export const AddLink = ({ label = 'Add', onClick }) => <button className="mini" onClick={onClick}><Icon n="plus" size={16} />{label}</button>;
+export const MapLink = ({ address }) => <a className="round" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer" aria-label={`Directions to ${address}`} title="Map"><Icon n="pin" /></a>;
+/** First letters of the name, so a long list is easier to scan */
+export const Face = ({ name }) => <span className="face" aria-hidden="true">{(name || '?').trim().split(/\s+/).filter((_, i, a) => i === 0 || i === a.length - 1).map(w => [...w][0]).join('').toUpperCase()}</span>;
 export const Seg = ({ items, value, onChange, label, small }) => <div className={`seg${small ? ' seg--s' : ''}`} role="group" aria-label={label}>{items.map(([k, t]) => <button type="button" key={k} aria-pressed={value === k} onClick={() => onChange(k)}>{t}</button>)}</div>;
 export const Tag = ({ stage }) => <span className={`tag${stage === 'new' ? ' tag--new' : stage === 'lost' ? ' tag--off' : ''}`}>{stageName(stage)}</span>;
 
@@ -137,14 +147,15 @@ function AfterContact({ lead, how, close }) {
     </Sheet>
   );
 }
+const ICON = { call: 'phone', text: 'msg', whatsapp: 'chat', email: 'mail' };
 /** One-touch buttons. The phone opens its own app; this one then asks how it went. */
 export function ContactButtons({ lead, short }) {
   const show = useSheet(), to = contactLinks(lead);
   const items = short ? [['call', 'Call'], ['text', 'Text']] : [['call', 'Call'], ['text', 'Text'], ['whatsapp', 'WhatsApp'], ['email', 'Email']];
   const after = how => setTimeout(() => show('contact', { lead, how }), 300);
   if (short) return <div className="quick">{items.map(([k, t]) => to[k] && <a key={k} href={to[k]} aria-label={`${t} ${lead.name}`} title={t} onClick={() => after(k)}><Icon n={k === 'call' ? 'phone' : 'msg'} /></a>)}</div>;
-  return <div className="touch">{items.map(([k, t]) => (to[k] ? <a key={k} href={to[k]} {...(k === 'whatsapp' ? { target: '_blank', rel: 'noreferrer' } : {})} onClick={() => after(k)}>{t}</a>
-    : <button key={k} disabled title={k === 'email' ? 'No email saved' : 'No phone number saved'}>{t}</button>))}</div>;
+  return <div className="touch">{items.map(([k, t]) => (to[k] ? <a key={k} href={to[k]} {...(k === 'whatsapp' ? { target: '_blank', rel: 'noreferrer' } : {})} onClick={() => after(k)}><Icon n={ICON[k]} />{t}</a>
+    : <button key={k} disabled title={k === 'email' ? 'No email saved' : 'No phone number saved'}><Icon n={ICON[k]} />{t}</button>))}</div>;
 }
 
 function CloseForm({ lead, close }) {

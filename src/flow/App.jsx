@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { OWNER } from './logic.js';
 import { StoreProvider, leave, signIn, useStore, useUser } from './store.jsx';
-import { SheetHost } from './ui.jsx';
+import { Icon, SheetHost } from './ui.jsx';
 import Today from './Today.jsx';
 import { LeadPage, LeadsPage } from './Leads.jsx';
 import { EmailsPage, PlanPage } from './Emails.jsx';
@@ -43,7 +43,7 @@ function Gate({ wrong }) {
   );
 }
 
-const TABS = [['/', 'Today'], ['/leads', 'Leads'], ['/calendar', 'Calendar'], ['/emails', 'Emails'], ['/habits', 'Habits']];
+const TABS = [['/', 'Today', 'sun'], ['/leads', 'Leads', 'people'], ['/calendar', 'Calendar', 'cal'], ['/emails', 'Emails', 'mail'], ['/habits', 'Habits', 'habit']];
 function Shell() {
   const s = useStore();
   const { pathname } = useLocation();
@@ -52,8 +52,8 @@ function Shell() {
   useEffect(() => { const t = setTimeout(() => setSlow(true), 9000); return () => clearTimeout(t); }, []);
   const nav = <nav className="nav" aria-label="Main">
     <div className="nav__brand">InstantFlow</div>
-    {TABS.map(([to, name]) => <NavLink key={to} to={to} end={to === '/'}>{name}</NavLink>)}
-    <NavLink to="/settings" className="nav__set">Settings</NavLink>
+    {TABS.map(([to, name, icon]) => <NavLink key={to} to={to} end={to === '/'}><i><Icon n={icon} size={22} /></i>{name}</NavLink>)}
+    <NavLink to="/settings" className="nav__set"><i><Icon n="gear" size={22} /></i>Settings</NavLink>
   </nav>;
   return (
     <div className="shell">

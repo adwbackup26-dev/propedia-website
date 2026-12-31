@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { STAGES, TYPES, budgetText, commission, fullDate, iso, isActive, isRental, money, needsText, num, search, shortDay, sortLeads, stageName, time12, typeName, whenText } from './logic.js';
 import { MailBox } from './Emails.jsx';
 import { useStore } from './store.jsx';
-import { AddButton, ContactButtons, Header, Icon, Tag, useSheet } from './ui.jsx';
+import { AddButton, AddLink, ContactButtons, Face, Header, Icon, Tag, useSheet } from './ui.jsx';
 
 export function LeadsPage() {
   const s = useStore(), show = useSheet(), go = useNavigate();
@@ -16,6 +16,9 @@ export function LeadsPage() {
   const none = pool.filter(l => !l.type).length;
   const list = sortLeads(pool.filter(l => type === 'all' || l.type === type), s.today);
   if (view === 'closed') list.sort((a, b) => (b.closedAt || '').localeCompare(a.closedAt || ''));
+  // Active leads are split by when they need him, so the late ones are never buried
+  const group = l => (l.stage === 'new' ? 'New' : !l.nextDate ? 'No follow-up date' : l.nextDate < s.today ? 'Late' : l.nextDate === s.today ? 'Today' : 'Coming up');
+  const groups = view === 'active' && !q.trim() ? ['New', 'Late', 'Today', 'Coming up', 'No follow-up date'].map(g => [g, list.filter(l => group(l) === g)]).filter(g => g[1].length) : [['', list]];
   const count = k => pool.filter(l => k === 'all' || l.type === k).length;
   return <>
     <Header title="Leads" sub={`${s.leads.filter(isActive).length} active`}><AddButton label="Add a lead" onClick={() => show('lead', { onSaved: id => go(`/leads/${id}`) })} /></Header>
@@ -27,7 +30,7 @@ export function LeadsPage() {
       <div className="types" role="group" aria-label="Type">{[['all', 'All'], ...TYPES].map(([k, t]) => <button key={k} aria-pressed={type === k} onClick={() => put('type', k, 'all')}><span>{t}</span><b>{count(k)}</b></button>)}</div>
       {view === 'closed' && !q.trim() && <Earned list={list} />}
       {type === 'all' && none > 0 && view !== 'lost' && <p className="quiet">{none === 1 ? '1 lead here has' : `${none} leads here have`} no type yet. Open it and tap Edit to choose one.</p>}
-      {list.length ? <ul className="list leads">{list.map(l => <LeadRow key={l.id} l={l} />)}</ul>
+      {list.length ? groups.map(([g, rows]) => <section key={g} className="leads">{g && <div className="row"><h2 className={g === 'Late' ? 'late' : ''}>{g}</h2><span className="count">{rows.length}</span></div>}<ul className="list">{rows.map(l => <LeadRow key={l.id} l={l} />)}</ul></section>)
         : <div className="empty"><p>{q.trim() ? `No lead matches “${q.trim()}”.` : view === 'closed' ? 'No closed deals here yet.' : view === 'lost' ? 'No lost leads here.' : view === 'nonext' ? 'Every lead has a follow-up date.' : 'No active leads here yet. Tap + to add one.'}</p></div>}
     </main>
   </>;
@@ -36,11 +39,11 @@ function LeadRow({ l }) {
   const s = useStore();
   const late = l.nextDate && l.nextDate < s.today && isActive(l);
   return <li className="lead">
-    <button className="star" aria-pressed={!!l.starred} aria-label={`Star ${l.name}`} onClick={() => s.saveLead(l.id, { starred: !l.starred })}><Icon n="star" size={18} fill={l.starred} /></button>
-    <Link to={`/leads/${l.id}`}><span className="lead__n"><strong>{l.name}</strong><Tag stage={l.stage} /></span>
-      <span className="lead__d">{l.stage === 'closed' ? [l.closedAddress, num(l.closedAmount) && money(l.closedAmount)].filter(Boolean).join(', ') || needsText(l) : needsText(l)}</span>
+    <Face name={l.name} />
+    <Link to={`/leads/${l.id}`}><span className="lead__n"><strong>{l.name}</strong>{l.starred && <i className="starred"><Icon n="star" size={15} fill /><span className="sr">Starred</span></i>}{l.stage !== 'contacted' && l.stage !== 'closed' && <Tag stage={l.stage} />}</span>
+      <span className="lead__d">{l.stage === 'closed' ? [l.closedAddress, num(l.closedAmount) && money(l.closedAmount)].filter(Boolean).join(', ') || needsText(l) : needsText(l).replace(' a month', '')}</span>
       {l.stage === 'closed' ? <span>{[l.closedAt && fullDate(l.closedAt), commission(l, s.rates) && `You earned ${money(commission(l, s.rates))}`].filter(Boolean).join('. ')}</span>
-        : isActive(l) && <span className={late ? 'late' : ''}>{l.nextDate ? `${whenText(l.nextDate, s.today)}: ${l.nextStep || 'follow up'}` : l.nextStep || 'No follow-up date'}</span>}</Link>
+        : isActive(l) && (l.nextDate || l.nextStep) && <span className={late ? 'late' : 'lead__s'}>{l.nextDate ? `${whenText(l.nextDate, s.today)}: ${l.nextStep || 'follow up'}` : l.nextStep}</span>}</Link>
     <ContactButtons lead={l} short />
   </li>;
 }
@@ -78,14 +81,14 @@ export function LeadPage() {
           : l.stage === 'closed' ? <section className="next"><div><p>Closed {fullDate(l.closedAt)}</p><b>{[l.closedAddress, num(l.closedAmount) && money(l.closedAmount)].filter(Boolean).join(', ')}</b></div><button className="btn line" onClick={() => show('close', { lead: l })}>Edit</button></section>
           : <section className="next"><div><p>Next step</p><b className={l.nextDate && l.nextDate < s.today ? 'late' : ''}>{l.nextDate || l.nextStep ? [l.nextStep || 'Follow up', l.nextDate && whenText(l.nextDate, s.today)].filter(Boolean).join(', ') : 'Nothing set yet'}</b></div>
             <div className="next__b">{(l.nextDate || l.nextStep) && <button className="btn gold" onClick={() => { s.saveLead(id, { nextStep: '', nextDate: '' }, `Done: ${l.nextStep || 'follow up'}`); show('next', { lead: { ...l, nextStep: '', nextDate: '' } }); }}>Done</button>}<button className="btn line" onClick={() => show('next', { lead: l })}>{l.nextDate || l.nextStep ? 'Change' : 'Set'}</button></div></section>}
-        <section><h2>Details</h2>{need.length ? <dl className="facts">{need.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl> : <p className="quiet">Nothing saved yet. Tap Edit to add details.</p>}
+        <section><h2>Details</h2>{need.length ? <dl className="facts">{need.map(([a, b]) => <div key={a} className={String(b).length > 19 ? 'w' : ''}><dt>{a}</dt><dd>{b}</dd></div>)}</dl> : <p className="quiet">Nothing saved yet. Tap Edit to add details.</p>}
           {l.needs && <p className="para">{l.needs}</p>}{l.notes && <p className="para">{l.notes}</p>}</section>
         {l.homes?.length > 0 && <section><div className="row"><h2>Homes picked on Propedia</h2>{l.homesLink && <a className="textlink" href={l.homesLink} target="_blank" rel="noreferrer">Open latest list</a>}</div>
           <ul className="list">{l.homes.map(h => <li key={h.key}><a className="home" href={`https://propedia.ca/listing/${h.key}`} target="_blank" rel="noreferrer">{h.text}</a></li>)}</ul></section>}
-        {earn > 0 && <section><h2>{l.stage === 'closed' ? 'You earned' : 'If this closes'}</h2><p className="earn">{money(earn)}</p><p className="quiet">Your {s.rates.split}% after the brokerage’s share, plus HST.</p></section>}
+        {earn > 0 && <section className="earnbox"><div><h2>{l.stage === 'closed' ? 'You earned' : 'If this closes'}</h2><p className="quiet">Your {s.rates.split}% after the brokerage’s share, plus HST.</p></div><p className="earn">{money(earn)}</p></section>}
       </div>
       <div className="one__b">
-        <section><div className="row"><h2>Showings and tasks</h2><button className="textlink" onClick={() => show('event', { preset: { type: 'showing', leadId: id, title: l.name, date: s.today } })}>Add showing</button></div>
+        <section><div className="row"><h2>Showings and tasks</h2><AddLink label="Add showing" onClick={() => show('event', { preset: { type: 'showing', leadId: id, title: l.name, date: s.today } })} /></div>
           {visits.length ? <ul className="list">{visits.map(e => <li key={e.id} className="visit"><button onClick={() => show('event', { event: e })}><strong>{[shortDay(e.date), time12(e.time)].filter(Boolean).join(', ')}</strong><span>{e.type === 'showing' ? e.address || 'Address not set' : e.title}</span></button><span className="quiet">{e.cancelled ? 'Cancelled' : e.done ? 'Done' : ''}</span></li>)}</ul> : <p className="quiet">None yet.</p>}</section>
         <MailBox lead={l} />
         <section><h2>History</h2>

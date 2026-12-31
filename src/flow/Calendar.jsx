@@ -2,7 +2,7 @@ import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { addDays, addMonths, dayItems, dayNum, dow, goals, isDay, longDay, monthDay, monthName, monthStart, orderAt, time12, weekDays, weekStart } from './logic.js';
 import { useStore } from './store.jsx';
-import { AddButton, Header, Icon, Seg, TaskRow, useReorder, useSheet } from './ui.jsx';
+import { AddButton, AddLink, Header, Icon, Seg, TaskRow, useReorder, useSheet } from './ui.jsx';
 import { PlanRow } from './Today.jsx';
 
 export default function CalendarPage() {
@@ -27,14 +27,14 @@ export default function CalendarPage() {
   const Tasks = ({ list, zone, side }) => <ul className={`list drop${sort.over === zone ? ' is-over' : ''}`} data-zone={zone}>{list.map((e, i) => <TaskRow key={e.id} e={e} side={side} rowProps={sort.row(e.id)} grip={sort.handle(e.id, zone, i, e.title)} />)}</ul>;
   const goal = (scope, start, name) => {
     const list = goals(events, scope, start, today), done = list.filter(e => e.done).length;
-    return <section><div className="row"><h2>{name}</h2><span className="quiet">{list.length > 0 && `${done} of ${list.length} done`}</span><button className="textlink" onClick={() => show('event', { preset: { scope, date: start } })}>Add</button></div>
+    return <section><div className="row"><h2>{name}</h2><span className="quiet">{list.length > 0 && `${done} of ${list.length} done`}</span><AddLink onClick={() => show('event', { preset: { scope, date: start } })} /></div>
       {list.length ? Tasks({ list, zone: `${scope}|${start}`, side: true }) : <p className="quiet">Nothing here yet.</p>}</section>;
   };
   const DayView = d => {
     const { timed, todo } = dayItems(events, d, today);
     return <>
       <section><h2 className="sr">Schedule</h2>{timed.length ? <ul className="sched">{timed.map(e => <Block key={e.id} e={e} />)}</ul> : <p className="quiet">No showings or timed items.</p>}</section>
-      <section><div className="row"><h2>{d === today ? 'To do today' : 'To do'}</h2><span className="quiet">{todo.length > 0 && `${todo.filter(e => e.done).length} of ${todo.length} done`}</span><button className="textlink" onClick={() => show('event', { preset: { date: d } })}>Add</button></div>
+      <section><div className="row"><h2>{d === today ? 'To do today' : 'To do'}</h2><span className="quiet">{todo.length > 0 && `${todo.filter(e => e.done).length} of ${todo.length} done`}</span><AddLink onClick={() => show('event', { preset: { date: d } })} /></div>
         {todo.length ? Tasks({ list: todo, zone: `day|${d}` }) : <p className="quiet">Nothing to do yet.</p>}</section>
     </>;
   };
@@ -57,11 +57,11 @@ export default function CalendarPage() {
   </>;
   function goalToday() {
     const { todo } = dayItems(events, today, today);
-    return <section><div className="row"><h2>Today</h2><button className="textlink" onClick={() => show('event', { preset: { date: today } })}>Add</button></div>{todo.length ? <ul className="list">{todo.map(e => <TaskRow key={e.id} e={e} side />)}</ul> : <p className="quiet">Nothing to do.</p>}</section>;
+    return <section><div className="row"><h2>Today</h2><AddLink onClick={() => show('event', { preset: { date: today } })} /></div>{todo.length ? <ul className="list">{todo.map(e => <TaskRow key={e.id} e={e} side />)}</ul> : <p className="quiet">Nothing to do.</p>}</section>;
   }
 }
 function Block({ e, small }) {
   const show = useSheet();
-  if (small) return <li className={`block block--s${e.type === 'showing' ? ' is-show' : ''}${e.done ? ' is-done' : ''}`}><button onClick={() => show('event', { event: e })}><time>{time12(e.time)}</time><strong>{e.type === 'showing' ? `Showing: ${e.title}` : e.title}</strong></button></li>;
+  if (small) return <li className={`block block--s${e.type === 'showing' ? ' is-show' : ''}${e.done ? ' is-done' : ''}`}><button onClick={() => show('event', { event: e })}><time>{time12(e.time)}</time><strong>{e.title}</strong>{e.type === 'showing' && <small>Showing</small>}</button></li>;
   return <PlanRow e={e} />;
 }

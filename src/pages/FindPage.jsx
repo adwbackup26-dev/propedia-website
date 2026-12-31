@@ -8,6 +8,8 @@ import SelectAll from '../components/SelectAll.jsx';
 import SiteLegal from '../components/SiteLegal.jsx';
 import TourBar from '../components/TourBar.jsx';
 import { DEFAULT_FILTERS, useClearOnNewSearch, useCompare, useListings } from '../hooks/useListings.js';
+import CityScene from '../components/CityScene.jsx';
+import { sceneFor } from '../utils/cityScenes.js';
 import AlertSheet from '../components/AlertSheet.jsx';
 import { findBySlug, searchFor } from '../../lib/finds.js';
 import { SITE } from '../../lib/seo.js';
@@ -44,6 +46,7 @@ function List({ find, lease }) {
     <div className="finds">
       <Head/>
       <div className="find-top">
+        <CityScene scene={sceneFor(find.place || find.city)} light="dusk" view="0 150 400 310"/>
         <div>
           <h1>{find.title}</h1>
           <p>{find.why}</p>

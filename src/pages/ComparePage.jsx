@@ -131,7 +131,7 @@ export default function ComparePage() {
         )}
         <p className="cmp-legal">
           Listing data provided by TRREB through PropTx. <ListingNotice/> Confirm details before you decide.
-          Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/anirudha">About Anirudha</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
+          Propedia is operated by Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage. <a href="/anirudha">About Anirudha</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a>
         </p>
       </main>
     </div>

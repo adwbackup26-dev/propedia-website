@@ -89,7 +89,7 @@ export default function VOWSignupWall({ onSuccess, onDismiss, listingKey = '', l
               <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize:13, color: 'var(--text-2)', lineHeight: 1.5, cursor: 'pointer' }}>
                 <input id="signup-consent" type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)}
                   style={{ width: 20, height: 20, marginTop: 1, accentColor: '#0F4C5C', flexShrink: 0 }}/>
-                <span>Yes, email me about this feature and property updates from Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. I can unsubscribe at any time.</span>
+                <span>Yes, email me about this feature and property updates from Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage. I can unsubscribe at any time.</span>
               </label>
               {error && <p role="alert" style={{ fontSize:15, color: '#B42318', margin: 0 }}>{error}</p>}
               <button type="submit" style={{ ...btn, opacity: loading ? .6 : 1 }} disabled={loading}>{loading ? 'Saving…' : 'Join the early-access list'}</button>

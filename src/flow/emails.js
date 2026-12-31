@@ -300,7 +300,7 @@ export function bodyHtml(text) {
       : `<p style="margin:0 0 16px">${lines.map(inline).join('<br>')}</p>`;
   }).join('');
 }
-export const WHO = ['Anirudha Warhadpande, Salesperson', 'HomeLife Miracle Realty Ltd., Brokerage', '1339 Matheson Blvd E, Mississauga, ON L4W 1R1', '647-803-5288 | propedia.ca'];
+export const WHO = ['Anirudha Warhadpande, REALTOR®', 'HomeLife Miracle Realty Ltd., Brokerage', '1339 Matheson Blvd E, Mississauga, ON L4W 1R1', '647-803-5288 | propedia.ca'];
 export const LEGAL = 'Not intended to solicit buyers or sellers currently under contract with a brokerage.';
 const why = on => `You are getting this because you agreed to emails from me${on ? ` on ${on}` : ''}.`;
 export function toEmail(text, { on, stop }) {

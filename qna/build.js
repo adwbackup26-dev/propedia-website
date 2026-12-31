@@ -46,7 +46,7 @@ ${ld({ '@context': 'https://schema.org', '@graph': data })}</head><body>
 <main><div class="in">${main}</div></main>
 <footer class="reach"><div class="in"><h2>Have a question about your own move?</h2><p>Ask Anirudha directly. He helps buyers, sellers, tenants and landlords across Peel and Halton.</p>
 <div class="act"><a href="tel:+16478035288">Call 647-803-5288</a><a href="https://wa.me/16478035288" target="_blank" rel="noopener">WhatsApp</a><a class="o" href="${FORM}">Book a free consult</a></div>
-<p class="legal"><a href="/anirudha">Anirudha Warhadpande</a>, Salesperson, RECO #6011384<br>HomeLife Miracle Realty Ltd., Brokerage<br>1339 Matheson Blvd E, Mississauga, ON L4W 1R1<br>Not intended to solicit buyers or sellers already under contract with a brokerage. <a href="/terms">Terms</a> and <a href="/privacy">privacy</a></p></div></footer></body></html>
+<p class="legal"><a href="/anirudha">Anirudha Warhadpande</a>, REALTOR®, RECO #6011384<br>HomeLife Miracle Realty Ltd., Brokerage<br>1339 Matheson Blvd E, Mississauga, ON L4W 1R1<br>Not intended to solicit buyers or sellers already under contract with a brokerage. <a href="/terms">Terms</a> and <a href="/privacy">privacy</a></p></div></footer></body></html>
 `;
 const save = (dir, html) => { const d = new URL(dir, OUT); mkdirSync(d, { recursive: true }); writeFileSync(new URL('index.html', d), html); };
 
@@ -59,7 +59,7 @@ for (const x of QUESTIONS) {
       { '@type': 'Article', headline: x.q, description: x.short, dateModified: x.updated, mainEntityOfPage: SITE + path, author: { '@id': AGENT['@id'] }, publisher: { '@id': AGENT['@id'] }, citation: x.sources.map(s => s[1]) },
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Questions and answers', item: `${SITE}/qna` }, { '@type': 'ListItem', position: 2, name: x.q, item: SITE + path }] }],
     main: `<a class="back" href="/qna#${topic.id}">All questions for ${topic.name.toLowerCase()}</a><article class="a${/potl|n12|fhsa|sell-first|price-my/.test(x.slug) ? ' wide' : ''}"><h1>${esc(x.q)}</h1>
-<p class="by">By <a href="/anirudha">Anirudha Warhadpande</a>, Salesperson, HomeLife Miracle Realty Ltd., Brokerage<br>Updated ${date(x.updated)}</p>
+<p class="by">By <a href="/anirudha">Anirudha Warhadpande</a>, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage<br>Updated ${date(x.updated)}</p>
 <p class="short">${esc(x.short)}</p>
 ${x.body}
 <div class="src"><b>Sources and further reading</b><ul>${x.sources.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul><p>This is general information for Ontario, not legal, tax or mortgage advice. Rules and rates change, so confirm with a qualified professional before you decide.</p></div></article>
@@ -70,7 +70,7 @@ save('./', page({
   path: '/qna', type: 'website', title: 'Real estate questions, answered simply | Propedia',
   desc: 'Simple answers for buyers, tenants and sellers in Peel and Halton, Ontario: costs, rules, deposits, rent, offers and taxes, with official sources.',
   data: [AGENT, { '@type': 'CollectionPage', name: 'Real estate questions, answered simply', url: `${SITE}/qna`, author: { '@id': AGENT['@id'] }, hasPart: QUESTIONS.map(x => ({ '@type': 'Article', headline: x.q, url: `${SITE}/qna/${x.slug}` })) }],
-  main: `<h1>Real estate questions, answered simply</h1><p class="lead">Clear answers for buyers, tenants and sellers in Peel and Halton, with links to official sources.</p><p class="by">By <a href="/anirudha">Anirudha Warhadpande</a>, Salesperson, HomeLife Miracle Realty Ltd., Brokerage</p>
+  main: `<h1>Real estate questions, answered simply</h1><p class="lead">Clear answers for buyers, tenants and sellers in Peel and Halton, with links to official sources.</p><p class="by">By <a href="/anirudha">Anirudha Warhadpande</a>, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage</p>
 <nav class="jump" aria-label="Sections">${TOPICS.map(t => `<a href="#${t.id}">${t.name}</a>`).join('')}</nav>
 ${TOPICS.map(t => `<section><h2 class="sec" id="${t.id}">${t.title}</h2><ul class="list">${t.list.map(x => `<li><a href="/qna/${x.slug}"><b>${esc(x.q)}</b><span>${esc(teaser(x.short))}</span></a></li>`).join('')}</ul></section>`).join('\n')}`,
 }));

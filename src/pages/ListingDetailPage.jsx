@@ -352,7 +352,7 @@ export default function ListingDetailPage() {
             </>
           )}
         </div>
-        <p style={{ fontSize:15, color:'var(--text-2)', marginTop:16, lineHeight:1.6 }}>Data by TRREB through PropTx. <ListingNotice/> IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage · RECO #6011384 · <a href="/anirudha" style={{ textDecoration:'underline' }}>About Anirudha</a> · <a href="/privacy" style={{ textDecoration:'underline' }}>Privacy</a> · <a href="/terms" style={{ textDecoration:'underline' }}>Terms</a></p>
+        <p style={{ fontSize:15, color:'var(--text-2)', marginTop:16, lineHeight:1.6 }}>Data by TRREB through PropTx. <ListingNotice/> IDX #1860304 · MLS® and REALTOR® are trademarks of CREA · Propedia operated by Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage · RECO #6011384 · <a href="/anirudha" style={{ textDecoration:'underline' }}>About Anirudha</a> · <a href="/privacy" style={{ textDecoration:'underline' }}>Privacy</a> · <a href="/terms" style={{ textDecoration:'underline' }}>Terms</a></p>
       </div>
 
       {tourOpen && <TourSheet homes={picks} onRemove={toggleSave} onClose={()=>setTourOpen(false)}/>}

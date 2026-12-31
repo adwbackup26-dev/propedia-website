@@ -36,7 +36,7 @@ export default function AlertSheet({ find, lease, onClose }) {
             {error && <p className="tour-error" id="alert-error" role="alert">{error}</p>}</div>
           <div className="tour-field"><label htmlFor="alert-name">First name (optional)</label><input id="alert-name" type="text" autoComplete="given-name" maxLength={60} value={f.name} onChange={e => set({ name: e.target.value })}/></div>
           <input className="tour-check" type="text" name="check" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.check} onChange={e => set({ check: e.target.value })}/>
-          <p className="tour-small">The emails come from Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage, 1339 Matheson Blvd E, Mississauga ON L4W 1R1, 647-803-5288. You can stop them at any time with the link in each email. <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
+          <p className="tour-small">The emails come from Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage, 1339 Matheson Blvd E, Mississauga ON L4W 1R1, 647-803-5288. You can stop them at any time with the link in each email. <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
         </div>
         <footer><button type="submit" className="available-btn" disabled={state === 'busy'}>{state === 'busy' ? 'Sending…' : 'Start my alerts'}</button><p>We send you one email first, to check the address is yours.</p></footer>
       </form>

@@ -152,7 +152,7 @@ export function TourSheet({ homes, onRemove, onClose, ask = '' }) {
           <Field id="tour-note" label="Anything we should know? (optional)" type="text" maxLength={300} value={f.note} onChange={e => set({ note: e.target.value })} placeholder={ask === 'similar' ? 'Area, budget, bedrooms' : 'Move-in date, pets, parking'}/>
           <label className="tour-agree">
             <input type="checkbox" checked={f.marketing} onChange={e => set({ marketing: e.target.checked })}/>
-            <span>Email me new listings and market updates from Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. Optional. I can unsubscribe at any time.</span>
+            <span>Email me new listings and market updates from Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage. Optional. I can unsubscribe at any time.</span>
           </label>
           <input className="tour-check" type="text" name="tour_check" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.tour_check} onChange={e => set({ tour_check: e.target.value })}/>
           <p className="tour-small">We use your details to answer this request. 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · 647-803-5288 · adwpande@gmail.com · <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></p>

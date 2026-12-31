@@ -242,7 +242,7 @@ export default function MapPage() {
             ))}
           </ul>
           {done && !shown.length && <p className="mp-none">{area ? 'No homes in this area. Try drawing a bigger one.' : 'No homes match this search. Try fewer filters or a wider area.'}</p>}
-          <p className="mp-legal">Listing data provided by TRREB through PropTx. <ListingNotice/> Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a></p>
+          <p className="mp-legal">Listing data provided by TRREB through PropTx. <ListingNotice/> Propedia is operated by Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage. <a href="/terms">Terms</a></p>
         </section>
 
         <div className="mp-map">

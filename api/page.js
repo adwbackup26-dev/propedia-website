@@ -8,7 +8,7 @@ import { MAX_CODE, readList } from '../lib/links.js';
 import { listingMeta, SITE } from '../lib/seo.js';
 import { FINDS_META, findBySlug } from '../lib/finds.js';
 
-const OPERATED = 'Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage.';
+const OPERATED = 'Propedia is operated by Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage.';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let page;   // the built index.html, read once
 
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
     status = keys === null ? 404 : 200;
     if (keys) {
       meta.title = `${keys.length} home${keys.length === 1 ? '' : 's'} to look at | Propedia`;
-      meta.description = `See photos, prices and details${keys.length === 1 ? '' : ` of all ${keys.length} homes`} in one place, then book one tour. Propedia is operated by Anirudha Warhadpande, Salesperson, HomeLife Miracle Realty Ltd., Brokerage.`;
+      meta.description = `See photos, prices and details${keys.length === 1 ? '' : ` of all ${keys.length} homes`} in one place, then book one tour. Propedia is operated by Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage.`;
       // The first home's photo shows in the message, but only while that home is still for sale or lease
       for (const k of keys.slice(0, 3)) {
         const { listing } = await getListing(k);

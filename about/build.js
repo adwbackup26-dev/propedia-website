@@ -29,6 +29,22 @@ const STORY = [
 ];
 
 /* ── Videos, newest first. The covers are in public/anirudha/v ── */
+// Homes his clients leased. No street numbers: people live there. Photos belong to the listing brokerages, so each is named.
+const LEASED = [
+  ['home-01', 'Semi-detached, Lisgar', 'Mississauga', 'B2B Realty Inc.'],
+  ['home-02', 'Townhouse, Streetsville', 'Mississauga', 'KW Living Realty'],
+  ['home-03', 'Detached house', 'Milton', 'Century 21 Green Realty Inc.'],
+  ['home-04', 'House', 'Mississauga', 'Gold Estate Realty Inc.'],
+  ['home-05', 'Townhouse', 'Oakville', ''],
+  ['home-06', 'House', 'Mississauga', 'Royal LePage Flower City Realty'],
+  ['home-07', 'House', 'Mississauga', 'Highland Realty'],
+  ['home-08', 'Condo', 'Brampton', 'Access Homes Realty Services Inc.'],
+  ['home-09', 'Townhouse', 'Mississauga', 'HomeLife Landmark Realty Inc.'],
+  ['home-10', 'House', 'Mississauga', 'Century 21 People’s Choice Realty Inc.'],
+  ['home-11', 'Condo by the pond', 'Oakville', 'HC Realty Group Inc.'],
+  ['home-12', 'Townhouse', 'Mississauga', 'Sam McDadi Real Estate Inc.'],
+  ['home-13', 'Condo', 'Toronto', 'Century 21 Property Zone Realty Inc.'],
+];
 const VIDEOS = [
   ['FiyYjhj4gyE', '$700K or $800K, same monthly cost?'], ['eCfXaTsvcFg', 'What $2,999 a month gets you in Milton'], ['4MuVAt5HLx4', 'Would you make this your next home?'], ['aIrCu26X8yk', 'A townhouse in Meadowvale Village'], ['_lX6_Hx5ZME', 'Why rent a shoebox?'],
   ['fJatvXzp-K4', 'A 4 bed townhouse in Mississauga'], ['dEtumybSflI', 'A 2024 detached home in Milton'], ['08SZ3KHe7dc', 'A 3+1 bed townhome in Mississauga'], ['bLyPOC3Phgk', 'A 4 bed detached home in Milton'], ['YvcOYBdJ3lU', 'Merry Christmas from me'],
@@ -72,6 +88,9 @@ const html = `<!DOCTYPE html>
 <section class="promise"><div class="in"><p class="big">I search as if I were the one moving in.</p>
 <div class="three"><div><h3>I explain every step</h3><p>What you are signing, what it costs and what comes next, in plain words.</p></div><div><h3>I look for value</h3><p>Seven years in the markets taught me to ask what something is really worth before paying for it.</p></div><div><h3>I build my own tools</h3><p>I made Propedia so you can see the homes, the monthly cost and the new finds in one place.</p></div></div>
 <p class="proof"><b>15+ families</b> moved into their next home with me in 2026.</p></div></section>
+
+<section class="leased" aria-labelledby="leased-h"><div class="in head"><div><h2 id="leased-h">Homes my clients moved into</h2><p class="sub">Leased with my help in Mississauga, Milton, Oakville, Brampton and Toronto.</p></div><div class="arrows"><button aria-label="Pause the slideshow" class="hold">${I('M9 6v12M15 6v12')}</button><button aria-label="Earlier homes" data-by="-1">${ICON.left}</button><button aria-label="More homes" data-by="1">${ICON.right}</button></div></div>
+<ul class="rail homes" tabindex="0" aria-label="Leased homes">${LEASED.map(([f, t, c, by]) => `<li><div><img src="/anirudha/h/${f}.webp" width="720" height="720" alt="${t} in ${c}" loading="lazy"><i>Leased</i></div><p><b>${t}</b>${c}${by ? `<span>Listed by ${by}</span>` : ''}</p></li>`).join('')}</ul></section>
 
 <section class="words" id="reviews" aria-labelledby="words-h"><div class="in head"><div><h2 id="words-h">${REVIEWS.length ? 'What my clients say' : 'Worked with me?'}</h2><p class="sub">${REVIEWS.length ? 'Google reviews, in their own words.' : 'Your honest words help the next family choose with confidence.'}</p></div><div class="arrows"${REVIEWS.length ? '' : ' hidden'}><button aria-label="Earlier messages" data-by="-1">${ICON.left}</button><button aria-label="More messages" data-by="1">${ICON.right}</button></div></div>
 <ul class="rail msgs" tabindex="0" aria-label="Messages from clients"${REVIEWS.length ? '' : ' hidden'}>${REVIEWS.map(bubble).join('')}</ul>

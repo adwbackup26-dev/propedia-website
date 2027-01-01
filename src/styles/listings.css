@@ -22,7 +22,6 @@
 .mp-nav__search-icon { padding: 0 11px 0 14px; color: var(--teal); display: flex; flex-shrink: 0; }
 .mp-nav__search-btn { height: 44px; padding: 0 22px; background: var(--gold); color: var(--ink); font-size: 15px; font-weight: 700; flex-shrink: 0; }
 .mp-nav__search-btn:hover { background: var(--gold-lt); }
-.mp-nav__finds { display: flex; align-items: center; min-height: 44px; padding: 0 4px; color: #fff; font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .mp-nav__filters { min-height: 44px; padding: 0 16px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 10px; color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mp-nav__filters:hover { border-color: #fff; }
 .mp-nav__filters.active { background: #fff; border-color: #fff; color: var(--teal); }
@@ -107,8 +106,7 @@
 @media (max-width: 768px) {
   .mp-nav { flex-wrap: wrap; gap: 10px 12px; padding: 10px 14px 12px; min-height: 0; }
   .mp-nav__find { order: 3; flex: 1 0 100%; max-width: none; }
-  .mp-nav__finds { margin-left: auto; }
-  .mp-nav__filters { min-height: 42px; }
+  .mp-nav__filters { min-height: 42px; margin-left: auto; }
   .mp-nav__right { display: none; }
   .mp-nav__search-btn { padding: 0 16px; }
   .listings-main { padding: 14px; }
@@ -137,3 +135,12 @@
 }
 /* Side by side cards: address and brokerage always stack, so every card in a row lines up */
 @media (min-width: 641px) { .card-row + .card-row { flex-direction: column; } }
+
+/* The other pages: one row under the search bar that scrolls away, and a larger row above the legal text */
+.pages { display: flex; gap: 8px; padding: 10px 24px; background: var(--cream); font-size: 15px; font-weight: 600; }
+.pages a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: var(--teal); white-space: nowrap; }
+.pages a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.pages .pages__hot { background: var(--teal); color: #fff; }
+.pages--end { margin-top: 32px; padding: 14px; border-radius: 12px; }
+@media (max-width: 760px) { .pages { gap: 4px; padding: 8px 14px; } .pages a { flex: 1 1 auto; padding: 0 8px; } .pages--end { margin-top: 24px; padding: 8px; } }
+@media (max-width: 345px) { .pages { gap: 2px; font-size: 13.5px; } .pages a { padding: 0 4px; } .pages .pages__hot { padding: 0 8px; } }

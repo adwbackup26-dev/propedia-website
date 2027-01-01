@@ -47,7 +47,7 @@ export default function FindsPage() {
         <CityScene scene="panorama" view="0 0 1200 500"/>
         <header className="cmp-head finds-head"><Wordmark/><Link to="/" className="finds-back">Search all homes</Link></header>
         <div className="finds-hero__words">
-          <h1>The homes worth hunting for</h1>
+          <h1>Hot Picks: homes worth hunting for</h1>
           <p>Hand-built searches for Peel and Halton. New homes join as they are listed, sold ones drop out.</p>
         </div>
       </div>

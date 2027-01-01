@@ -72,7 +72,7 @@ const html = `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style><noscript><style>.stage svg{opacity:1!important}.g{stroke-dashoffset:0!important}</style></noscript>${VISITS}</head><body>
 <header class="hero">
-<nav class="bar in" aria-label="Main"><a class="w" href="/">${WORDMARK}</a><span><a href="/finds">Finds</a><a href="/qna">Questions</a></span></nav>
+<nav class="bar in" aria-label="Main"><a class="w" href="/">${WORDMARK}</a><span><a href="/finds">Hot Picks</a><a href="/qna">Questions</a></span></nav>
 <div class="hero__in in"><div class="say"><h1>I loved buying our home so much, I made it my life’s work.</h1>
 <p>I’m Anirudha Warhadpande, a full-time REALTOR® in Mississauga. I help families across Peel and Halton find the right home at the right price.</p>
 <div class="btns"><a class="btn gold" href="/finds">See my handpicked homes</a><a class="btn line" href="${WA}" target="_blank" rel="noopener">${ICON.wa}Talk to me</a></div>
@@ -98,7 +98,7 @@ const html = `<!DOCTYPE html>
 <div class="in btns"><a class="btn teal" href="${GOOGLE}" target="_blank" rel="noopener">Read or write a Google review</a></div></section>
 
 <section class="doors in" aria-label="Find a home">
-<a class="door door--a" href="/finds"><svg viewBox="0 190 400 310" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${drawScene('oakville', 'd')}</svg><span><strong>My handpicked homes</strong><em>Freeholds at prices people don’t expect, and homes near highly rated schools. Updated every day.</em><b>See the finds ${ICON.go}</b></span></a>
+<a class="door door--a" href="/finds"><svg viewBox="0 190 400 310" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${drawScene('oakville', 'd')}</svg><span><strong>My handpicked homes</strong><em>Freeholds at prices people don’t expect, and homes near highly rated schools. Updated every day.</em><b>See the Hot Picks ${ICON.go}</b></span></a>
 <div class="door door--b"><strong>Search every home</strong><em>Live from the MLS, across Ontario.</em>
 <a href="/?place=All+of+Ontario"><span><b data-count="For Sale">Homes</b> for sale</span>${ICON.go}</a><a href="/?pt=res-rent&amp;place=All+of+Ontario"><span><b data-count="For Lease">Homes</b> for lease</span>${ICON.go}</a></div></section>
 

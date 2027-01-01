@@ -2,8 +2,9 @@
 // Dark theme · slim nav · filter modal · 2-column grid · photo carousel cards
 
 import ListingNotice from '../components/ListingNotice.jsx';
+import PageLinks from '../components/PageLinks.jsx';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import FilterModal, { PROP_TYPES, DEFAULT_MODAL } from '../components/FilterModal.jsx';
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
 import TourBar from '../components/TourBar.jsx';
@@ -332,8 +333,6 @@ export default function ListingsPage() {
           )}
         </div>
 
-        <Link to="/finds" className="mp-nav__finds">Finds</Link>
-
         {/* Filters button */}
         <button className={`mp-nav__filters${activeCount > 0 ? ' active' : ''}`} onClick={() => setModalOpen(true)} aria-haspopup="dialog">
           <i className="ti ti-adjustments-horizontal" aria-hidden="true"/>
@@ -347,6 +346,7 @@ export default function ListingsPage() {
           }
         </div>
       </header>
+      <PageLinks/>
 
       {/* ── Main ─────────────────────────────────────────────────────── */}
       <div className="listings-page">
@@ -411,11 +411,13 @@ export default function ListingsPage() {
           {!loading && !error && <Pagination page={page} pages={pages} onPageChange={goToPage}/>}
           {!loading && !error && !modalValues.place?.label && <button className="wide-link" onClick={() => commitSuggestion(resolvePlace('All of Ontario'))}>Looking outside the GTA? Search all of Ontario</button>}
 
+          <PageLinks end/>
+
           {/* Compliance */}
           <div className="mp-compliance" role="contentinfo">
             <p>Listing data provided by the Toronto Regional Real Estate Board (TRREB) through PropTx · IDX Agreement #1860304 · Data refreshed daily · The trademarks MLS®, Multiple Listing Service® and the associated logos are owned by The Canadian Real Estate Association (CREA). The trademark REALTOR® is controlled by CREA and identifies real estate professionals who are members of CREA. Not intended to solicit properties already listed.</p>
             <p><ListingNotice/></p>
-            <p>Propedia is operated by <strong>Anirudha Warhadpande</strong>, REALTOR® · HomeLife Miracle Realty Ltd., Brokerage · 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · RECO #6011384 · TRREB #6008999 · <a href="tel:+16478035288">647-803-5288</a> · <a href="/anirudha">About Anirudha</a> · <a href="/qna">Questions and answers</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>
+            <p>Propedia is operated by <strong>Anirudha Warhadpande</strong>, REALTOR® · HomeLife Miracle Realty Ltd., Brokerage · 1339 Matheson Blvd E, Mississauga ON L4W 1R1 · RECO #6011384 · TRREB #6008999 · <a href="tel:+16478035288">647-803-5288</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of use</a></p>
           </div>
         </main>
       </div>

@@ -27,7 +27,7 @@ export default function FindPage() {
   return <List key={`${slug}${lease}`} find={find} lease={lease}/>;
 }
 
-const Head = () => <header className="cmp-head finds-head"><Wordmark/><Link to="/finds" className="finds-back">All finds</Link></header>;
+const Head = () => <header className="cmp-head finds-head"><Wordmark/><Link to="/finds" className="finds-back">All Hot Picks</Link></header>;
 
 function List({ find, lease }) {
   const { listings, total, pages, page, loading, error, applied, applyWith, fetchAll, goToPage } = useListings({ ...DEFAULT_FILTERS, ...searchFor(find, lease ? 'For Lease' : 'For Sale') });
@@ -72,7 +72,7 @@ function List({ find, lease }) {
         ) : (
           <div className="listings-grid" aria-busy={loading}>
             {loading ? Array.from({ length: 6 }, (_, i) => <ListingCardSkeleton key={i}/>)
-              : !listings.length ? <div className="listings-empty"><h2>Nothing here today</h2><p>New homes show up here as soon as they are listed.</p><Link className="reset-btn finds-one" to="/finds">See the other finds</Link></div>
+              : !listings.length ? <div className="listings-empty"><h2>Nothing here today</h2><p>New homes show up here as soon as they are listed.</p><Link className="reset-btn finds-one" to="/finds">See the other Hot Picks</Link></div>
               : listings.map(l => <ListingCard key={l.ListingKey} listing={l} isSaved={isSaved(l.ListingKey)} onSave={toggleSave}/>)}
           </div>
         )}

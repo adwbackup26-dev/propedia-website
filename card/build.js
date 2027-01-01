@@ -55,7 +55,7 @@ ${ID}${NUMBERS}${save}</header>
 <main class="low">${ID}${NUMBERS}${save}
 <nav class="four" aria-label="More ways to reach me">${REACH.map(([n, u, i, o]) => `<a href="${u}"${o ? ` ${out}` : ''}>${i}${n}</a>`).join('')}</nav>
 <nav class="soc" aria-label="My profiles">${SOCIAL.map(([n, h, u, i]) => `<a href="${u}" ${out} aria-label="${n}, ${h}">${i}${n}</a>`).join('')}</nav>
-<div class="two"><a class="rev" href="${REVIEW}" ${out}><span><b>Leave a review</b>${STARS}</span></a><a class="go" href="/finds"><b>Handpicked finds</b>${NEXT}</a></div>
+<div class="two"><a class="rev" href="${REVIEW}" ${out}><span><b>Leave a review</b>${STARS}</span></a><a class="go" href="/finds"><b>My Hot Picks</b>${NEXT}</a></div>
 ${REFER}
 <a class="site" href="/">propedia.ca</a></main>
 ${PANEL}<p class="said" role="status"></p>

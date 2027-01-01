@@ -1,6 +1,7 @@
 // Writes the plain web pages for propedia.ca/qna into public/qna. Runs before every build.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
+import { VISITS } from '../lib/visits.js';
 import { QUESTIONS, TOPICS } from './questions.js';
 
 const SITE = 'https://propedia.ca', OUT = new URL('../public/qna/', import.meta.url);
@@ -41,7 +42,7 @@ const page = ({ path, title, desc, type, main, data }) => `<!DOCTYPE html>
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="${type}"><meta property="og:url" content="${SITE}${path}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/businesscard/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>${CSS}</style>
-${ld({ '@context': 'https://schema.org', '@graph': data })}</head><body>
+${ld({ '@context': 'https://schema.org', '@graph': data })}${VISITS}</head><body>
 <nav class="bar"><div class="in"><a class="w" href="/">${WORDMARK}</a><a href="/">Search homes</a></div></nav><script>${FIRST_JS}</script>
 <main><div class="in">${main}</div></main>
 <footer class="reach"><div class="in"><h2>Have a question about your own move?</h2><p>Ask Anirudha directly. He helps buyers, sellers, tenants and landlords across Peel and Halton.</p>

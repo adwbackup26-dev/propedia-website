@@ -31,7 +31,7 @@ Thank you for your patience. Your visit is confirmed:
 ${v.home}
 ${longDay(d)} at ${time12(t)}
 
-I will meet you there. If anything changes, please reply to this email or text me at 647-803-5288.
+I will meet you there. If anything changes, please reply to this email.
 
 Looking forward to meeting you!
 

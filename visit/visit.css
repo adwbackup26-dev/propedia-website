@@ -1,5 +1,5 @@
 .home{margin:0 0 22px;border-radius:14px;background:#fff;overflow:hidden}
-.home a{display:flex;gap:14px;align-items:center;text-decoration:none;padding:10px}
+.home .hm{display:flex;gap:14px;align-items:center;text-decoration:none;padding:10px}
 .home img{width:112px;height:92px;flex:none;object-fit:cover;border-radius:9px;background:#14213d14}
 .home b{display:block;font:700 22px/1.15 var(--serif)}.home b small{font:600 15px/1 Figtree,Arial,sans-serif;color:var(--soft)}
 .home span span{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.home .ad{font-weight:600;margin-top:3px}.home .so{color:var(--soft)}
@@ -7,8 +7,10 @@
 .hint{display:block;margin-top:6px;font-size:15px;color:var(--soft)}
 .days span{flex-direction:column;justify-content:center;min-height:58px;min-width:74px;padding:0 10px;line-height:1.2}.days small{font-size:14px;font-weight:500}
 input[type=date]{-webkit-appearance:none;appearance:none}
-@media(max-width:350px){.home img{width:84px;height:84px}.home a{gap:10px}.home b{font-size:20px}}
+@media(max-width:350px){.home img{width:84px;height:84px}.home .hm{gap:10px}.home b{font-size:20px}}
 .fix{display:block;width:100%;min-height:46px;margin-top:8px;padding:8px 14px;border:1.5px solid var(--gold);border-radius:10px;background:#fff;font-size:16px;font-weight:700;text-align:left;overflow-wrap:anywhere;cursor:pointer}
-.more{margin-top:24px;padding:4px 18px 18px;border-radius:14px;background:linear-gradient(100deg,var(--deep),#0E4655);color:#fff}.more .w{min-height:56px;font-size:26px}.more p{margin-bottom:16px}.more .btn{display:flex;width:100%;padding:10px 12px;text-align:center}.wa-line{font-size:16px}
+.more{margin-top:24px;padding:4px 18px 18px;border-radius:14px;background:linear-gradient(100deg,var(--deep),#0E4655);color:#fff}.more .w{min-height:56px;font-size:26px}.more p{margin-bottom:16px}.more .btn{display:flex;width:100%;padding:10px 12px;text-align:center}
 .know{margin-top:20px;padding:14px 16px;border-radius:12px;background:#fff;border:1.5px solid var(--gold)}.know b{font-size:18px}.know p{margin-top:4px;font-size:16px}.tip{margin-top:10px;padding:12px 14px;border-radius:10px;background:#fff;font-size:16px}
 .f textarea::placeholder{color:var(--soft);opacity:1}
+.foot>p:first-child{font-size:16px;font-weight:600}.foot .small{margin-top:6px}.foot .small a{white-space:normal}
+.sky{height:100%}.arch{background:radial-gradient(80% 45% at 70% 72%,#FFD99A 0,#F0B26ACC 40%,#F0B26A00 100%),linear-gradient(#174F63 0,#3F7079 40%,#A98F78 62%,#E3A766 82%,#0B303B 100%)}

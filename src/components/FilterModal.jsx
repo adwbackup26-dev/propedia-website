@@ -144,8 +144,8 @@ export default function FilterModal({ isOpen, onClose, onApply, initialValues })
   const appliedLabels = [];
   if (local.place.label) appliedLabels.push({ key: 'place', label: local.place.label });
   if (local.minPrice || local.maxPrice) {
-    const priceLabel = [local.minPrice || '—', local.maxPrice || '—'].join('–');
-    appliedLabels.push({ key: 'price', label: `$${priceLabel}` });
+    const money = v => `$${Number(v).toLocaleString('en-CA')}`, { minPrice: low, maxPrice: high } = local;
+    appliedLabels.push({ key: 'price', label: low && high ? `${money(low)} to ${money(high)}` : high ? `Up to ${money(high)}` : `From ${money(low)}` });
   }
   if (local.beds) appliedLabels.push({ key: 'beds', label: `${listText(local.beds)} bed${local.beds !== '1' ? 's' : ''}` });
   if (local.baths) appliedLabels.push({ key: 'baths', label: `${listText(local.baths)} bath${local.baths !== '1' ? 's' : ''}` });

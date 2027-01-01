@@ -21,23 +21,26 @@ addEventListener('popstate',function(e){if(at===4)return;show((e.state&&e.state.
 function val(n){return $('[name='+n+']:checked',f).map(function(x){return x.value})}
 function err(n,t){var e=$('#e-'+n)[0],i=$('#g-'+n)[0]?$('#g-'+n+' input')[0]:E[n];e.textContent=t||'';e.hidden=!t;if(!$('#g-'+n)[0])i.setAttribute('aria-invalid',!!t);return t?i:null}
 function stop(list){var b=list.filter(Boolean);if(b.length){b[0].focus({preventScroll:true});b[0].closest('fieldset,label.f').scrollIntoView({block:'center'});}return b.length>0}
-function income(n){var d=E['income'+n].value.replace(/[^\d.]/g,'');return d===''?null:Math.round(+d)}
+function none(n){return who().length>1&&val('has'+n)[0]==='No income now'}
+function income(n){if(none(n))return 0;var d=E['income'+n].value.replace(/[^\d.]/g,'');return d===''?null:Math.round(+d)}
 function who(){var i=$('[name=signers]').findIndex(function(x){return x.checked});return[1,2,3].slice(0,Math.max(i,0)+1)}
 var CHECK=[function(){return[!E.home.closest('label').hidden&&err('home',E.home.value.trim()?'':'Please write the home you want to see.'),err('days',val('days').length?'':'Please choose a day.'),err('times',val('times').length?'':'Please choose a time.')]},
 function(){var m=E.move.value,c=val('paid')[0];return[err('people',val('people').length?'':'Please choose a number.'),err('signers',val('signers').length?'':'Please choose who will sign.'),err('move',m?(m<E.move.min?'This date is in the past. Please choose a new date.':''):'Please choose a date. A guess is OK.'),err('paid',!c?'Please choose one.':c==='Cash'?'Landlords do not accept cash.':'')]},
-function(){var out=[];who().forEach(function(n){var i=income(n);out.push(err('income'+n,i==null||!(i<1e6)?'Please write a number, like 4000.':n===1&&i===0&&who().length===1?'Please write your money for 1 month.':''),err('proof'+n,i===0||val('proof'+n).length?'':'Please choose at least one.'),err('credit'+n,val('credit'+n).length?'':'Please choose one.'))});
-if(!out.filter(Boolean).length&&!who().some(function(n){return income(n)>0}))out.push(err('income1','Please write your money for 1 month.'));
+function(){var out=[];who().forEach(function(n){if(who().length>1&&!val('has'+n).length){out.push(err('has'+n,'Please choose one.'),err('credit'+n,val('credit'+n).length?'':'Please choose one.'));return}var i=income(n);out.push(err('income'+n,i==null||!(i<1e6)?'Please write a number, like 4000.':i===0&&!none(n)?'Please write the money for 1 month.':''),err('proof'+n,i===0||val('proof'+n).length?'':'Please choose at least one.'),err('credit'+n,val('credit'+n).length?'':'Please choose one.'))});
+if(who().length>1&&who().every(none))out.push(err('has1','One person who signs must have income.'));
 out.push(err('rented',val('rented').length?'':'Please choose one.'));return out}];
 $('.next').forEach(function(b,i){b.onclick=function(){if(!stop(CHECK[i]()))go(i+1)}});$('.back').forEach(function(b){b.onclick=function(){history.back()}});
 f.addEventListener('change',function(e){var n=e.target.name;
 if(n==='paid'){$('#t-cash')[0].hidden=val('paid')[0]!=='Cash';$('#t-both')[0].hidden=val('paid')[0]!=='Both'}
-if(n==='signers')pair();
-if(/^credit/.test(n))$('#t-'+n)[0].hidden=val(n)[0]!=='Below 600';
+if(n==='signers'||/^has/.test(n))pair();
+if(/^has/.test(n)&&!who().every(none))err('has1',val('has1').length?'':$('#e-has1')[0].hidden?'':'Please choose one.');
+if(/^credit|^signers/.test(n)){var good=who().some(function(k){return val('credit'+k)[0]==='660 or more'});[1,2,3].forEach(function(k){$('#t-credit'+k)[0].hidden=good||val('credit'+k)[0]!=='Below 600'})}
 if(n==='days'){var full=val('days').length>=MAX;$('[name=days]').forEach(function(x){x.disabled=full&&!x.checked})}if($('#e-'+n)[0]&&!/^income/.test(n))err(n)});
-function pair(){var c=who().length;[2,3].forEach(function(n){$('#signer'+n)[0].hidden=n>c});$('#signer1 h3')[0].hidden=c<2}pair();
+function pair(){var c=who().length;[2,3].forEach(function(n){$('#signer'+n)[0].hidden=n>c});$('#signer1 h3')[0].hidden=c<2;
+[1,2,3].forEach(function(n){var ask=c>1&&!val('has'+n).length,no=none(n);$('#g-has'+n)[0].hidden=c<2;$('#t-has'+n)[0].hidden=!no;E['income'+n].closest('label').hidden=ask||no;$('#g-proof'+n)[0].hidden=ask||no})}pair();
 // "$72,000 a year": catches people who type a yearly amount
 [1,2,3].forEach(function(n){var x=E['income'+n],y=$('#year'+n)[0],hint=y.textContent;
-x.oninput=function(){err('income'+n);var v=income(n);y.textContent=v?v>25000?'Is this for 1 year? Please write the money for 1 month.':'$'+(v*12).toLocaleString('en-CA')+' in 1 year.':hint;$('#g-proof'+n)[0].hidden=v===0;if(v===0)err('proof'+n)};
+x.oninput=function(){err('income'+n);var v=income(n);y.textContent=v?v>25000?'Is this for 1 year? Please write the money for 1 month.':'$'+(v*12).toLocaleString('en-CA')+' in 1 year.':hint};
 x.onblur=function(){var v=income(n);if(v!=null)x.value='$'+v.toLocaleString('en-CA')}});
 ['home','name','phone','email'].forEach(function(n){E[n].oninput=function(){err(n);if(n==='email')$('#fix')[0].hidden=true}});
 // The email is the only sure way to reach them, so a likely typing mistake is pointed out once: gmail.in, gmial.com, hotmail.con

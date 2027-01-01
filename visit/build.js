@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 import { VISITS } from '../lib/visits.js';
-import { CREDIT, MAX_DAYS, PAID, PEOPLE, PROOF, RENTED, SIGNERS, WINDOWS } from '../lib/visitOptions.js';
+import { CREDIT, HAS, MAX_DAYS, PAID, PEOPLE, PROOF, RENTED, SIGNERS, WINDOWS } from '../lib/visitOptions.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const CSS = [read('../src/styles/wordmark.css'), read('../consult/consult.css'), read('./visit.css')].join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
@@ -40,7 +40,8 @@ ${chips('paid', 'How do you get your money every month?', PAID, false, 'everyone
 <div class="nav"><button type="button" class="btn back">Back</button><button type="button" class="btn next">Next</button></div></section>
 <section class="step" hidden><h2 tabindex="-1" id="s3">Your money</h2><p class="sub">Please write only what is true. The landlord will ask to see your papers.</p>
 ${[1, 2, 3].map(n => `<div class="signer" id="signer${n}"${n > 1 ? ' hidden' : ''}><h3>${n === 1 ? 'You' : `Person ${n}`}</h3>
-${field(`income${n}`, n === 1 ? 'How much money do you get every month?' : 'How much money does this person get every month?', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', 'before tax', `<span class="hint" id="year${n}" aria-live="polite">${n === 1 ? 'Write the money for 1 month.' : 'Write the money for 1 month. No money? Write 0.'}</span>`)}
+${chips(`has${n}`, n === 1 ? 'Do you get money every month?' : 'Does this person get money every month?', HAS, false, 'from a job, benefits or pension')}<p class="tip" id="t-has${n}" role="status" hidden>That is OK. One person can have all the income.</p>
+${field(`income${n}`, n === 1 ? 'How much money do you get every month?' : 'How much money does this person get every month?', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', 'before tax', `<span class="hint" id="year${n}" aria-live="polite">${n === 1 ? 'Write the money for 1 month.' : 'Write the money for 1 month.'}</span>`)}
 ${chips(`proof${n}`, 'Which papers can you show?', PROOF, true, 'choose all you have')}
 ${chips(`credit${n}`, 'Credit score', CREDIT, false, 'it shows if you pay bills on time. A guess is OK')}<p class="tip" id="t-credit${n}" role="status" hidden>Thank you for the true answer. Most landlords say no to a score below 600, so a visit may not be possible. Can another person sign with you? Tell us on the next page.</p></div>`).join('\n')}
 ${chips('rented', 'Do you rent a home now?', RENTED)}

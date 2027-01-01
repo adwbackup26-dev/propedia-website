@@ -28,7 +28,7 @@ export function LeadsPage() {
         <label className="field"><span>Search</span><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Name, phone, area" /></label>
         <label className="field"><span>Show</span><select value={view} disabled={!!q.trim()} onChange={e => put('show', e.target.value, 'active')}><option value="active">Active</option><option value="nonext">No follow-up date</option><option value="closed">Closed</option><option value="lost">Lost</option></select></label>
       </div>
-      <button className="btn line wide" onClick={() => show('visitlink')}><Icon n="chat" />&nbsp;Visit link for a rental</button>
+      <button className="btn line wide" onClick={() => show('visitlink')}><Icon n="chat" />&nbsp;Booking link</button>
       <div className="types" role="group" aria-label="Type">{[['all', 'All'], ...TYPES].map(([k, t]) => <button key={k} aria-pressed={type === k} onClick={() => put('type', k, 'all')}><span>{t}</span><b>{count(k)}</b></button>)}</div>
       {view === 'closed' && !q.trim() && <Earned list={list} />}
       {type === 'all' && none > 0 && view !== 'lost' && <p className="quiet">{none === 1 ? '1 lead here has' : `${none} leads here have`} no type yet. Open it and tap Edit to choose one.</p>}

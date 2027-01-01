@@ -7,7 +7,8 @@ if(H.state==='open'){askHome.hidden=true;var a=el('div','hm');
 if(H.photo){var i=el('img');i.src=H.photo;i.alt='';a.append(i)}
 var t=el('span');if(H.rent){var r=el('b','',H.rent+' ');r.append(el('small','','a month'));t.append(r)}
 t.append(el('span','ad',H.address));if(H.facts)t.append(el('span','',H.facts));if(H.office)t.append(el('span','',H.office));a.append(t);b.append(a);b.hidden=false}
-else if(H.state==='unknown'){askHome.hidden=true}
+// The common link, propedia.ca/booking, is for every rental: it does not ask which home
+else if(H.state==='unknown'||H.state==='none'){askHome.hidden=true}
 else if(H.state==='gone'){var p=el('p','','Sorry, this home is not available now. Write another home here, or '),l=el('a','','see homes you can rent now');l.href='/?pt=res-rent';p.append(l,'.');b.append(p);b.hidden=false}})();
 // The next 10 days, in Toronto time. Today only while there is still time to arrange it.
 (function(){var z={timeZone:'America/Toronto'},now=new Date(),hour=+now.toLocaleString('en-CA',{timeZone:z.timeZone,hour:'numeric',hour12:false}),today=now.toLocaleDateString('en-CA',z),p=today.split('-').map(Number),box=$('.days')[0];

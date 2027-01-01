@@ -23,7 +23,7 @@ const AGENT = {
 };
 
 const CSS = readFileSync(new URL('../src/styles/wordmark.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '') + `:root{--teal:#0F4C5C;--deep:#0A3844;--gold:#D9B25F;--light:#F2D08A;--cream:#F7F1E6;--ink:#14213D;--soft:#4A5368;--line:#14213d29;--serif:Fraunces,Georgia,serif}
-*{box-sizing:border-box;min-width:0}body{color-scheme:only light;margin:0;background:#fff;color:var(--ink);font:17px/1.65 Inter,Arial,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}body{color-scheme:only light;margin:0;background:#fff;color:var(--ink);font:17px/1.65 Figtree,Arial,sans-serif;overflow-x:clip}
 h1,h2,p,ul{margin:0}h1,h2{font-family:var(--serif);font-weight:700;text-wrap:balance}a{color:var(--teal)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .in{max-width:768px;margin:auto;padding-inline:24px}.bar{background:var(--teal)}.bar .in{max-width:1120px;display:flex;justify-content:space-between;align-items:center;min-height:68px}
 .bar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;font-size:16px}.bar .w{font:700 27px/1 var(--serif)}
@@ -42,7 +42,7 @@ const page = ({ path, title, desc, type, main, data }) => `<!DOCTYPE html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="${type}"><meta property="og:url" content="${SITE}${path}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/businesscard/og.jpg"><meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet"><style>${CSS}${BACK_CSS}</style>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet"><style>${CSS}${BACK_CSS}</style>
 ${ld({ '@context': 'https://schema.org', '@graph': data })}${VISITS}</head><body>
 <nav class="bar"><div class="in"><a class="w" href="/">${WORDMARK}</a>${backLink(path === '/qna' ? '/' : '/qna')}</div></nav><script>${FIRST_JS}${BACK_JS}</script>
 <main><div class="in">${main}</div></main>

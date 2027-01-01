@@ -11,7 +11,7 @@
   --line: rgba(20,33,61,.16); --border: var(--line); --border-md: rgba(20,33,61,.28); --border-hover: var(--teal);
   --bg-page: #fff; --bg-card: #fff; --bg-panel: #fff; --bg-hover: var(--cream);
   --red: #B42318;
-  --serif: Fraunces, Georgia, serif; --sans: Inter, Arial, sans-serif;
+  --serif: Fraunces, Georgia, serif; --sans: Figtree, Arial, sans-serif;
   --radius: 12px;
 }
 html { color-scheme: only light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }

@@ -2,7 +2,8 @@
 
 import ListingNotice from '../components/ListingNotice.jsx';
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import BackButton from '../components/BackButton.jsx';
 import Photo from '../components/Photo.jsx';
 import { TourSheet } from '../components/TourBar.jsx';
 import { useCompare } from '../hooks/useListings.js';
@@ -35,7 +36,6 @@ function price(l) {
 }
 
 export default function ComparePage() {
-  const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const raw  = sp.get('keys') || '';
   const keys = [...new Set(raw.split(',').map(k => k.trim()).filter(k => /^[A-Za-z0-9-]{3,40}$/.test(k)))].slice(0, MAX_COMPARE);
@@ -78,9 +78,8 @@ export default function ComparePage() {
     <div className="cmp-page">
       <header className="cmp-head">
         <Wordmark/>
-        {/* Go back to the same search if they came from one */}
-        <button className="cmp-back" onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}>← Back to homes</button>
         {keys.length > 1 && <button className="cmp-copy" onClick={copy} aria-live="polite">{copied ? 'Link copied' : 'Copy link to share'}</button>}
+        <BackButton/>
       </header>
 
       <main className="cmp-main">

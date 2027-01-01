@@ -1,8 +1,6 @@
 /* Curated lists. The price is the picture here: big Fraunces numbers on solid brand colours. */
 .cmp-head { display: flex; align-items: center; gap: 18px; padding: 0 24px; min-height: 68px; background: var(--teal); color: #fff; }
 .finds { min-height: 100vh; background: #fff; }
-.finds-head { justify-content: space-between; }
-.finds-back { display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .finds h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(38px, 5.6vw, 68px); line-height: 1.03; letter-spacing: -.018em; text-wrap: balance; }
 .finds h2 { text-wrap: balance; }
 .finds-main { max-width: 1240px; margin: 0 auto; padding: 44px 24px; }

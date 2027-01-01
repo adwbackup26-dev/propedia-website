@@ -4,7 +4,7 @@
 import ListingNotice from '../components/ListingNotice.jsx';
 import PageLinks from '../components/PageLinks.jsx';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import FilterModal, { PROP_TYPES, DEFAULT_MODAL } from '../components/FilterModal.jsx';
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
 import TourBar from '../components/TourBar.jsx';
@@ -98,10 +98,10 @@ function SortDropdown({ current, onChange, homes }) {
     <div ref={ref} style={{ position:'relative', flexShrink:0 }}>
       <button
         onClick={() => setOpen(o => !o)}
-        aria-label={`Sort: ${opt.label}`} aria-expanded={open}
+        aria-label={`Sort: ${opt.label}`} aria-expanded={open} className="sort-btn"
         style={{
           display:'flex', alignItems:'center', gap:5,
-          height:42, padding:'0 14px', borderRadius:10,
+          height:44, borderRadius:10,
           border:'1px solid var(--border-md)',
           background:'#fff',
           color:'var(--ink)', fontSize:15, fontWeight:500,
@@ -109,13 +109,13 @@ function SortDropdown({ current, onChange, homes }) {
         }}
       >
         <i className="ti ti-arrows-sort" style={{ fontSize:12 }}/>
-        <span className="sort-word">Sort: </span>{opt.label}
+        <span>Sort<span className="sort-word">: {opt.label}</span></span>
         <i className={`ti ti-chevron-${open ? 'up' : 'down'}`} style={{ fontSize:12, marginLeft:2 }}/>
       </button>
 
       {open && (
-        <div style={{
-          position:'absolute', top:'calc(100% + 4px)', right:0, zIndex:400,
+        <div className="sort-menu" style={{
+          position:'absolute', top:'calc(100% + 4px)', zIndex:400,
           background:'#fff', border:'1px solid var(--line)',
           borderRadius:10, boxShadow:'0 8px 24px rgba(20,33,61,.18)',
           minWidth:200, overflow:'hidden',
@@ -333,6 +333,8 @@ export default function ListingsPage() {
           )}
         </div>
 
+        <Link to="/finds" className="mp-nav__finds">Hot Picks</Link>
+
         {/* Filters button */}
         <button className={`mp-nav__filters${activeCount > 0 ? ' active' : ''}`} onClick={() => setModalOpen(true)} aria-haspopup="dialog">
           <i className="ti ti-adjustments-horizontal" aria-hidden="true"/>
@@ -346,7 +348,6 @@ export default function ListingsPage() {
           }
         </div>
       </header>
-      <PageLinks/>
 
       {/* ── Main ─────────────────────────────────────────────────────── */}
       <div className="listings-page">
@@ -360,22 +361,22 @@ export default function ListingsPage() {
                 : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
               }
             </h1>
-            <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+            <div className="toolbar-row">
               <div className="view-toggle" role="group" aria-label="View mode">
                 <button className={`view-btn${viewMode==='grid'?' active':''}`} onClick={() => setViewMode('grid')} aria-label="Grid view" aria-pressed={viewMode==='grid'} title="Grid"><GridIcon /></button>
                 <button className={`view-btn${viewMode==='list'?' active':''}`} onClick={() => setViewMode('list')} aria-label="List view" aria-pressed={viewMode==='list'} title="List"><ListIcon /></button>
-                <button className="view-btn" onClick={() => navigate(`/map${window.location.search}`)} aria-label="Map view" title="See these homes on a map" style={{ display:'flex', alignItems:'center', gap:6, width:'auto', padding:'0 14px', fontSize:15 }}>
+                <button className="view-btn view-btn--map" onClick={() => navigate(`/map${window.location.search}`)} aria-label="Map view" title="See these homes on a map">
                   <i className="ti ti-map-2" style={{ fontSize:14 }}/>Map
                 </button>
               </div>
               <SortDropdown homes={isHome(modalValues)} current={sortId} onChange={handleSort}/>
+              {!loading && !error && total > 1 && <SelectAll key={JSON.stringify(applied)} total={total} fetchAll={fetchAll} isSaved={isSaved} addAll={addAll} removeAll={removeAll}/>}
             </div>
-            {!loading && !error && total > 1 && <SelectAll key={JSON.stringify(applied)} total={total} fetchAll={fetchAll} isSaved={isSaved} addAll={addAll} removeAll={removeAll}/>}
           </div>
 
           {tip && saved.length === 0 && !loading && listings.length > 0 && (
             <div className="tour-tip">
-              <p><strong>See several homes in one go.</strong> Tap Select on the homes you like, or Select all, then share them or book one tour.</p>
+              <p><strong>See several homes in one go.</strong> Tap Select on the homes you like, or pick up to 100 at once, then share them or book one tour.</p>
               <button onClick={hideTip} aria-label="Hide this tip">×</button>
             </div>
           )}
@@ -411,7 +412,7 @@ export default function ListingsPage() {
           {!loading && !error && <Pagination page={page} pages={pages} onPageChange={goToPage}/>}
           {!loading && !error && !modalValues.place?.label && <button className="wide-link" onClick={() => commitSuggestion(resolvePlace('All of Ontario'))}>Looking outside the GTA? Search all of Ontario</button>}
 
-          <PageLinks end/>
+          <PageLinks/>
 
           {/* Compliance */}
           <div className="mp-compliance" role="contentinfo">

@@ -1,6 +1,7 @@
 // propedia.ca/finds/<name>: one curated list, always read fresh from TRREB.
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import BackButton from '../components/BackButton.jsx';
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
 import Pagination from '../components/Pagination.jsx';
 import SchoolNote from '../components/SchoolNote.jsx';
@@ -27,7 +28,7 @@ export default function FindPage() {
   return <List key={`${slug}${lease}`} find={find} lease={lease}/>;
 }
 
-const Head = () => <header className="cmp-head finds-head"><Wordmark/><Link to="/finds" className="finds-back">All Hot Picks</Link></header>;
+const Head = () => <header className="cmp-head finds-head"><Wordmark/><BackButton to="/finds"/></header>;
 
 function List({ find, lease }) {
   const { listings, total, pages, page, loading, error, applied, applyWith, fetchAll, goToPage } = useListings({ ...DEFAULT_FILTERS, ...searchFor(find, lease ? 'For Lease' : 'For Sale') });

@@ -5,6 +5,7 @@ import { drawPanorama, drawScene } from '../src/utils/cityScenes.js';
 import { REVIEWS } from './reviews.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 import { VISITS } from '../lib/visits.js';
+import { backLink, BACK_CSS, BACK_JS } from '../lib/back.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const TEL = '+16478035288', WA = 'https://wa.me/16478035288', GOOGLE = 'https://share.google/Wq6OkzZhIS7K6UqpM';
@@ -70,9 +71,9 @@ const html = `<!DOCTYPE html>
 <link rel="canonical" href="https://propedia.ca/anirudha"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="profile"><meta property="og:url" content="https://propedia.ca/anirudha"><meta property="og:title" content="Anirudha Warhadpande, REALTOR®"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://propedia.ca/businesscard/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>${CSS}</style><noscript><style>.stage svg{opacity:1!important}.g{stroke-dashoffset:0!important}</style></noscript>${VISITS}</head><body>
+<style>${CSS}${BACK_CSS}</style><noscript><style>.stage svg{opacity:1!important}.g{stroke-dashoffset:0!important}</style></noscript>${VISITS}</head><body>
 <header class="hero">
-<nav class="bar in" aria-label="Main"><a class="w" href="/">${WORDMARK}</a><span><a href="/finds">Hot Picks</a><a href="/qna">Questions</a></span></nav>
+<nav class="bar in" aria-label="Main"><a class="w" href="/">${WORDMARK}</a>${backLink()}</nav>
 <div class="hero__in in"><div class="say"><h1>I loved buying our home so much, I made it my life’s work.</h1>
 <p>I’m Anirudha Warhadpande, a full-time REALTOR® in Mississauga. I help families across Peel and Halton find the right home at the right price.</p>
 <div class="btns"><a class="btn gold" href="/finds">See my handpicked homes</a><a class="btn line" href="${WA}" target="_blank" rel="noopener">${ICON.wa}Talk to me</a></div>
@@ -117,6 +118,6 @@ const html = `<!DOCTYPE html>
 <div class="btns"><a class="btn gold" href="tel:${TEL}">${ICON.call}Call me</a><a class="btn gold" href="${WA}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a><a class="btn line" href="${FORM}">Book a free consult</a></div>
 <p class="legal">Anirudha Warhadpande, REALTOR®, RECO #6011384<br>HomeLife Miracle Realty Ltd., Brokerage<br>1339 Matheson Blvd E, Mississauga, ON L4W 1R1<br>Not intended to solicit buyers or sellers already under contract with a brokerage.<br>The trademark REALTOR® is controlled by The Canadian Real Estate Association (CREA) and identifies real estate professionals who are members of CREA.<br><a href="/terms">Terms</a> <a href="/privacy">Privacy</a></p></div></footer>
 <dialog class="play" aria-label="Video"><button aria-label="Close the video">${ICON.x}</button><div></div></dialog>
-<script>${FIRST_JS}${JS}</script></body></html>
+<script>${FIRST_JS}${BACK_JS}${JS}</script></body></html>
 `;
 writeFileSync(new URL('../public/anirudha/index.html', import.meta.url), html);

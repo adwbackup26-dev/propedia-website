@@ -1,6 +1,7 @@
 // propedia.ca/finds: every curated list on one page, with how many homes each has right now.
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import BackButton from '../components/BackButton.jsx';
 import CityScene from '../components/CityScene.jsx';
 import SchoolNote from '../components/SchoolNote.jsx';
 import SiteLegal from '../components/SiteLegal.jsx';
@@ -45,7 +46,7 @@ export default function FindsPage() {
     <div className="finds">
       <div className="finds-hero">
         <CityScene scene="panorama" view="0 0 1200 500"/>
-        <header className="cmp-head finds-head"><Wordmark/><Link to="/" className="finds-back">Search all homes</Link></header>
+        <header className="cmp-head finds-head"><Wordmark/><BackButton/></header>
         <div className="finds-hero__words">
           <h1>Hot Picks: homes worth hunting for</h1>
           <p>Hand-built searches for Peel and Halton. New homes join as they are listed, sold ones drop out.</p>

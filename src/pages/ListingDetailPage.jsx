@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import BackButton from '../components/BackButton.jsx';
 import { listingMeta, SITE } from '../../lib/seo.js';
 import AvailableButton from '../components/AvailableButton.jsx';
 import PhotoDots from '../components/PhotoDots.jsx';
@@ -219,8 +220,8 @@ export default function ListingDetailPage() {
       {/* Nav */}
       <header className="mp-nav">
         <Wordmark/>
-        <button className="mp-nav__link" onClick={()=>navigate(-1)}>← Back<span className="wide-only"> to homes</span></button>
         {picks.length > 0 && <button className="mp-nav__filters active" style={{ marginLeft:'auto' }} onClick={()=>setTourOpen(true)}>My tour ({picks.length})</button>}
+        <BackButton/>
       </header>
 
       {/* Mobile bottom CTA */}

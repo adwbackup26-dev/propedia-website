@@ -21,9 +21,9 @@ export default function SelectAll({ total, fetchAll, isSaved, addAll, removeAll 
     } catch { setState('error'); }
   };
   return <>
-    <button type="button" className="select-all" aria-pressed={on} disabled={state === 'busy'} onClick={press}>
+    <button type="button" className="select-all" aria-pressed={on} aria-label={on ? 'Unselect these homes' : total > MAX_PICKS ? `Select the first ${MAX_PICKS} of ${count(total)} homes` : `Select all ${count(total)} homes`} disabled={state === 'busy'} onClick={press}>
       <i className={`ti ti-${on ? 'x' : 'check'}`} aria-hidden="true"/>
-      {state === 'busy' ? 'Selecting…' : on ? 'Unselect these homes' : total > MAX_PICKS ? `Select the first ${MAX_PICKS} of ${count(total)} homes` : `Select all ${count(total)} homes`}
+      {state === 'busy' ? 'Selecting…' : on ? 'Unselect' : total > MAX_PICKS ? <span>Select<span className="wide-only"> first</span> {MAX_PICKS}</span> : `Select all ${count(total)}`}
     </button>
     {state === 'error' && <p className="select-all__err" role="alert">We could not select the homes. Please try again.</p>}
   </>;

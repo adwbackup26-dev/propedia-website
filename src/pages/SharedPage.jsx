@@ -1,6 +1,7 @@
 // propedia.ca/h/<code>: the homes someone picked, opened from one link.
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import BackButton from '../components/BackButton.jsx';
 import ListingCard, { ListingCardSkeleton } from '../components/ListingCard.jsx';
 import ListingNotice from '../components/ListingNotice.jsx';
 import TourBar from '../components/TourBar.jsx';
@@ -66,7 +67,7 @@ export default function SharedPage() {
     <div className="cmp-page">
       <header className="cmp-head">
         <Wordmark/>
-        <Link to="/" className="cmp-back shared-search">Search all homes</Link>
+        <BackButton/>
       </header>
       <main className="cmp-main">
         {list.state === 'missing' ? (

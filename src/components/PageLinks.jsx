@@ -1,10 +1,10 @@
-// The other pages of the site. Shown under the search bar, and again at the end of the page, above the legal text.
+// The other pages of the site, at the end of the page, above the legal text.
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-export default function PageLinks({ end }) {
+export default function PageLinks() {
   return (
-    <nav className={end ? 'pages pages--end' : 'pages'} aria-label={end ? 'More on Propedia' : 'Pages'}>
+    <nav className="pages" aria-label="More on Propedia">
       <Link to="/finds" className="pages__hot">Hot Picks</Link>
       <a href="/qna">Questions</a>
       <a href="/consult">Free consult</a>

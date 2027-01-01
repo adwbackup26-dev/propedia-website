@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 import { VISITS } from '../lib/visits.js';
+import { backLink, BACK_CSS, BACK_JS } from '../lib/back.js';
 import { APPROVED, AREAS, BUDGETS, CONTACT, TIMES, WHEN } from '../lib/consult.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
@@ -19,8 +20,8 @@ const html = `<!DOCTYPE html>
 <link rel="canonical" href="https://propedia.ca/consult"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:url" content="https://propedia.ca/consult"><meta property="og:title" content="Free consult with Anirudha Warhadpande"><meta property="og:description" content="Tell me what you need in under a minute. HomeLife Miracle Realty Ltd., Brokerage."><meta property="og:image" content="https://propedia.ca/businesscard/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
-<style>${CSS}</style>${VISITS}</head><body>
-<header class="top"><a class="w" href="/">${WORDMARK}</a><h1>Let’s talk about your next move</h1>
+<style>${CSS}${BACK_CSS}.top{isolation:isolate}@media(max-width:759px){.top{position:relative}}.top .go-back{position:absolute;top:4px;right:20px;z-index:2}@media(max-width:759px){.top .port{margin-top:50px}}@media(min-width:760px){.top .go-back{top:16px}}</style>${VISITS}</head><body>
+<header class="top"><a class="w" href="/">${WORDMARK}</a>${backLink()}<h1>Let’s talk about your next move</h1>
 <div class="port"><div class="arch"><svg class="sky" viewBox="400 118 460 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}</svg></div><svg class="gild" viewBox="0 0 500 590" aria-hidden="true"><path pathLength="1" d="M-20 590V250a270 270 0 0 1 540 0V590"/></svg><div class="cut"><img class="me" src="/anirudha/me-evening.webp" width="1080" height="1218" alt="Anirudha Warhadpande" fetchpriority="high"></div></div></header>
 <main class="low"><noscript><p>This form needs JavaScript. Please call or text me at <a href="tel:+16478035288">647-803-5288</a>.</p></noscript>
 <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -44,7 +45,7 @@ ${chips('contact', 'How should I reply?', CONTACT, { small: 'optional' })}${chip
 <section class="step done" hidden><div class="tick">${P('M5 12.500l5 5L19.500 7')}</div><h2 tabindex="-1" id="thanks">Thank you.</h2><p class="sub">I have your answers and I’ll be in touch. While you wait, have a look at the homes I picked by hand.</p><div class="nav"><a class="btn" href="/finds">See my Hot Picks</a><a class="btn wa" href="https://wa.me/16478035288" target="_blank" rel="noopener">Message me on WhatsApp</a></div></section>
 </form>
 <footer class="foot"><p class="small">Anirudha Warhadpande, REALTOR®, RECO #6011384. HomeLife Miracle Realty Ltd., Brokerage. 1339 Matheson Blvd E, Mississauga, ON L4W 1R1. <a href="tel:+16478035288">647-803-5288</a><br>Not intended to solicit buyers or sellers already under contract with a brokerage. The trademark REALTOR® is controlled by The Canadian Real Estate Association (CREA) and identifies real estate professionals who are members of CREA.</p></footer></main>
-<script>${FIRST_JS}${read('./consult.client.js')}</script></body></html>
+<script>${FIRST_JS}${BACK_JS}${read('./consult.client.js')}</script></body></html>
 `;
 mkdirSync(new URL('../public/consult/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../public/consult/index.html', import.meta.url), html);

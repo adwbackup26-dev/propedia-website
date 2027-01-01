@@ -219,7 +219,7 @@ export default function MapPage() {
     <div className="mp-page">
       <header className="mp-bar">
         <Wordmark/>
-        <Link to={`/${window.location.search}`} className="mp-btn"><i className="ti ti-list" aria-hidden="true"/>List</Link>
+        <Link to={`/${window.location.search}`} className="mp-btn"><span aria-hidden="true">←</span>Back</Link>
         <PlaceSearch value={modal.place.label} onPick={place => apply({ ...modal, place })}/>
         <button className="mp-btn" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog"><i className="ti ti-adjustments-horizontal" aria-hidden="true"/>Filters</button>
       </header>

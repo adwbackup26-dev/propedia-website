@@ -22,6 +22,7 @@
 .mp-nav__search-icon { padding: 0 11px 0 14px; color: var(--teal); display: flex; flex-shrink: 0; }
 .mp-nav__search-btn { height: 44px; padding: 0 22px; background: var(--gold); color: var(--ink); font-size: 15px; font-weight: 700; flex-shrink: 0; }
 .mp-nav__search-btn:hover { background: var(--gold-lt); }
+.mp-nav__finds { display: flex; align-items: center; min-height: 44px; padding: 0 4px; color: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .mp-nav__filters { min-height: 44px; padding: 0 16px; border: 1.5px solid rgba(255,255,255,.55); border-radius: 10px; color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .mp-nav__filters:hover { border-color: #fff; }
 .mp-nav__filters.active { background: #fff; border-color: #fff; color: var(--teal); }
@@ -38,7 +39,7 @@
 .listings-count { margin-right: auto; font-family: var(--serif); font-weight: 700; font-size: clamp(24px, 2.7vw, 34px); line-height: 1.15; color: var(--ink); text-wrap: balance; }
 .wide-link { display: block; margin: 0 auto 28px; min-height: 44px; font-size: 15px; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; }
 .view-toggle { display: flex; border: 1px solid var(--border-md); border-radius: 10px; overflow: hidden; }
-.view-btn { width: 44px; height: 42px; display: flex; align-items: center; justify-content: center; color: var(--ink); }
+.view-btn { width: 44px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--ink); }
 .view-btn.active { background: var(--teal); color: #fff; }
 
 /* ── Homes: photo and facts straight on the page, no boxes ── */
@@ -106,7 +107,8 @@
 @media (max-width: 768px) {
   .mp-nav { flex-wrap: wrap; gap: 10px 12px; padding: 10px 14px 12px; min-height: 0; }
   .mp-nav__find { order: 3; flex: 1 0 100%; max-width: none; }
-  .mp-nav__filters { min-height: 42px; margin-left: auto; }
+  .mp-nav__finds { margin-left: auto; }
+  .mp-nav__filters { min-height: 42px; }
   .mp-nav__right { display: none; }
   .mp-nav__search-btn { padding: 0 16px; }
   .listings-main { padding: 14px; }
@@ -122,7 +124,6 @@
   .listing-card--list .card-specs { flex-wrap: wrap; }
   .vow-modal { padding: 24px 20px; }
 }
-@media (max-width: 480px) { .sort-word { display: none; } .view-btn { width: 40px; } }
 @media (max-width: 480px) { .wide-only { display: none; } }
 .similar-grid .card-specs { flex-wrap: wrap; gap: 0 12px; }
 .similar-grid { gap: 24px 20px !important; }
@@ -136,11 +137,34 @@
 /* Side by side cards: address and brokerage always stack, so every card in a row lines up */
 @media (min-width: 641px) { .card-row + .card-row { flex-direction: column; } }
 
-/* The other pages: one row under the search bar that scrolls away, and a larger row above the legal text */
-.pages { display: flex; gap: 8px; padding: 10px 24px; background: var(--cream); font-size: 15px; font-weight: 600; }
+/* The other pages, above the legal text */
+.pages { display: flex; gap: 8px; margin-top: 32px; padding: 14px; border-radius: 12px; background: var(--cream); font-size: 15px; font-weight: 600; }
 .pages a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 10px; color: var(--teal); white-space: nowrap; }
 .pages a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .pages .pages__hot { background: var(--teal); color: #fff; }
-.pages--end { margin-top: 32px; padding: 14px; border-radius: 12px; }
-@media (max-width: 760px) { .pages { gap: 4px; padding: 8px 14px; } .pages a { flex: 1 1 auto; padding: 0 8px; } .pages--end { margin-top: 24px; padding: 8px; } }
+@media (max-width: 760px) { .pages { gap: 4px; margin-top: 24px; padding: 8px; } .pages a { flex: 1 1 auto; padding: 0 8px; } }
+@media (max-width: 385px) { .pages { gap: 2px; padding: 6px; } .pages a { padding: 0 6px; } }
 @media (max-width: 345px) { .pages { gap: 2px; font-size: 13.5px; } .pages a { padding: 0 4px; } .pages .pages__hot { padding: 0 8px; } }
+
+/* View, sort and select, always in one line. On phones the view button shows only the view you can switch to. */
+.toolbar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.view-btn--map { gap: 6px; width: auto; padding: 0 14px; font-size: 15px; border-left: 1px solid var(--border-md); }
+.view-btn--map i { font-size: 15px; }
+.sort-btn { padding: 0 14px; }
+.sort-menu { right: 0; }
+@media (max-width: 760px) {
+  .listings-count { width: 100%; }
+  .toolbar-row { width: 100%; }
+  .view-toggle .view-btn { width: 42px; } .view-toggle .view-btn.active { display: none; } .view-toggle .view-btn--map { width: auto; padding: 0 12px; }
+  .sort-word, .sort-btn i:last-child { display: none; }
+  .sort-btn { padding: 0 12px; }
+  .sort-menu { right: auto; left: 0; }
+  .toolbar-row .select-all { flex: 1; width: auto; padding: 0 10px; white-space: nowrap; }
+}
+@media (max-width: 385px) { .toolbar-row { gap: 6px; } .view-toggle .view-btn { width: 40px; } .view-toggle .view-btn--map { width: auto; padding: 0 9px; } .sort-btn { padding: 0 10px; } .toolbar-row .select-all { padding: 0 6px; gap: 5px; } }
+@media (max-width: 345px) { .view-btn--map i, .sort-btn i { display: none; } .mp-nav { column-gap: 8px; } .mp-nav__filters { padding: 0 10px; gap: 6px; } .mp-nav__finds { padding: 0; } }
+
+/* Back, at the top right of every other page */
+.go-back { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; min-height: 44px; color: #fff; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.go-back:hover { text-decoration: underline; text-underline-offset: 5px; }
+.mp-nav__filters + .go-back, .cmp-copy + .go-back { margin-left: 0; }

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 import { VISITS } from '../lib/visits.js';
-import { CREDIT, MAX_DAYS, PEOPLE, RENTED, WINDOWS } from '../lib/visitOptions.js';
+import { CREDIT, MAX_DAYS, PEOPLE, PROOF, RENTED, WINDOWS } from '../lib/visitOptions.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const CSS = [read('../src/styles/wordmark.css'), read('../consult/consult.css'), read('./visit.css')].join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
@@ -30,14 +30,16 @@ ${chips('times', 'Time', WINDOWS.map(w => w[0]), true, 'choose any that work')}
 <section class="step" hidden><h2 tabindex="-1">A few questions from the landlord</h2><p class="sub">When I call to book your visit, the landlord usually asks me these. Could you please help me with the answers?</p>
 ${chips('people', 'How many people will live in the home?', PEOPLE)}
 ${field('move', 'When would you like to move in?', 'type="date"')}
-${field('income', 'Household income a month, before tax', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', '', '<span class="hint" id="year" aria-live="polite">An estimate is fine. Please count income you can show on paper, such as pay stubs, a job letter or benefits.</span>')}
-${chips('credit', 'Credit score', CREDIT, false, 'your best guess is fine')}
+<div class="know"><b>Only count income you can prove</b><p>Landlords ask for papers, and they usually refuse cash income without proof. I would not want you to spend your time on a visit and then be turned down. If your pay goes into your bank account, your bank statements can count.</p></div>
+${field('income', 'Household income a month, before tax', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', '', '<span class="hint" id="year" aria-live="polite">Everyone together. Leave out cash you cannot show proof of.</span>')}
+${chips('proof', 'What proof can you show?', PROOF, true, 'choose all you have')}<p class="tip" id="t-proof" role="status" hidden>Thank you for telling me. Most landlords will say no without proof, so please ask for a pay stub or job letter, or gather bank statements that show the money coming in. You can still send this, and I will ask.</p>
+${chips('credit', 'Credit score', CREDIT, false, 'your best guess is fine')}<p class="tip" id="t-credit" role="status" hidden>Thank you for being honest. Many landlords look for 600 or higher, so this home may be hard to get. You can still send this, and I will ask. If someone can co-sign for you, please tell me in the note.</p>
 ${chips('rented', 'Rental history', RENTED)}
 <p class="small">Your answers come only to me. I share them with the landlord or their agent to book your visit, and nobody else.</p>
 <div class="nav"><button type="button" class="btn back">Back</button><button type="button" class="btn next">Next</button></div></section>
 <section class="step" hidden><h2 tabindex="-1">Where can I send your confirmation?</h2><p class="sub">I will email you as soon as I hear back from the landlord.</p>
 ${field('name', 'Name', 'type="text" autocomplete="name" maxlength="100"')}${field('email', 'Email', 'type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="200"', '', '<button type="button" class="fix" id="fix" hidden></button>')}${field('phone', 'Phone', 'type="tel" autocomplete="tel" inputmode="tel" maxlength="30"', 'optional')}
-<label class="f"><b>Anything you would like me to know? <small>optional</small></b><textarea name="note" maxlength="300" rows="2"></textarea></label>
+<label class="f"><b>Anything the landlord should know? <small>optional</small></b><textarea name="note" maxlength="300" rows="3" placeholder="Pets, parking spots you need, a co-signer, your lease length"></textarea></label>
 <label class="agree"><input type="checkbox" name="marketing"><span>Email me new listings and market updates from Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage. Optional. I can unsubscribe at any time.</span></label>
 <input class="trap" type="text" name="tour_check" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="err" id="e-send" role="alert" hidden> <a href="https://wa.me/16478035288">Open WhatsApp</a></p>

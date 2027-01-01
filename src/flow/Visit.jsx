@@ -1,7 +1,7 @@
 // Visit requests from propedia.ca/visit/...: his answer (confirm, another time, not a fit) and the link he sends out.
 // Every answer opens in his own email app, written and ready. Nothing goes out until he presses send there.
 import React, { useEffect, useState } from 'react';
-import { WINDOWS, visitLink, visitMessage } from '../../lib/visitOptions.js';
+import { NO_PROOF, WINDOWS, visitLink, visitMessage } from '../../lib/visitOptions.js';
 import { fullDate, longDay, money, shortDay, time12 } from './logic.js';
 import { useStore } from './store.jsx';
 import { Field, Icon, Sheet, useSheet } from './ui.jsx';
@@ -16,7 +16,7 @@ export function VisitBox({ lead }) {
     <div className="row"><h2>Wants to visit</h2><span className="quiet">{shortDay(new Date(v.at).toLocaleDateString('en-CA'))}</span></div>
     <p className="vreq__h">{v.key ? <a href={`https://propedia.ca/listing/${v.key}`} target="_blank" rel="noreferrer">{v.home}</a> : <b>{v.home}</b>}{v.rent ? <span>{money(v.rent)} a month</span> : null}</p>
     <p className="vreq__w"><b>{v.days.map(shortDay).join(' or ')}</b><span>{v.times.join(' or ')}</span></p>
-    <dl className="facts">{[['Living there', people(v)], ['Move-in', fullDate(v.move)], ['Household income', `${money(v.income)} a month`], ['Credit score', v.credit], ['Rental history', v.rented]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+    <dl className="facts">{[['Living there', people(v)], ['Move-in', fullDate(v.move)], ['Household income', `${money(v.income)} a month`], ['Proof of income', (v.proof || []).join(', ')], ['Credit score', v.credit], ['Rental history', v.rented]].filter(x => x[1]).map(([a, b]) => <div key={a} className={`${b.length > 19 ? 'w' : ''}${b === NO_PROOF ? ' vreq__no' : ''}`}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
     {v.note && <p className="vreq__n">“{v.note}”</p>}
     <button className="btn gold wide" onClick={() => show('visit', { lead, v, how: 'yes' })}>Confirm a time</button>
     <div className="two"><button className="btn line" onClick={() => show('visit', { lead, v, how: 'other' })}>Suggest another</button><button className="btn line" onClick={() => show('visit', { lead, v, how: 'no' })}>Not a fit</button></div>

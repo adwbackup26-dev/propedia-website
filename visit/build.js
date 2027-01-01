@@ -1,11 +1,12 @@
 // Strangers open this page, so it must never show Anirudha's name, photo, phone, RECO number or other contact details.
 // RECO Bulletin 5.1: the brokerage name has to stay, easy to read. An agent's name is needed only when the page mentions an agent, so it does not.
+// Plain, short English on purpose: many people who fill this in are new to the language.
 // Writes lib/visitPage.js: the visit form, propedia.ca/visit/<MLS number>. lib/visit.js adds the home and sends it. Looks like the free consult form.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 import { VISITS } from '../lib/visits.js';
-import { CASH, CREDIT, MAX_DAYS, PEOPLE, PROOF, RENTED, SIGNERS, WINDOWS } from '../lib/visitOptions.js';
+import { CREDIT, MAX_DAYS, PAID, PEOPLE, PROOF, RENTED, SIGNERS, WINDOWS } from '../lib/visitOptions.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const CSS = [read('../src/styles/wordmark.css'), read('../consult/consult.css'), read('./visit.css')].join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
@@ -24,35 +25,35 @@ export const html = `<!DOCTYPE html>
 <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <form novalidate>
 <section class="step"><div id="home" class="home" hidden></div>
-<h2 tabindex="-1" id="s1">When would you like to visit?</h2><p class="sub">Please pick what suits you. We will call the landlord and do our best to get you one of these times.</p>
-${field('home', 'Which home would you like to see?', 'type="text" maxlength="200" placeholder="Address or link"')}
-<fieldset id="g-days" aria-describedby="e-days"><legend>Day <small>choose up to ${MAX_DAYS}</small></legend><div class="chips days"></div><span class="err" id="e-days" hidden></span></fieldset>
-${chips('times', 'Time', WINDOWS.map(w => w[0]), true, 'choose any that work')}
+<h2 tabindex="-1" id="s1">When do you want to visit?</h2><p class="sub">Choose your days and times. Then we ask the landlord.</p>
+${field('home', 'Which home do you want to see?', 'type="text" maxlength="200" placeholder="Address or link"')}
+<fieldset id="g-days" aria-describedby="e-days"><legend>Day <small>choose 1, 2 or 3 days</small></legend><div class="chips days"></div><span class="err" id="e-days" hidden></span></fieldset>
+${chips('times', 'Time', WINDOWS.map(w => w[0]), true, 'choose all the times you can come')}
 <div class="nav"><button type="button" class="btn next">Next</button></div></section>
-<section class="step" hidden><h2 tabindex="-1">A few questions from the landlord</h2><p class="sub">When we call to book your visit, the landlord usually asks us these. Could you please help us with the answers?</p>
-${chips('people', 'How many people will live in the home?', PEOPLE)}
-${chips('signers', 'How many people will sign the lease?', SIGNERS, false, 'the main lease holders')}
-${field('move', 'When would you like to move in?', 'type="date"')}
-<div class="know"><b>Please read this first</b><p>Landlords only count income with proof. They usually turn down cash income, even when it is high. We do not want you to spend your time on a visit and then be refused.</p></div>
-${chips('cash', 'Is any of the income you want to count paid in cash, with no proof?', CASH)}
-<div class="tip stop" id="t-cash" role="alert" hidden><b>We are sorry, we cannot arrange a visit with cash income.</b><p>If you also have income with proof, and it is enough for the rent without the cash, choose “No” and enter only that income.</p></div>
+<section class="step" hidden><h2 tabindex="-1">About you</h2><p class="sub">The landlord asks us these questions. Please help us answer.</p>
+${chips('people', 'How many people will live in the home?', PEOPLE, false, 'count everyone')}
+${chips('signers', 'Who will sign the lease?', SIGNERS, false, 'the lease is the rent contract')}
+${field('move', 'When do you want to move in?', 'type="date"')}
+${chips('paid', 'How do you get your money every month?', PAID, false, 'everyone who signs')}
+<div class="tip stop" id="t-cash" role="alert" hidden><b>Sorry, we cannot book a visit for you.</b><p>Landlords need to see papers for your income. They do not accept cash.</p><p>Do you put your cash in the bank every month? Then choose “Both”.</p></div>
+<div class="tip" id="t-both" role="status" hidden>On the next page, write only the money that goes into your bank. Landlords do not count cash.</div>
 <div class="nav"><button type="button" class="btn back">Back</button><button type="button" class="btn next">Next</button></div></section>
-<section class="step" hidden><h2 tabindex="-1" id="s3">Income and credit</h2><p class="sub" id="s3sub">Landlords check these for everyone who signs the lease.</p>
-${[1, 2].map(n => `<div class="signer" id="signer${n}"><h3>${n === 1 ? 'First' : 'Second'} lease holder</h3>
-${field(`income${n}`, 'Income a month, before tax', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', '', `<span class="hint" id="year${n}" aria-live="polite">${n === 1 ? 'Only income with proof. Do not count cash.' : 'Only income with proof. Enter 0 if this person has none.'}</span>`)}
-${chips(`proof${n}`, 'What proof can you show?', PROOF, true, 'choose all you have')}
-${chips(`credit${n}`, 'Credit score', CREDIT, false, 'your best guess is fine')}<p class="tip" id="t-credit${n}" role="status" hidden>Thank you for being honest. Most landlords say no to a score below 600, so a visit may not be possible. If someone with a stronger score can co-sign, please say so in the note.</p></div>`).join('\n')}
-${chips('rented', 'Rental history', RENTED)}
-<p class="small">Your answers stay private. We share them with the landlord or their agent to book your visit, and nobody else.</p>
+<section class="step" hidden><h2 tabindex="-1" id="s3">Your money</h2><p class="sub">Please write only what is true. The landlord will ask to see your papers.</p>
+${[1, 2, 3].map(n => `<div class="signer" id="signer${n}"${n > 1 ? ' hidden' : ''}><h3>${n === 1 ? 'You' : `Person ${n}`}</h3>
+${field(`income${n}`, n === 1 ? 'How much money do you get every month?' : 'How much money does this person get every month?', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', 'before tax', `<span class="hint" id="year${n}" aria-live="polite">${n === 1 ? 'Write the money for 1 month.' : 'Write the money for 1 month. No money? Write 0.'}</span>`)}
+${chips(`proof${n}`, 'Which papers can you show?', PROOF, true, 'choose all you have')}
+${chips(`credit${n}`, 'Credit score', CREDIT, false, 'it shows if you pay bills on time. A guess is OK')}<p class="tip" id="t-credit${n}" role="status" hidden>Thank you for the true answer. Most landlords say no to a score below 600, so a visit may not be possible. Can another person sign with you? Tell us on the next page.</p></div>`).join('\n')}
+${chips('rented', 'Do you rent a home now?', RENTED)}
+<p class="small">Your answers are private. We show them only to the landlord or the landlord’s agent.</p>
 <div class="nav"><button type="button" class="btn back">Back</button><button type="button" class="btn next">Next</button></div></section>
-<section class="step" hidden><h2 tabindex="-1">Where can we send your confirmation?</h2><p class="sub">If the landlord can offer you a visit, we will email you here.</p>
-${field('name', 'Name', 'type="text" autocomplete="name" maxlength="100"')}${field('email', 'Email', 'type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="200"', '', '<button type="button" class="fix" id="fix" hidden></button>')}${field('phone', 'Phone', 'type="tel" autocomplete="tel" inputmode="tel" maxlength="30"', 'optional')}
-<label class="f"><b>Anything the landlord should know? <small>optional</small></b><textarea name="note" maxlength="300" rows="3" placeholder="Pets, parking spots you need, a co-signer, your lease length"></textarea></label>
+<section class="step" hidden><h2 tabindex="-1">Your name and email</h2><p class="sub">If the landlord says yes, we will email you.</p>
+${field('name', 'Name', 'type="text" autocomplete="name" maxlength="100"')}${field('email', 'Email', 'type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="200"', '', '<button type="button" class="fix" id="fix" hidden></button>')}${field('phone', 'Phone', 'type="tel" autocomplete="tel" inputmode="tel" maxlength="30"', 'you can leave this empty')}
+<label class="f"><b>Do you want to tell the landlord anything? <small>you can leave this empty</small></b><textarea name="note" maxlength="300" rows="3" placeholder="Pets, parking, a person who can also sign"></textarea></label>
 <input class="trap" type="text" name="tour_check" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="err" id="e-send" role="alert" hidden></p>
 <div class="nav"><button type="button" class="btn back">Back</button><button type="submit" class="btn send">Book a visit</button></div>
-<p class="small">We use your details only to arrange this visit.</p></section>
-<section class="step done" hidden><div class="tick"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.500l5 5L19.500 7"/></svg></div><h2 tabindex="-1" id="thanks">Thank you.</h2><p class="sub">We will check your times with the landlord. If they can offer you a visit, you will get an email from us. Your visit is booked only once you have that email, so please wait for it before you travel. If you do not hear from us within 2 days, a visit was not possible this time.</p><div class="more"><span class="w">${WORDMARK}</span><p id="moretext">While you wait, have a look at more rentals.</p><a class="btn" id="see" href="/?pt=res-rent">See rentals across the GTA</a></div></section>
+<p class="small">We use this only to book your visit.</p></section>
+<section class="step done" hidden><div class="tick"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.500l5 5L19.500 7"/></svg></div><h2 tabindex="-1" id="thanks">Thank you.</h2><p class="sub">Now we ask the landlord.</p><ul class="after"><li><b>Landlord says yes:</b> you get an email from us. Then your visit is booked.</li><li><b>Before the email:</b> please do not go to the home.</li><li><b>No email after 2 days:</b> sorry, a visit is not possible this time.</li></ul><div class="more"><span class="w">${WORDMARK}</span><p id="moretext">You can look at more homes now.</p><a class="btn" id="see" href="/?pt=res-rent">See rentals across the GTA</a></div></section>
 </form>
 <footer class="foot"><p>HomeLife Miracle Realty Ltd., Brokerage</p><p class="small">Not intended to solicit buyers or sellers already under contract with a brokerage. <a href="/privacy">Privacy policy</a></p></footer></main>
 <script>/*home*/${FIRST_JS}${read('./visit.client.js')}</script></body></html>

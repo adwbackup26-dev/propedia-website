@@ -18,9 +18,9 @@ export function VisitBox({ lead }) {
     <div className="row"><h2>Wants to visit</h2><span className="quiet">{shortDay(new Date(v.at).toLocaleDateString('en-CA'))}</span></div>
     <p className="vreq__h">{v.key ? <a href={`https://propedia.ca/listing/${v.key}`} target="_blank" rel="noreferrer">{v.home}</a> : <b>{v.home}</b>}{v.rent ? <span>{money(v.rent)} a month</span> : null}</p>
     <p className="vreq__w"><b>{v.days.map(shortDay).join(' or ')}</b><span>{v.times.join(' or ')}</span></p>
-    <Facts rows={[['Living there', people(v)], ['Move-in', fullDate(v.move)], ['Rental history', v.rented], ['Total income', `${money((v.signers || []).reduce((t, x) => t + x.income, 0))} a month`]]} />
-    {(v.signers || []).map((x, i, all) => <div key={i} className="vreq__s">{all.length > 1 && <h3>{i ? 'Second' : 'First'} lease holder</h3>}
-      <Facts rows={[['Income with proof', x.income ? `${money(x.income)} a month` : 'None'], ['Credit score', x.credit, x.credit === 'Below 600'], ['Proof', x.proof.join(', ')]]} /></div>)}
+    <Facts rows={[['Living there', people(v)], ['Move-in', fullDate(v.move)], ['Renting now?', v.rented], ['Gets paid by', v.paid, v.paid === 'Both'], ['Total income', `${money((v.signers || []).reduce((t, x) => t + x.income, 0))} a month`]]} />
+    {(v.signers || []).map((x, i, all) => <div key={i} className="vreq__s">{all.length > 1 && <h3>Person {i + 1}, signs the lease</h3>}
+      <Facts rows={[['Income', x.income ? `${money(x.income)} a month` : 'None'], ['Credit score', x.credit, x.credit === 'Below 600'], ['Proof', x.proof.join(', ')]]} /></div>)}
     {v.note && <p className="vreq__n">“{v.note}”</p>}
     <button className="btn gold wide" onClick={() => show('visit', { lead, v, how: 'yes' })}>Confirm a time</button>
     <div className="two"><button className="btn line" onClick={() => show('visit', { lead, v, how: 'other' })}>Suggest another</button><button className="btn line" onClick={() => show('visit', { lead, v, how: 'no' })}>Not a fit</button></div>

@@ -1,7 +1,8 @@
 // Strangers open this page, so it must never show Anirudha's name, photo, phone, RECO number or other contact details.
+// The email tick box names the brokerage, its address and the website, which is what Canada's anti-spam law asks for. It must start unticked.
 // RECO Bulletin 5.1: the brokerage name has to stay, easy to read. An agent's name is needed only when the page mentions an agent, so it does not.
 // Plain, short English on purpose: many people who fill this in are new to the language.
-// Writes lib/visitPage.js: the visit form, propedia.ca/visit/<MLS number>. lib/visit.js adds the home and sends it. Looks like the free consult form.
+// Writes lib/visitPage.js: the visit form, propedia.ca/booking/<MLS number>. lib/visit.js adds the home and sends it. Looks like the free consult form.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
@@ -53,10 +54,11 @@ ${chips('rented', 'Do you rent a home now?', RENTED)}
 <section class="step" hidden><h2 tabindex="-1">Your name and email</h2><p class="sub">If the landlord says yes, we will email you.</p>
 ${field('name', 'Name', 'type="text" autocomplete="name" maxlength="100"')}${field('email', 'Email', 'type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="200"', '', '<button type="button" class="fix" id="fix" hidden></button>')}${field('phone', 'Phone', 'type="tel" autocomplete="tel" inputmode="tel" maxlength="30"', 'you can leave this empty')}
 <label class="f"><b>Do you want to tell the landlord anything? <small>you can leave this empty</small></b><textarea name="note" maxlength="300" rows="3" placeholder="Pets, parking, a person who can also sign"></textarea></label>
+<label class="agree"><input type="checkbox" name="marketing"><span><b>Yes, email me similar homes in the same area.</b> Also renting tips. You can stop the emails any time. From Propedia, HomeLife Miracle Realty Ltd., Brokerage, 1339 Matheson Blvd E, Mississauga, ON L4W 1R1, propedia.ca</span></label>
 <input class="trap" type="text" name="tour_check" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="err" id="e-send" role="alert" hidden></p>
 <div class="nav"><button type="button" class="btn back">Back</button><button type="submit" class="btn send">Book a visit</button></div>
-<p class="small">We use this only to book your visit.</p></section>
+<p class="small">We use your answers to book your visit. We send other emails only if you tick the box.</p></section>
 <section class="step done" hidden><div class="tick"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.500l5 5L19.500 7"/></svg></div><h2 tabindex="-1" id="thanks">Thank you.</h2><p class="sub">Now we ask the landlord.</p><ul class="after"><li><b>Landlord says yes:</b> you get an email from us. Then your visit is booked.</li><li><b>Before the email:</b> please do not go to the home.</li><li><b>No email after 2 days:</b> sorry, a visit is not possible this time.</li></ul><div class="more"><span class="w">${WORDMARK}</span><p id="moretext">You can look at more homes now.</p><a class="btn" id="see" href="/?pt=res-rent">See rentals across the GTA</a></div></section>
 </form>
 <footer class="foot"><p>HomeLife Miracle Realty Ltd., Brokerage</p><p class="small">Not intended to solicit buyers or sellers already under contract with a brokerage. <a href="/privacy">Privacy policy</a></p></footer></main>

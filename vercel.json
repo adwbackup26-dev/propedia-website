@@ -24,6 +24,8 @@
     { "source": "/api/register", "destination": "/api/tour?form=register" },
     { "source": "/api/consult", "destination": "/api/tour?form=consult" },
     { "source": "/api/visit", "destination": "/api/tour?form=visit" },
+    { "source": "/booking", "destination": "/api/page?visit=" },
+    { "source": "/booking/:key", "destination": "/api/page?visit=:key" },
     { "source": "/visit", "destination": "/api/page?visit=" },
     { "source": "/visit/:key", "destination": "/api/page?visit=:key" },
     { "source": "/api/alert", "destination": "/api/flow?part=alert" },

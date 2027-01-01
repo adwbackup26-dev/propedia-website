@@ -1,4 +1,4 @@
-// Visit requests from propedia.ca/visit/...: his answer (confirm, another time, not a fit) and the link he sends out.
+// Visit requests from propedia.ca/booking/...: his answer (confirm, another time, not a fit) and the link he sends out.
 // Every answer opens in his own email app, written and ready. Nothing goes out until he presses send there.
 import React, { useEffect, useState } from 'react';
 import { WINDOWS, visitLink, visitMessage } from '../../lib/visitOptions.js';
@@ -96,7 +96,7 @@ export function VisitForm({ lead, v, how, close }) {
 export function VisitLinkForm({ close }) {
   const s = useStore();
   const [v, setV] = useState(''), [home, setHome] = useState(null), [msg, setMsg] = useState('');
-  const key = (v.trim().match(/(?:listing|visit)\/([A-Za-z0-9-]{3,40})/) || v.trim().match(/^([A-Za-z]\d{5,12})$/))?.[1]?.toUpperCase();
+  const key = (v.trim().match(/(?:listing|booking|visit)\/([A-Za-z0-9-]{3,40})/) || v.trim().match(/^([A-Za-z]\d{5,12})$/))?.[1]?.toUpperCase();
   useEffect(() => {
     setHome(null); setMsg('');
     if (!key) return undefined;

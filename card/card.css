@@ -34,7 +34,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .soc a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:10px;background:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;transition:box-shadow .2s}.soc a:hover,.go:hover,.refer:hover{box-shadow:0 6px 18px #14213d1f}
 .soc .i{width:22px;height:22px;color:var(--teal)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.two a{display:flex;align-items:center;min-height:56px;padding:0 12px;border-radius:12px;font-size:16px;line-height:1.2;transition:box-shadow .2s}.two b{font-weight:700}
-.rev{background:var(--light)}.stars{display:block;width:94px;height:18px;margin-top:2px;fill:#8A5A00}
+.rev{position:relative;background:var(--light)}
+/* The review button asks to be tapped: the stars fill in one by one, a light passes over, and a gold ring opens around it. Six times, then it rests. */
+.rev>span{position:relative;z-index:1}.rev{animation:rv-nudge 5.5s 1.4s 6}.rev::before,.rev::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.rev::before{background:linear-gradient(105deg,#fff0 42%,#ffffffb3 50%,#fff0 58%) 130% 0/300% 100% no-repeat;animation:rv-shine 5.5s 1.4s 6}.rev::after{border:2.5px solid #C0933A;opacity:0;animation:rv-ring 5.5s 1.4s 6}
+.stars path{transform-box:fill-box;transform-origin:50% 60%;animation:rv-star0 5.5s 1.4s 6}.stars g:nth-child(2) path{animation-name:rv-star1}.stars g:nth-child(3) path{animation-name:rv-star2}.stars g:nth-child(4) path{animation-name:rv-star3}.stars g:nth-child(5) path{animation-name:rv-star4}
+@keyframes rv-star0{0%{opacity:1;transform:none}3%,5%{opacity:.2;transform:scale(.7)}9%{opacity:1;transform:scale(1.45) rotate(-10deg)}14%,100%{opacity:1;transform:none}}@keyframes rv-star1{0%{opacity:1;transform:none}3%,8%{opacity:.2;transform:scale(.7)}12%{opacity:1;transform:scale(1.45) rotate(-10deg)}17%,100%{opacity:1;transform:none}}@keyframes rv-star2{0%{opacity:1;transform:none}3%,11%{opacity:.2;transform:scale(.7)}15%{opacity:1;transform:scale(1.45) rotate(-10deg)}20%,100%{opacity:1;transform:none}}@keyframes rv-star3{0%{opacity:1;transform:none}3%,14%{opacity:.2;transform:scale(.7)}18%{opacity:1;transform:scale(1.45) rotate(-10deg)}23%,100%{opacity:1;transform:none}}@keyframes rv-star4{0%{opacity:1;transform:none}3%,17%{opacity:.2;transform:scale(.7)}21%{opacity:1;transform:scale(1.45) rotate(-10deg)}26%,100%{opacity:1;transform:none}}
+@keyframes rv-nudge{0%,24%,38%,100%{transform:none}28%{transform:scale(1.045)}33%{transform:scale(.99)}}
+@keyframes rv-shine{0%,24%{background-position:130% 0}41%,100%{background-position:-30% 0}}
+@keyframes rv-ring{0%,26%{opacity:0;transform:none}28%{opacity:.95}44%,100%{opacity:0;transform:scale(1.07,1.26)}}
+.stars{display:block;width:94px;height:18px;margin-top:2px;fill:#8A5A00}
 .go{gap:6px;border:1.5px solid var(--teal);color:var(--teal)}.go b{flex:1}.go .i,.refer .i:last-child{width:20px;height:20px}
 /* The referral promise, and the panel with its conditions */
 .refer{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:8px;padding:8px 12px;border:0;border-radius:12px;background:var(--teal);color:#fff;text-align:left;line-height:1.25;transition:box-shadow .2s,background .2s}.refer:hover{background:var(--deep)}
@@ -58,4 +67,4 @@ body{flex-direction:row}.top{flex:1 1 50%;display:flex;flex-direction:column;ali
 .low{flex:1 1 50%;max-width:none;margin:0;padding:24px clamp(28px,6vw,96px);display:flex;flex-direction:column;justify-content:center}.low>*{width:100%;max-width:480px}.low>.id,.low>.num{display:block}.low>.acts{display:grid}
 .name{font-size:clamp(30px,3.4vw,44px)}.low .role{color:var(--ink);font-size:16px;margin-top:8px}.low .num{border-color:#14213d29}.low .num a{border-color:#14213d29}.low .num .i{color:var(--teal)}.low .acts{margin:14px 0 10px}.low .share{border-color:var(--teal);color:var(--teal)}.low .share:hover{background:#0f4c5c14}.low .site{width:max-content}}
 @media(min-width:760px) and (max-width:1000px){.low{padding-inline:28px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

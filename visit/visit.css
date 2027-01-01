@@ -1,0 +1,10 @@
+.home{margin:0 0 22px;border-radius:14px;background:#fff;overflow:hidden}
+.home a{display:flex;gap:14px;align-items:center;text-decoration:none;padding:10px}
+.home img{width:112px;height:92px;flex:none;object-fit:cover;border-radius:9px;background:#14213d14}
+.home b{display:block;font:700 22px/1.15 var(--serif)}.home b small{font:600 15px/1 Figtree,Arial,sans-serif;color:var(--soft)}
+.home span span{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.home .ad{font-weight:600;margin-top:3px}.home .so{color:var(--soft)}
+.home p{padding:14px 16px;font-size:16px}.home p a{display:inline;padding:0;text-decoration:underline;font-weight:600}
+.hint{display:block;margin-top:6px;font-size:15px;color:var(--soft)}
+.days span{flex-direction:column;justify-content:center;min-height:58px;min-width:74px;padding:0 10px;line-height:1.2}.days small{font-size:14px;font-weight:500}
+input[type=date]{-webkit-appearance:none;appearance:none}
+@media(max-width:350px){.home img{width:84px;height:84px}.home a{gap:10px}.home b{font-size:20px}}

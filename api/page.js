@@ -1,4 +1,4 @@
-// Serves /listing/... and /h/... (shared list) pages. It is the normal site page with this home's own title,
+// Serves /listing/..., /h/... (shared list) and /visit/... (the visit form, see lib/visit.js) pages. It is the normal site page with this home's own title,
 // description and photo added, so WhatsApp, Facebook and Google see the right home.
 
 import { readFile } from 'node:fs/promises';
@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { getListing, getPhotos, isKey } from '../lib/trreb.js';
 import { MAX_CODE, readList } from '../lib/links.js';
 import { listingMeta, SITE } from '../lib/seo.js';
+import { visitPage } from '../lib/visit.js';
 import { FINDS_META, findBySlug } from '../lib/finds.js';
 
 const OPERATED = 'Propedia is operated by Anirudha Warhadpande, REALTOR®, HomeLife Miracle Realty Ltd., Brokerage.';
@@ -25,6 +26,7 @@ async function template(host) {
 }
 
 export default async function handler(req, res) {
+  if (req.query.visit !== undefined) return visitPage(req, res);
   const key = String(req.query.key || ''), code = String(req.query.list || '').slice(0, MAX_CODE);
   let html;
   try { html = await template(req.headers.host); }

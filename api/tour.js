@@ -7,13 +7,15 @@ import { isEmail, saveLead, text } from '../lib/leads.js';
 import { cleanPhone } from '../lib/phone.js';
 import register from '../lib/register.js';
 import consult from '../lib/consult.js';
+import visit from '../lib/visit.js';
 
 const ASK = { available: 'Is it available?', compare: 'Question from Compare', similar: 'Wants similar homes' };
 const CONTACT = { whatsapp: 'WhatsApp', text: 'Text', email: 'Email' };
 
 export default async function handler(req, res) {
-  if (req.query.form === 'register') return register(req, res);   // the free plan allows 12 server files, so three forms share this one
+  if (req.query.form === 'register') return register(req, res);   // the free plan allows 12 server files, so four forms share this one
   if (req.query.form === 'consult') return consult(req, res);
+  if (req.query.form === 'visit') return visit(req, res);
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }

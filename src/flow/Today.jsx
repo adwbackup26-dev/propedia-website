@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ago, dayItems, habitsOn, isActive, longDay, needsText, openShowings, shortDay, time12, typeName, whenText } from './logic.js';
 import { isDue } from './emails.js';
+import { openVisits } from './Visit.jsx';
 import { useStore } from './store.jsx';
 import { AddButton, AddLink, ContactButtons, Face, Header, Icon, MapLink, TaskRow, useSheet } from './ui.jsx';
 
@@ -33,6 +34,7 @@ export default function Today() {
           <div className="row"><span className="tag tag--new">{l.stage === 'new' ? 'New lead' : 'Asked again'}, {ago(since(l))}</span><b>{typeName(l.type)}</b></div>
           <Link to={`/leads/${l.id}`}><h2>{l.name}</h2><p>{l.asked ? [l.askedText, needsText(l)].filter(Boolean).join('. ') : needsText(l) || 'No details yet'}</p></Link>
           {l.homesLink && <a className="textlink" href={l.homesLink} target="_blank" rel="noreferrer">See the homes they picked</a>}
+          {openVisits(l).length > 0 && <Link className="btn gold wide" to={`/leads/${l.id}`}>Answer the visit request</Link>}
           <ContactButtons lead={l} />
           {l.asked && l.stage !== 'new' && <button className="textlink" onClick={() => s.saveLead(l.id, { asked: '' })}>I have replied</button>}
         </section>)}

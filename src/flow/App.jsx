@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { OWNER } from './logic.js';
 import { StoreProvider, leave, signIn, useStore, useUser } from './store.jsx';
+import { VisitForm, VisitLinkForm } from './Visit.jsx';
 import { Icon, SheetHost, useSheet } from './ui.jsx';
 import { VoiceSheet } from './Voice.jsx';
 import Today from './Today.jsx';
@@ -18,7 +19,7 @@ export default function App() {
   if (!user) return <Gate />;
   if (user.email !== OWNER || !user.emailVerified) return <Gate wrong={user.email} />;
   if (window.location.pathname === '/instantflow/connect') return <Connect user={user} />;
-  return <StoreProvider><SheetHost more={{ voice: VoiceSheet }}><Shell /></SheetHost></StoreProvider>;
+  return <StoreProvider><SheetHost more={{ voice: VoiceSheet, visit: VisitForm, visitlink: VisitLinkForm }}><Shell /></SheetHost></StoreProvider>;
 }
 
 function Gate({ wrong }) {

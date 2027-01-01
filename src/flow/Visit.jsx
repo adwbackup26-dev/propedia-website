@@ -1,7 +1,7 @@
 // Visit requests from propedia.ca/visit/...: his answer (confirm, another time, not a fit) and the link he sends out.
 // Every answer opens in his own email app, written and ready. Nothing goes out until he presses send there.
 import React, { useEffect, useState } from 'react';
-import { NO_PROOF, WINDOWS, visitLink, visitMessage } from '../../lib/visitOptions.js';
+import { WINDOWS, visitLink, visitMessage } from '../../lib/visitOptions.js';
 import { fullDate, longDay, money, shortDay, time12 } from './logic.js';
 import { useStore } from './store.jsx';
 import { Field, Icon, Sheet, useSheet } from './ui.jsx';
@@ -10,13 +10,17 @@ export const openVisits = l => (l.visits || []).filter(v => !v.status);
 const first = l => l.name.trim().split(/\s+/)[0];
 const people = v => (v.people === '1' ? '1 person' : `${v.people} people`);
 
+const Facts = ({ rows }) => <dl className="facts">{rows.filter(x => x[1]).map(([a, b, bad]) => <div key={a} className={`${b.length > 22 ? 'w' : ''}${bad ? ' vreq__no' : ''}`}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>;
+
 export function VisitBox({ lead }) {
   const show = useSheet();
   return openVisits(lead).map(v => <section key={v.id} className="vreq">
     <div className="row"><h2>Wants to visit</h2><span className="quiet">{shortDay(new Date(v.at).toLocaleDateString('en-CA'))}</span></div>
     <p className="vreq__h">{v.key ? <a href={`https://propedia.ca/listing/${v.key}`} target="_blank" rel="noreferrer">{v.home}</a> : <b>{v.home}</b>}{v.rent ? <span>{money(v.rent)} a month</span> : null}</p>
     <p className="vreq__w"><b>{v.days.map(shortDay).join(' or ')}</b><span>{v.times.join(' or ')}</span></p>
-    <dl className="facts">{[['Living there', people(v)], ['Move-in', fullDate(v.move)], ['Household income', `${money(v.income)} a month`], ['Proof of income', (v.proof || []).join(', ')], ['Credit score', v.credit], ['Rental history', v.rented]].filter(x => x[1]).map(([a, b]) => <div key={a} className={`${b.length > 19 ? 'w' : ''}${b === NO_PROOF ? ' vreq__no' : ''}`}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+    <Facts rows={[['Living there', people(v)], ['Move-in', fullDate(v.move)], ['Rental history', v.rented], ['Total income', `${money((v.signers || []).reduce((t, x) => t + x.income, 0))} a month`]]} />
+    {(v.signers || []).map((x, i, all) => <div key={i} className="vreq__s">{all.length > 1 && <h3>{i ? 'Second' : 'First'} lease holder</h3>}
+      <Facts rows={[['Income with proof', x.income ? `${money(x.income)} a month` : 'None'], ['Credit score', x.credit, x.credit === 'Below 600'], ['Proof', x.proof.join(', ')]]} /></div>)}
     {v.note && <p className="vreq__n">“{v.note}”</p>}
     <button className="btn gold wide" onClick={() => show('visit', { lead, v, how: 'yes' })}>Confirm a time</button>
     <div className="two"><button className="btn line" onClick={() => show('visit', { lead, v, how: 'other' })}>Suggest another</button><button className="btn line" onClick={() => show('visit', { lead, v, how: 'no' })}>Not a fit</button></div>

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 import { VISITS } from '../lib/visits.js';
-import { CREDIT, MAX_DAYS, PEOPLE, PROOF, RENTED, WINDOWS } from '../lib/visitOptions.js';
+import { CASH, CREDIT, MAX_DAYS, PEOPLE, PROOF, RENTED, SIGNERS, WINDOWS } from '../lib/visitOptions.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const CSS = [read('../src/styles/wordmark.css'), read('../consult/consult.css'), read('./visit.css')].join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
@@ -21,7 +21,7 @@ export const html = `<!DOCTYPE html>
 <header class="top"><span class="w">${WORDMARK}</span><h1>Let’s book your visit</h1>
 <div class="port"><div class="arch"><svg class="sky" viewBox="400 118 460 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}</svg></div><svg class="gild" viewBox="0 0 500 590" aria-hidden="true"><path pathLength="1" d="M-20 590V250a270 270 0 0 1 540 0V590"/></svg></div></header>
 <main class="low"><noscript><p>This form needs JavaScript. Please turn it on, or reply in the chat where you got this link.</p></noscript>
-<div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <form novalidate>
 <section class="step"><div id="home" class="home" hidden></div>
 <h2 tabindex="-1" id="s1">When would you like to visit?</h2><p class="sub">Please pick what suits you. We will call the landlord and do our best to get you one of these times.</p>
@@ -31,11 +31,17 @@ ${chips('times', 'Time', WINDOWS.map(w => w[0]), true, 'choose any that work')}
 <div class="nav"><button type="button" class="btn next">Next</button></div></section>
 <section class="step" hidden><h2 tabindex="-1">A few questions from the landlord</h2><p class="sub">When we call to book your visit, the landlord usually asks us these. Could you please help us with the answers?</p>
 ${chips('people', 'How many people will live in the home?', PEOPLE)}
+${chips('signers', 'How many people will sign the lease?', SIGNERS, false, 'the main lease holders')}
 ${field('move', 'When would you like to move in?', 'type="date"')}
-<div class="know"><b>Only count income you can prove</b><p>Landlords ask for papers, and they usually refuse cash income without proof. We would not want you to spend your time on a visit and then be turned down. If your pay goes into your bank account, your bank statements can count.</p></div>
-${field('income', 'Household income a month, before tax', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', '', '<span class="hint" id="year" aria-live="polite">Everyone together. Leave out cash you cannot show proof of.</span>')}
-${chips('proof', 'What proof can you show?', PROOF, true, 'choose all you have')}<p class="tip" id="t-proof" role="status" hidden>Thank you for telling us. Most landlords will say no without proof, so please ask for a pay stub or job letter, or gather bank statements that show the money coming in. You can still send this, and we will ask.</p>
-${chips('credit', 'Credit score', CREDIT, false, 'your best guess is fine')}<p class="tip" id="t-credit" role="status" hidden>Thank you for being honest. Many landlords look for 600 or higher, so this home may be hard to get. You can still send this, and we will ask. If someone can co-sign for you, please say so in the note.</p>
+<div class="know"><b>Please read this first</b><p>Landlords only count income with proof. They usually turn down cash income, even when it is high. We do not want you to spend your time on a visit and then be refused.</p></div>
+${chips('cash', 'Is any of the income you want to count paid in cash, with no proof?', CASH)}
+<div class="tip stop" id="t-cash" role="alert" hidden><b>We are sorry, we cannot arrange a visit with cash income.</b><p>If you also have income with proof, and it is enough for the rent without the cash, choose “No” and enter only that income.</p></div>
+<div class="nav"><button type="button" class="btn back">Back</button><button type="button" class="btn next">Next</button></div></section>
+<section class="step" hidden><h2 tabindex="-1" id="s3">Income and credit</h2><p class="sub" id="s3sub">Landlords check these for everyone who signs the lease.</p>
+${[1, 2].map(n => `<div class="signer" id="signer${n}"><h3>${n === 1 ? 'First' : 'Second'} lease holder</h3>
+${field(`income${n}`, 'Income a month, before tax', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', '', `<span class="hint" id="year${n}" aria-live="polite">${n === 1 ? 'Only income with proof. Do not count cash.' : 'Only income with proof. Enter 0 if this person has none.'}</span>`)}
+${chips(`proof${n}`, 'What proof can you show?', PROOF, true, 'choose all you have')}
+${chips(`credit${n}`, 'Credit score', CREDIT, false, 'your best guess is fine')}<p class="tip" id="t-credit${n}" role="status" hidden>Thank you for being honest. Most landlords say no to a score below 600, so a visit may not be possible. If someone with a stronger score can co-sign, please say so in the note.</p></div>`).join('\n')}
 ${chips('rented', 'Rental history', RENTED)}
 <p class="small">Your answers stay private. We share them with the landlord or their agent to book your visit, and nobody else.</p>
 <div class="nav"><button type="button" class="btn back">Back</button><button type="button" class="btn next">Next</button></div></section>

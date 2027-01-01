@@ -2,7 +2,7 @@
 .demo { background: #FFF6DD; color: #14213D; border-bottom: 1px solid #E9D9A8; padding: 8px 16px; font-size: 15px; line-height: 1.4; }
 .demo__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .demo__bar p { margin: 0; flex: 1 1 220px; }
-.demo__bar button { min-height: 44px; padding: 0; border: 0; background: none; font: 600 15px Inter, sans-serif; color: #0F4C5C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.demo__bar button { min-height: 44px; padding: 0; border: 0; background: none; font: 600 15px Figtree, sans-serif; color: #0F4C5C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .demo__try { padding: 4px 0 12px; max-width: 760px; }
 .demo__try h2 { font-size: 22px; margin: 4px 0 8px; }
 .demo__try ol { margin: 0 0 14px; padding-left: 22px; list-style: decimal; }
@@ -13,5 +13,5 @@
 .demo__film::backdrop { background: rgba(20, 33, 61, .7); }
 .demo__film div { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; }
 .demo__film h2 { font-size: 18px; margin: 0; }
-.demo__film button { min-height: 44px; padding: 0 4px; border: 0; background: none; font: 600 16px Inter, sans-serif; color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.demo__film button { min-height: 44px; padding: 0 4px; border: 0; background: none; font: 600 16px Figtree, sans-serif; color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .demo__film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0F4C5C; }

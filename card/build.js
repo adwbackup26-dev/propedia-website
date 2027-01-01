@@ -35,7 +35,7 @@ const save = `<div class="acts"><a class="save" href="/businesscard/anirudha-war
 const HEART = P('M12 20.500S3 15 3 8.800A4.800 4.800 0 0 1 12 6.500 4.800 4.800 0 0 1 21 8.800C21 15 12 20.500 12 20.500z');
 const REFER = `<button class="refer" type="button" aria-haspopup="dialog" data-refer>${HEART}<span><b>Refer me, help your charity</b><small>I donate 20% of that commission</small></span>${NEXT}</button>`;
 const PANEL = `<dialog class="panel" aria-labelledby="refer-h"><form method="dialog"><button class="x" aria-label="Close">${P('M6 6l12 12M18 6L6 18')}</button></form>
-<h2 id="refer-h">Your referral helps your favourite charity</h2><p>When someone you refer buys, sells or rents a home with me, I donate 20% of the commission I earn from it to your favourite charity.</p>
+<h2 id="refer-h">Your referral helps your favourite charity</h2><p>When someone you refer buys, sells or rents a home with me, I donate 20% of the commission I earn from it to your favourite registered Canadian charity.</p>
 <ol><li>Share my card with someone who is planning a move.</li><li>Ask them to mention your name, and tell me your favourite charity.</li><li>Once their deal closes and I am paid, I donate to the charity you choose and share the receipt with you.</li></ol>
 <button class="save" type="button" data-share>${SHARE}<span>Share my card</span></button>
 <p class="fine">This is my own promise, paid from my commission. It costs you and your friend nothing extra.</p></dialog>`;

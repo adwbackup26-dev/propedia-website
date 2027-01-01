@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { drawScene } from '../src/utils/cityScenes.js';
 import { WORDMARK, FIRST_JS } from '../lib/wordmark.js';
 import { VISITS } from '../lib/visits.js';
-import { CREDIT, HAS, MAX_DAYS, OTHER, PAID, PEOPLE, PROOF, RENTED, SIGNERS, WINDOWS } from '../lib/visitOptions.js';
+import { CREDIT, MAX_DAYS, OTHER, PAID, PEOPLE, PROOF, RENTED, SIGNERS, SOURCE, WINDOWS } from '../lib/visitOptions.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const CSS = [read('../src/styles/wordmark.css'), read('../consult/consult.css'), read('./visit.css')].join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '');
@@ -34,16 +34,16 @@ ${chips('times', 'Time', WINDOWS.map(w => w[0]), true, 'choose all the times you
 ${chips('people', 'How many people will live in the home?', PEOPLE, false, 'count everyone')}
 ${chips('signers', 'Who will sign the lease?', SIGNERS, false, 'the lease is the rent contract')}
 ${field('move', 'When do you want to move in?', 'type="date"')}
-${chips('paid', 'How do you get your money every month?', PAID, false, 'everyone who signs')}
+${chips('paid', 'How do you get paid?', PAID, false, 'everyone who signs')}
 <div class="tip stop" id="t-cash" role="alert" hidden><b>Sorry, we cannot book a visit for you.</b><p>Landlords need to see papers for your income. They do not accept cash.</p><p>Do you put your cash in the bank every month? Then choose “Both”.</p></div>
-<div class="tip" id="t-both" role="status" hidden>On the next page, write only the money that goes into your bank. Landlords do not count cash.</div>
+<div class="tip" id="t-both" role="status" hidden>On the next page, write only the income that goes into your bank. Landlords do not count cash.</div>
 <div class="nav"><button type="button" class="btn back">Back</button><button type="button" class="btn next">Next</button></div></section>
-<section class="step" hidden><h2 tabindex="-1" id="s3">Your money</h2><p class="sub">Please write only what is true. The landlord will ask to see your papers.</p>
+<section class="step" hidden><h2 tabindex="-1" id="s3">Your income</h2><p class="sub">Please write only what is true. The landlord will ask to see your papers.</p>
 ${[1, 2, 3].map(n => `<div class="signer" id="signer${n}"${n > 1 ? ' hidden' : ''}><h3>${n === 1 ? 'You' : `Person ${n}`}</h3>
-${chips(`has${n}`, n === 1 ? 'Do you get money every month?' : 'Does this person get money every month?', HAS, false, 'from a job, benefits or pension')}<p class="tip" id="t-has${n}" role="status" hidden>That is OK. One person can have all the income.</p>
-<div id="money${n}">${field(`work${n}`, n === 1 ? 'Money from your job' : 'Money from this person’s job', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', 'for 1 month, before tax. No job? Leave it empty')}
-${field(`other${n}`, n === 1 ? 'Do you get other money every month?' : 'Does this person get other money every month?', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', 'child benefit, ODSP, pension. It helps you, so please add it')}
-<div id="k${n}" hidden>${chips(`kind${n}`, 'What is the other money?', OTHER, true, 'choose all')}</div>
+${chips(`source${n}`, n === 1 ? 'What is your income from?' : 'What is this person’s income from?', SOURCE, false, 'choose the main one')}<p class="tip" id="t-none${n}" role="status" hidden>That is OK. One person can have all the income.</p><p class="tip" id="t-self${n}" role="status" hidden>Landlords usually ask self-employed people for tax papers from the last 2 years, and bank statements.</p>
+<div id="money${n}">${field(`work${n}`, n === 1 ? 'Your monthly income' : 'Monthly income of this person', 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', `<span id="tax${n}">before tax</span>`)}
+${field(`other${n}`, `<span id="lo${n}">Other monthly income</span>`, 'type="text" inputmode="numeric" maxlength="12" placeholder="$"', `<span id="ho${n}"></span>`)}
+<div id="k${n}" hidden>${chips(`kind${n}`, 'What kind?', OTHER, true, 'choose all')}</div>
 <p class="total" id="year${n}" aria-live="polite" hidden></p></div>
 ${chips(`proof${n}`, 'Which papers can you show?', PROOF, true, 'choose all you have')}
 ${chips(`credit${n}`, 'Credit score', CREDIT, false, 'it shows if you pay bills on time. A guess is OK')}<p class="tip" id="t-credit${n}" role="status" hidden>Thank you for the true answer. Most landlords say no to a score below 600, so a visit may not be possible. Can another person sign with you? Tell us on the next page.</p></div>`).join('\n')}

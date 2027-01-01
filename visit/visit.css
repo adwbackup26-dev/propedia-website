@@ -8,3 +8,5 @@
 .days span{flex-direction:column;justify-content:center;min-height:58px;min-width:74px;padding:0 10px;line-height:1.2}.days small{font-size:14px;font-weight:500}
 input[type=date]{-webkit-appearance:none;appearance:none}
 @media(max-width:350px){.home img{width:84px;height:84px}.home a{gap:10px}.home b{font-size:20px}}
+.fix{display:block;width:100%;min-height:46px;margin-top:8px;padding:8px 14px;border:1.5px solid var(--gold);border-radius:10px;background:#fff;font-size:16px;font-weight:700;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.more{margin-top:24px;padding:4px 18px 18px;border-radius:14px;background:linear-gradient(100deg,var(--deep),#0E4655);color:#fff}.more .w{min-height:56px;font-size:26px}.more p{margin-bottom:16px}.more .btn{display:flex;width:100%}.wa-line{font-size:16px}

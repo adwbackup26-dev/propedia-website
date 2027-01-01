@@ -30,14 +30,28 @@ f.addEventListener('change',function(e){var n=e.target.name;if(n==='days'){var f
 var hint=$('#year')[0].textContent;
 E.income.oninput=function(){err('income');var n=income();$('#year')[0].textContent=n?'That is about $'+(n*12).toLocaleString('en-CA')+' a year.'+(n>25000?' Is this your yearly income? Please enter the amount for one month.':''):hint};
 E.income.onblur=function(){var n=income();if(n!=null)E.income.value='$'+n.toLocaleString('en-CA')};
-['home','name','phone','email'].forEach(function(n){E[n].oninput=function(){err(n)}});
+['home','name','phone','email'].forEach(function(n){E[n].oninput=function(){err(n);if(n==='email')$('#fix')[0].hidden=true}});
+// The email is the only sure way to reach them, so a likely typing mistake is pointed out once: gmail.in, gmial.com, hotmail.con
+var NAMES={gmail:/^(gmail|gmial|gamil|gnail|gmaill|gmai|gmal|gmil|ggmail|gmmail)$/,hotmail:/^(hotmial|hotmai|hotmil|hotmaill|hotmail)$/,yahoo:/^(yaho|yahooo|yhaoo)$/,outlook:/^(outlok|outloo|outlook)$/,icloud:/^(iclould|icoud|icloud)$/},asked='';
+function better(v){var m=v.trim().toLowerCase().match(/^([^\s@]+)@([^\s@.]+)\.([a-z.]+)$/);if(!m)return'';
+for(var k in NAMES)if(NAMES[k].test(m[2])){var ok=k==='gmail'||k==='icloud'?m[3]==='com':!/^(con|cmo|co|om|cm|comm|vom)$/.test(m[3]);return m[2]===k&&ok?'':m[1]+'@'+k+'.com'}return''}
+function checkMail(){var g=better(E.email.value),x=$('#fix')[0];x.hidden=!g;if(g)x.textContent='Did you mean '+g+'? Tap to fix.';return g}
+E.email.onblur=checkMail;$('#fix')[0].onclick=function(e){e.preventDefault();E.email.value=better(E.email.value)||E.email.value;this.hidden=true};
+// Similar rentals for the thank-you page: same area, rent close to this home, with the real number. Fewer than 10? Then any number of bedrooms.
+function similar(){var M=H.more;if(!M)return;var where=M.place,tries=M.beds?[M.beds,'']:[''];
+(function next(i){var q=new URLSearchParams({minPrice:M.min,maxPrice:M.max}),beds=tries[i];if(beds)q.set('beds',beds);
+var api=new URLSearchParams(q);api.set('transactionType','For Lease');api.set('propertyType','Residential');api.set('city',M.city);api.set('limit','1');
+fetch('/api/listings?'+api).then(function(r){return r.json()}).then(function(d){if(!(d.total>=10)&&i+1<tries.length)return next(i+1);if(!(d.total>=2))return;
+q.set('pt','res-rent');q.set(M.city===where?'place':'city',M.city);$('#see')[0].href='/?'+q;$('#see')[0].textContent='See '+d.total.toLocaleString('en-CA')+' rentals in '+where;
+$('#moretext')[0].textContent='While you wait, here are rentals in the same area, from $'+M.min.toLocaleString('en-CA')+' to $'+M.max.toLocaleString('en-CA')+' a month.'}).catch(function(){})})(0)}
 f.onsubmit=function(ev){ev.preventDefault();if(at<2){steps[at].querySelector('.next').click();return}
 var d=E.phone.value.replace(/\D/g,'').length;
 if(stop([err('name',E.name.value.trim()?'':'Please enter your name.'),err('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(E.email.value.trim())?'':'Please enter an email like name@example.com.'),err('phone',!d||d>=10&&d<=15?'':'Please check the number, or leave it empty.')]))return;
+var g=checkMail();if(g&&asked!==E.email.value){asked=E.email.value;E.email.focus();return}
 var b=$('.send')[0],m=$('#e-send')[0];b.disabled=true;b.textContent='Sending…';m.hidden=true;
 fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:H.key||'',home:E.home.value,days:val('days'),times:val('times'),people:val('people')[0],move:E.move.value,income:income(),credit:val('credit')[0],rented:val('rented')[0],name:E.name.value,email:E.email.value,phone:E.phone.value,note:E.note.value,marketing:E.marketing.checked,tour_check:E.tour_check.value,facebook:/facebook|messenger|fb\.me/.test(document.referrer)})})
 .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||!j.success)throw new Error(r.status===400&&j.error||'')})})
-.then(function(){$('#thanks')[0].textContent='Thank you, '+E.name.value.trim().split(/\s+/)[0]+'.';show(3)})
-.catch(function(x){m.firstChild.textContent=(x.message&&!/fetch|network|load/i.test(x.message)?x.message:'It did not send. Please try again, or message me on WhatsApp.')+' ';m.hidden=false;b.disabled=false;b.textContent='Ask for a visit'})};
+.then(function(){$('#thanks')[0].textContent='Thank you, '+E.name.value.trim().split(/\s+/)[0]+'.';similar();show(3)})
+.catch(function(x){m.firstChild.textContent=(x.message&&!/fetch|network|load/i.test(x.message)?x.message:'It did not send. Please try again, or message me on WhatsApp.')+' ';m.hidden=false;b.disabled=false;b.textContent='Book a visit'})};
 history.replaceState({n:0},'');show(0,true);
 })();

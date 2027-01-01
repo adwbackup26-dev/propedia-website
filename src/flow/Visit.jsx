@@ -17,6 +17,7 @@ export function VisitBox({ lead }) {
     <p className="vreq__h">{v.key ? <a href={`https://propedia.ca/listing/${v.key}`} target="_blank" rel="noreferrer">{v.home}</a> : <b>{v.home}</b>}{v.rent ? <span>{money(v.rent)} a month</span> : null}</p>
     <p className="vreq__w"><b>{v.days.map(shortDay).join(' or ')}</b><span>{v.times.join(' or ')}</span></p>
     <dl className="facts">{[['Living there', people(v)], ['Move-in', fullDate(v.move)], ['Household income', `${money(v.income)} a month`], ['Credit score', v.credit], ['Rental history', v.rented]].map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+    {v.note && <p className="vreq__n">“{v.note}”</p>}
     <button className="btn gold wide" onClick={() => show('visit', { lead, v, how: 'yes' })}>Confirm a time</button>
     <div className="two"><button className="btn line" onClick={() => show('visit', { lead, v, how: 'other' })}>Suggest another</button><button className="btn line" onClick={() => show('visit', { lead, v, how: 'no' })}>Not a fit</button></div>
   </section>);

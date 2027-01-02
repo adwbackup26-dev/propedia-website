@@ -192,6 +192,8 @@ export default function ListingDetailPage() {
       <style>{`
         @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
         .detail-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px 32px; margin-top:20px; }
+        .detail-thumbs { display:flex; gap:8px; padding:10px 0 2px; overflow-x:auto; scrollbar-width:thin; }
+        @media(hover:none){ .detail-thumbs { scrollbar-width:none; } .detail-thumbs::-webkit-scrollbar { display:none; } }
         .mobile-cta  { display:none; }
         .detail-right { grid-column:2; grid-row:1; }
         .detail-main { grid-column:1; grid-row:1; }
@@ -237,9 +239,9 @@ export default function ListingDetailPage() {
 
       <div style={{ maxWidth:1140, margin:'0 auto', padding:'0 14px 80px' }}>
 
-        {/* Hero */}
-        <div>
-          <div className="detail-hero swipe-x" {...swipe} style={{ position:'relative', height:400, background:BG[photoIdx%BG.length], overflow:'hidden' }}>
+        {/* Hero: the same 14px of space on top as on the sides */}
+        <div style={{ paddingTop:14 }}>
+          <div className="detail-hero swipe-x" {...swipe} style={{ position:'relative', height:400, background:BG[photoIdx%BG.length], overflow:'hidden', borderRadius:12 }}>
             {currentPhoto
               ? <img src={currentPhoto} alt={address} onClick={()=>viewer.show('all')} style={{ width:'100%', height:'100%', objectFit:'cover', cursor:'pointer' }} loading="eager"/>
               : <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center' }}><i className="ti ti-building-estate" style={{ fontSize:96, color:'rgba(255,255,255,.06)' }}/></div>
@@ -258,7 +260,7 @@ export default function ListingDetailPage() {
             <PhotoDots index={photoIdx} count={photoCount}/>
           </div>
           {photoCount>0&&(
-            <div style={{ display:'flex', gap:6, padding:'10px 12px', background:'#fff', overflowX:'auto', scrollbarWidth:'thin', borderBottom:'1px solid var(--line)' }}>
+            <div className="detail-thumbs">
               {photos.map((m,i)=>(
                 <div key={i} onClick={()=>setPhotoIdx(i)} style={{ flexShrink:0, width:88, height:58, background:BG[i%BG.length], borderRadius:6, cursor:'pointer', border:`2px solid ${photoIdx===i?'#0F4C5C':'transparent'}`, overflow:'hidden', position:'relative', transition:'border-color .2s' }}>
                   {m.url&&<img src={m.tiny||m.url} alt="" style={{ width:'100%', height:'100%', objectFit:'cover' }} loading="lazy"/>}

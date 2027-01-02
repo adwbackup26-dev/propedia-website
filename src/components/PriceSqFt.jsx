@@ -1,4 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import Photo from './Photo.jsx';
+import { bedsText, formatAddress, formatPrice } from '../utils/format.js';
+import '../styles/comps.css';
+
+// Marks this step in the browser's history, so Back returns to the same home in this list
+const leaveFrom = key => window.history.replaceState({ ...window.history.state, usr: { ...window.history.state?.usr, comp: key } }, '');
 
 const card = { borderTop:'1px solid var(--line)', padding:'28px 0' };
 const sh   = { fontFamily:'var(--serif)', fontWeight:700, fontSize:22, lineHeight:1.2, color:'var(--ink)', marginBottom:16 };
@@ -12,9 +19,12 @@ function parseSqftMid(range) {
 }
 
 export default function PriceSqFt({ listing }) {
+  const cameFrom = useLocation().state?.comp;
   const [comps, setComps]     = useState([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab]         = useState('this'); // 'this' | 'comps'
+  const [tab, setTab]         = useState(cameFrom ? 'comps' : 'this'); // 'this' | 'comps'
+  const list = useRef(null);
+  useEffect(() => { if (cameFrom && !loading) list.current?.querySelector(`[data-key="${cameFrom}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' }); }, [loading]);
 
   const sqft        = parseSqftMid(listing.LivingAreaRange);
   const price       = listing.ListPrice || listing.ClosePrice;
@@ -121,25 +131,21 @@ export default function PriceSqFt({ listing }) {
           ) : comps.length === 0 ? (
             <div style={{ fontSize:15, color:'var(--text-2)', padding:'14px 0' }}>No nearby listings with size data found.</div>
           ) : (
-            <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
+            <div className="comps" ref={list}>
               {comps.slice(0,8).map(l => {
                 const s = parseSqftMid(l.LivingAreaRange);
                 const p = l.ListPrice || l.ClosePrice;
-                const psf = s && p ? Math.round(p / s) : null;
-                if (!psf) return null;
+                if (!s || !p) return null;
                 return (
-                  <div key={l.ListingKey} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 10px', background:'var(--cream)', borderRadius:10 }}>
-                    <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontSize:15, color:'var(--text-2)', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
-                        {[l.StreetNumber, l.StreetName].filter(Boolean).join(' ') || l.City}
-                      </div>
-                      <div style={{ fontSize:15, color:'var(--text-2)' }}>{l.LivingAreaRange} sqft · {l.BedroomsTotal}bd</div>
-                    </div>
-                    <div style={{ textAlign:'right', flexShrink:0 }}>
-                      <div style={{ fontSize:15, fontWeight:600, color:'var(--ink)' }}>${psf.toLocaleString()}/sf</div>
-                      <div style={{ fontSize:15, color:'var(--text-2)' }}>${Math.round(p/1000)}k</div>
-                    </div>
-                  </div>
+                  <Link key={l.ListingKey} data-key={l.ListingKey} className="comp" to={`/listing/${l.ListingKey}`} onClick={() => leaveFrom(l.ListingKey)}>
+                    <Photo listingKey={l.ListingKey}/>
+                    <span className="comp-home">
+                      <b>{formatAddress(l).split(', ')[0]}</b>
+                      <span>{l.LivingAreaRange} sq ft, {bedsText(l)} bed</span>
+                      {l.ListOfficeName && <small>{l.ListOfficeName}</small>}
+                    </span>
+                    <span className="comp-price"><b>{formatPrice(p)}</b><span>${Math.round(p / s).toLocaleString()}/sq ft</span></span>
+                  </Link>
                 );
               })}
             </div>

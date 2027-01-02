@@ -122,13 +122,14 @@ export default function ListingDetailPage() {
     setLoading(true); setError(null);
     fetch(`/api/listing?listingKey=${encodeURIComponent(listingKey)}`)
       .then(r=>r.ok?r.json():Promise.reject(r.status))
-      .then(d=>{ setListing(d.listing); window.scrollTo({ top:0, behavior:'instant' }); })
+      .then(d=>{ setListing(d.listing); if (!window.history.state?.usr?.comp) window.scrollTo({ top:0, behavior:'instant' }); })
       .catch(code=>setError(code===404||code===403 ? 'gone' : 'down'))
       .finally(()=>setLoading(false));
   }, [listingKey]);
 
   useEffect(() => {
     if (!listingKey) return;
+    setPhotos([]); setPhotoIdx(0);   // another home: start at its first photo
     fetch(`/api/photos?listingKey=${encodeURIComponent(listingKey)}`)
       .then(r=>r.ok?r.json():null)
       .then(d=>d&&setPhotos(d.photos||[]))
@@ -316,7 +317,7 @@ export default function ListingDetailPage() {
 
             {!isSold&&!isLease&&listing.ListPrice>0&&<MonthlyCalculator key={listing.ListingKey} listing={listing}/>}
             {!isSold && <Signal listing={listing}/>}
-            {!isSold&&!isLease&&<PriceSqFt listing={listing}/>}
+            {!isSold&&!isLease&&<PriceSqFt key={listing.ListingKey} listing={listing}/>}
             <PropertyMap listing={listing}/>
           </div>
         </div>

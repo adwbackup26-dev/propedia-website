@@ -1,0 +1,12 @@
+/* Comparable homes on a home's page. The whole row opens that home. */
+.comps { display: grid; gap: 8px; }
+.comp { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 12px; background: var(--cream); font-size: 15px; line-height: 1.3; transition: box-shadow .15s; }
+.comp > div { flex: none; width: 92px; height: 72px; border-radius: 8px; background: #fff !important; }
+.comp b { display: block; color: var(--ink); font-weight: 600; }
+.comp span span, .comp small { display: block; color: var(--text-2); }
+.comp small { margin-top: 2px; font-size: 13px; }
+.comp-home { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.comp-home b { text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.comp-price { flex: none; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+@media (hover: hover) { .comp:hover { box-shadow: 0 0 0 1.5px var(--teal); } }
+@media (max-width: 359px) { .comp { gap: 8px; } .comp > div { width: 72px; } }

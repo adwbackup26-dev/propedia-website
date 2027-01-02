@@ -6,7 +6,7 @@
 .comp span span, .comp small { display: block; color: var(--text-2); }
 .comp small { margin-top: 2px; font-size: 13px; }
 .comp-home { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.comp-home b { text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.comp-home b { text-wrap: balance; text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .comp-price { flex: none; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 @media (hover: hover) { .comp:hover { box-shadow: 0 0 0 1.5px var(--teal); } }
 @media (max-width: 359px) { .comp { gap: 8px; } .comp > div { width: 72px; } }

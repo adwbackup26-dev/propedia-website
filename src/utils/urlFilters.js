@@ -82,10 +82,15 @@ export function urlToApiFilters() {
   };
 }
 
+export const nice = s => s.replace(/(^|[\s-])([a-z])/g, (_, a, b) => a + b.toUpperCase());   // '4011 brickstone mews' → '4011 Brickstone Mews'
+
 // "in Port Credit, Mississauga", "near Yonge & Bloor", or "across the GTA" when no place is chosen
-export function placeText(p) {
+// note: what /api/listings did when the exact address had nothing (lib/findhomes.js)
+export function placeText(p, note) {
+  if (note?.kind) return ['building', 'spelling-number'].includes(note.kind) ? `at ${p.patch.number} ${nice(note.street)}` : `on ${nice(note.street)}`;
   if (!p?.label || p.patch.city === GTA_CITIES) return 'across the GTA';
   if (p.label === 'All of Ontario') return 'across Ontario';
+  if (p.type === 'address') return `at ${nice(p.label)}`;
   return `${['road', 'intersection'].includes(p.type) ? 'near' : p.type === 'other' ? 'matching' : 'in'} ${p.type === 'hood' ? p.key : p.label}`;
 }
 

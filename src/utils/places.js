@@ -2,8 +2,9 @@
 // filters the listings API understands. Used by the search box and the Filters panel.
 
 import { COMMUNITIES, ALIASES, CITIES, REGIONS, GTA_CITIES, ROADS, INTERSECTIONS, LANDMARKS } from '../data/places.js';
+import { readAddress, streetOnly } from '../../lib/address.js';
 
-export const EMPTY_PATCH = { city: '', community: '', near: '', search: '', cross: '', postalCode: '' };
+export const EMPTY_PATCH = { city: '', community: '', near: '', search: '', cross: '', postalCode: '', number: '', unit: '' };
 // No place chosen: show the GTA. "All of Ontario" is a place people can pick.
 export const EMPTY_PLACE = { label: '', key: '', type: '', display: '', city: '', patch: { ...EMPTY_PATCH, city: GTA_CITIES } };
 
@@ -61,11 +62,18 @@ export function resolvePlace(text) {
   const inCity = PLACES.find(p => p.type === 'city' && p.label.toLowerCase() === second.toLowerCase());
   const city   = inCity ? inCity.patch.city : '';
 
+  // "4011 Brickstone Mews", "4307-4011 Brickstone Mews, Mississauga": a building
+  const addr = readAddress(raw, CITIES.map(([label]) => label));
+  if (addr) {
+    const at = addr.place && PLACES.find(p => p.type === 'city' && p.label.toLowerCase() === addr.place.toLowerCase());
+    return place(raw, 'address', 'Address', '', { city: at ? at.patch.city : '', near: addr.street, number: addr.number, unit: addr.unit });
+  }
+
   const corner = first.split(/\s+(?:&|and|at)\s+|\s*&\s*/i).map(streetName).filter(Boolean);
   if (corner.length === 2) return place(raw, 'intersection', 'Intersection', '', { city, cross: corner.join('|') });
 
   // Anything else: a street or neighbourhood name, without the house number or suffix
-  const near = streetName(first.replace(/^\d+[a-z]?\s+(?=\D)/i, ''));
+  const near = streetOnly(first);
   return place(raw, 'other', '', '', { city, near });
 }
 

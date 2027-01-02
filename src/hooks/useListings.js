@@ -19,6 +19,8 @@ export const DEFAULT_FILTERS = {
   postalCode:      '',
   community:       '',
   near:            '',
+  number:          '',
+  unit:            '',
   cross:           '',
   search:          '',
   homes:           '',
@@ -34,6 +36,7 @@ export function useListings(initialFilters = DEFAULT_FILTERS) {
   const [page, setPage]              = useState(1);
   const [listings, setListings]      = useState([]);
   const [total, setTotal]            = useState(0);
+  const [note, setNote]              = useState(null);   // an address search that had to look wider
   const [pages, setPages]            = useState(0);
   const [loading, setLoading]        = useState(false);
   const [error, setError]            = useState(null);
@@ -52,6 +55,7 @@ export function useListings(initialFilters = DEFAULT_FILTERS) {
       const data = await res.json();
       setListings(data.listings || []);
       setTotal(data.total || 0);
+      setNote(data.note || null);
       setPages(data.pages || 0);
     } catch (e) {
       if (e.name === 'AbortError') return;
@@ -81,7 +85,7 @@ export function useListings(initialFilters = DEFAULT_FILTERS) {
   }, [applied, total]);
   const goToPage = useCallback(p => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }, []);
 
-  return { listings, total, pages, page, filters, applied, fetchAll, loading, error, setFilters, applyFilters, applyWith, resetFilters, goToPage };
+  return { listings, total, note, pages, page, filters, applied, fetchAll, loading, error, setFilters, applyFilters, applyWith, resetFilters, goToPage };
 }
 
 export function getVOWSession() {

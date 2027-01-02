@@ -7,6 +7,7 @@
 // Returns: { results: [{ listingKey, address, city, province, postalCode, status, transactionType }] }
 
 import { realPrice } from '../lib/price.js';
+import { readAddress, streetTyping } from '../lib/address.js';
 
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
 
@@ -78,30 +79,13 @@ export default async function handler(req, res) {
   const vowToken = process.env.TRREB_VOW_TOKEN  || idxToken;
   if (!idxToken) return res.status(500).json({ error: 'No TRREB token' });
 
-  // Parse query into optional street number + street name parts.
-  // Examples:
-  //   "6100"              → numPart="6100", namePart=""
-  //   "montevideo"        → numPart="",     namePart="montevideo"
-  //   "6100 montevideo"   → numPart="6100", namePart="montevideo"
-  //   "6100 Montevideo Rd"→ numPart="6100", namePart="Montevideo Rd"
-  // TRREB stores StreetName in title/uppercase — normalise to uppercase so
-  // contains() matches regardless of what case the user typed.
-  const upper   = term.toUpperCase();
-  const match   = upper.match(/^(\d+)\s*(.*)$/);
-  const numPart  = match ? match[1].replace(/'/g, "''") : '';
-  const namePart = (match ? match[2] : upper).replace(/'/g, "''").trim();
-
-  let streetFilter;
-  if (numPart && namePart) {
-    // e.g. "6100 montevideo" → both conditions must be true
-    streetFilter = `(startswith(StreetNumber,'${numPart}') and contains(StreetName,'${namePart}'))`;
-  } else if (numPart) {
-    // purely numeric → match street number
-    streetFilter = `startswith(StreetNumber,'${numPart}')`;
-  } else {
-    // purely text → match street name
-    streetFilter = `contains(StreetName,'${namePart}')`;
-  }
+  // '4011 brickstone mews', '4307-4011 Brickstone', 'montevideo' or only '6100'. The ending (Mews, Ave) is not in TRREB's StreetName.
+  const esc  = v => `'${v.replace(/'/g, "''").toUpperCase()}'`;
+  const addr = readAddress(term), only = term.match(/^#?(\d+[a-z]?)$/i);
+  const name = text => `(${streetTyping(text).map(n => `contains(StreetName,${esc(n)})`).join(' or ')})`;
+  const streetFilter = only ? `startswith(StreetNumber,${esc(only[1])})`
+    : addr ? [`startswith(StreetNumber,${esc(addr.number)})`, name(addr.street), addr.unit && `startswith(UnitNumber,${esc(addr.unit)})`].filter(Boolean).join(' and ')
+    : name(term.split(',')[0]);
 
   const baseActive = [
     'InternetEntireListingDisplayYN eq true',

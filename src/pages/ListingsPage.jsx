@@ -13,7 +13,7 @@ import Pagination from '../components/Pagination.jsx';
 import SelectAll from '../components/SelectAll.jsx';
 import { DEFAULT_FILTERS, useClearOnNewSearch, useListings, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { EMPTY_PLACE, resolvePlace, suggestPlaces, placeFromURL } from '../utils/places.js';
-import { SORT_OPTIONS, isHome, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText } from '../utils/urlFilters.js';
+import { SORT_OPTIONS, isHome, sortFromURL, modalToURL, urlToModal, urlToApiFilters, placeText, nice } from '../utils/urlFilters.js';
 import '../styles/listings.css';
 import Wordmark from '../components/Wordmark.jsx';
 
@@ -68,6 +68,29 @@ function useAddressSearch(query) {
   }, [query]);
 
   return results;
+}
+
+// Nothing at the exact address: say so, say what is shown instead, and offer the homes there that a filter is hiding
+function SearchNote({ note, modal, onPick }) {
+  const { number, unit } = modal.place.patch, lease = modal.propType.endsWith('-rent') || modal.propType.endsWith('-lease');
+  const address = nice(modal.place.label), things = lease ? 'rentals' : 'homes for sale';
+  const said = {
+    building: `Unit ${unit} is not listed right now. These are in the same building.`,
+    street:   `No ${things} at ${address} right now${note.other ? ' with your filters' : ''}. These are on the same street.`,
+    spelling: `Showing homes on ${nice(note.street || '')}, the closest name to what you typed.`,
+    'spelling-number': `Showing homes at ${number} ${nice(note.street || '')}, the closest name to what you typed.`,
+  }[note.kind] || (note.other ? `Homes at ${address} are hidden by your filters.` : '');
+  const go = want => onPick({ ...DEFAULT_MODAL, propType: PROP_TYPES.find(p => p.pt === (PROP_TYPES.find(t => t.id === modal.propType) || PROP_TYPES[0]).pt && p.tx === want)?.id || modal.propType, place: modal.place });
+  const { sale = 0, lease: rent = 0 } = note.other || {};
+  return (
+    <div className="search-note" role="status">
+      <p>{said}</p>
+      {(rent > 0 || sale > 0) && <div>
+        {rent > 0 && <button onClick={() => go('For Lease')}>See {rent} {rent === 1 ? 'rental' : 'rentals'} at this address</button>}
+        {sale > 0 && <button onClick={() => go('For Sale')}>See {sale} for sale at this address</button>}
+      </div>}
+    </div>
+  );
 }
 
 // ── Pagination ────────────────────────────────────────────────────────────────
@@ -149,7 +172,7 @@ function SortDropdown({ current, onChange, homes }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function ListingsPage() {
-  const { listings, total, pages, page, filters, loading, error, applied, fetchAll,
+  const { listings, total, note, pages, page, filters, loading, error, applied, fetchAll,
           applyWith, goToPage } = useListings(urlToApiFilters());
   const { saved, full, toggleSave, isSaved, addAll, removeAll, clearAll } = useCompare();
   const last = useClearOnNewSearch(applied, { saved, addAll, clearAll });
@@ -358,7 +381,7 @@ export default function ListingsPage() {
             <h1 className="listings-count">
               {loading ? 'Searching…'
                 : error   ? 'Homes could not load'
-                : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place)}</>
+                : <><strong>{total.toLocaleString()}</strong> {isLease ? 'rentals' : 'homes'} for {isLease ? 'lease' : 'sale'} {placeText(modalValues.place, note)}</>
               }
             </h1>
             <div className="toolbar-row">
@@ -373,6 +396,8 @@ export default function ListingsPage() {
               {!loading && !error && total > 1 && <SelectAll key={JSON.stringify(applied)} total={total} fetchAll={fetchAll} isSaved={isSaved} addAll={addAll} removeAll={removeAll}/>}
             </div>
           </div>
+
+          {note && !loading && !error && <SearchNote note={note} modal={modalValues} onPick={handleApplyFilters}/>}
 
           {tip && saved.length === 0 && !loading && listings.length > 0 && (
             <div className="tour-tip">

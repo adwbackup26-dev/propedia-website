@@ -1,6 +1,7 @@
 import { pageBySize } from '../lib/sizes.js';
 import { filterFor } from '../lib/filter.js';
 import { odata } from '../lib/trreb.js';
+import { lookWider } from '../lib/findhomes.js';
 import { PRICE_FINDS, SCHOOL_FINDS, searchFor } from '../lib/finds.js';
 
 const RESO_BASE = 'https://query.ampre.ca/odata/Property';
@@ -66,10 +67,15 @@ export default async function handler(req, res) {
   };
 
   try {
-    const filter = filterFor(req.query);
-    const data   = sortBy === 'Size' && propertyType !== 'Commercial'
-      ? await pageBySize(ask, filter, { top, skip, dir: sortDir === 'asc' ? 'asc' : 'desc' })
-      : await ask(filter, top, skip, orderBy);
+    const run = filter => (sortBy === 'Size' && propertyType !== 'Commercial'
+      ? pageBySize(ask, filter, { top, skip, dir: sortDir === 'asc' ? 'asc' : 'desc' })
+      : ask(filter, top, skip, orderBy));
+    let data = await run(filterFor(req.query)), note;
+    // Nothing for the address somebody typed: try the same building, the same street, then a close spelling
+    if (!data.count && req.query.near) {
+      const wider = await lookWider(req.query).catch(e => { console.error('[listings] wider:', e.message); return null; });
+      if (wider) { note = wider.note; if (wider.query) data = await run(filterFor(wider.query)); }
+    }
     const listings = data.value
       .filter(l => l.InternetEntireListingDisplayYN === true)
       .map(l => ({ ...l, PropertySubType: (l.PropertySubType || '').trim() }));
@@ -80,6 +86,7 @@ export default async function handler(req, res) {
       page:  parseInt(page),
       limit: top,
       pages: Math.ceil(data.count / top),
+      ...(note && { note }),
     });
 
   } catch (err) {

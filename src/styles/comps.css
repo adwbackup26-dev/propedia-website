@@ -1,12 +1,20 @@
-/* Comparable homes on a home's page. The whole row opens that home. */
-.comps { display: grid; gap: 8px; }
-.comp { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 12px; background: var(--cream); font-size: 15px; line-height: 1.3; transition: box-shadow .15s; }
-.comp > div { flex: none; width: 92px; height: 72px; border-radius: 8px; background: #fff !important; }
-.comp b { display: block; color: var(--ink); font-weight: 600; }
-.comp span span, .comp small { display: block; color: var(--text-2); }
-.comp small { margin-top: 2px; font-size: 13px; }
-.comp-home { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.comp-home b { text-wrap: balance; text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.comp-price { flex: none; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
-@media (hover: hover) { .comp:hover { box-shadow: 0 0 0 1.5px var(--teal); } }
-@media (max-width: 359px) { .comp { gap: 8px; } .comp > div { width: 72px; } }
+/* Comparable homes on a home's page: a row of photos to swipe. The whole card opens that home. */
+.comps-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 0 14px; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.comps-top b { color: var(--ink); font-weight: 600; }
+.comps-nav { display: none; gap: 8px; flex: none; }
+.comps-nav button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border-md); border-radius: 50%; color: var(--teal); }
+.comps-nav button:hover { border-color: var(--teal); background: var(--cream); }
+@media (hover: hover) { .comps-nav { display: flex; } }
+/* On a phone the row runs to both edges of the screen, so the next home peeks in */
+.comps { display: flex; gap: 16px; margin: 0 -14px; padding: 4px 14px 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 14px; scrollbar-width: none; }
+.comps::-webkit-scrollbar { display: none; }
+.comp { flex: 0 0 min(72%, 280px); min-width: 0; display: block; scroll-snap-align: start; font-size: 15px; line-height: 1.4; color: var(--text-2); }
+.comp > div { aspect-ratio: 4 / 3; margin-bottom: 12px; border-radius: 12px; }
+.comp img { transition: transform .5s cubic-bezier(.16,1,.3,1); }
+.comp span, .comp small { display: block; }
+.comp-price { display: block; font: 700 22px/1.2 var(--serif); font-variant-numeric: lining-nums; color: var(--ink); }
+.comp .comp-street { margin: 4px 0 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; font-weight: 600; color: var(--ink); }
+.comp-psf { margin-top: 8px; } .comp-psf b { font-weight: 600; color: var(--teal); }
+.comp small { margin-top: 4px; font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (hover: hover) { .comp:hover img { transform: scale(1.04); } .comp:hover .comp-street { text-decoration: underline; text-underline-offset: 3px; } }
+@media (min-width: 769px) { .comps { margin: 0; padding-inline: 0; scroll-padding: 0; } .comp { flex-basis: calc((100% - 32px) / 3); } }

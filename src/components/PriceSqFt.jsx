@@ -18,13 +18,16 @@ function parseSqftMid(range) {
   return isNaN(n) ? null : n;
 }
 
+const Arrow = ({ d }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>;
+const sizeText = r => `${String(r).replace(/\s+/g, '').replace(/\d+/g, n => Number(n).toLocaleString('en-CA'))} sq ft`;   // '5000 +' → '5,000+ sq ft'
+
 export default function PriceSqFt({ listing }) {
   const cameFrom = useLocation().state?.comp;
   const [comps, setComps]     = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab]         = useState(cameFrom ? 'comps' : 'this'); // 'this' | 'comps'
   const list = useRef(null);
-  useEffect(() => { if (cameFrom && !loading) list.current?.querySelector(`[data-key="${cameFrom}"]`)?.scrollIntoView({ block: 'center', behavior: 'instant' }); }, [loading]);
+  useEffect(() => { if (cameFrom && !loading) list.current?.querySelector(`[data-key="${cameFrom}"]`)?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); }, [loading]);
 
   const sqft        = parseSqftMid(listing.LivingAreaRange);
   const price       = listing.ListPrice || listing.ClosePrice;
@@ -45,6 +48,13 @@ export default function PriceSqFt({ listing }) {
       })
       .catch(() => setLoading(false));
   }, [listing.PostalCode, listing.ListingKey, listing.PropertySubType]);
+
+  // The eight homes most like this one: how far each is in size, then in price
+  const near = !thisPsf ? [] : comps.map(l => {
+    const s = parseSqftMid(l.LivingAreaRange), p = l.ListPrice || l.ClosePrice;
+    return { l, psf: Math.round(p / s), far: Math.abs(Math.log(s / sqft)) + Math.abs(Math.log(p / price)) };
+  }).filter(c => c.psf > 0).sort((a, b) => a.far - b.far).slice(0, 8);
+  const slide = by => list.current.scrollBy({ left: by * list.current.clientWidth * .8, behavior: 'smooth' });
 
   const compPsf = comps.map(l => {
     const s = parseSqftMid(l.LivingAreaRange);
@@ -131,24 +141,30 @@ export default function PriceSqFt({ listing }) {
           ) : comps.length === 0 ? (
             <div style={{ fontSize:15, color:'var(--text-2)', padding:'14px 0' }}>No nearby listings with size data found.</div>
           ) : (
-            <div className="comps" ref={list}>
-              {comps.slice(0,8).map(l => {
-                const s = parseSqftMid(l.LivingAreaRange);
-                const p = l.ListPrice || l.ClosePrice;
-                if (!s || !p) return null;
-                return (
-                  <Link key={l.ListingKey} data-key={l.ListingKey} className="comp" to={`/listing/${l.ListingKey}`} onClick={() => leaveFrom(l.ListingKey)}>
-                    <Photo listingKey={l.ListingKey}/>
-                    <span className="comp-home">
-                      <b>{formatAddress(l).split(', ')[0]}</b>
-                      <span>{l.LivingAreaRange} sq ft, {bedsText(l)} bed</span>
+            <>
+              <div className="comps-top">
+                <p>This home: <b>${thisPsf.toLocaleString()} a sq ft</b>. Most similar first.</p>
+                <div className="comps-nav">
+                  <button type="button" onClick={() => slide(-1)} aria-label="Previous homes"><Arrow d="M15 5l-7 7 7 7"/></button>
+                  <button type="button" onClick={() => slide(1)} aria-label="More homes"><Arrow d="M9 5l7 7-7 7"/></button>
+                </div>
+              </div>
+              <div className="comps" ref={list}>
+                {near.map(({ l, psf }) => {
+                  const gap = Math.round((psf / thisPsf - 1) * 100);
+                  return (
+                    <Link key={l.ListingKey} data-key={l.ListingKey} className="comp" to={`/listing/${l.ListingKey}`} onClick={() => leaveFrom(l.ListingKey)}>
+                      <Photo listingKey={l.ListingKey}/>
+                      <b className="comp-price">{formatPrice(l.ListPrice || l.ClosePrice)}</b>
+                      <span className="comp-street">{formatAddress(l).split(', ')[0]}</span>
+                      <span>{bedsText(l)} bed, {sizeText(l.LivingAreaRange)}</span>
+                      <span className="comp-psf"><b>${psf.toLocaleString()} a sq ft</b>{Math.abs(gap) < 2 ? ', about the same' : `, ${Math.abs(gap)}% ${gap < 0 ? 'lower' : 'higher'}`}</span>
                       {l.ListOfficeName && <small>{l.ListOfficeName}</small>}
-                    </span>
-                    <span className="comp-price"><b>{formatPrice(p)}</b><span>${Math.round(p / s).toLocaleString()}/sq ft</span></span>
-                  </Link>
-                );
-              })}
-            </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </>
           )}
         </div>
       )}

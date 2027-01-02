@@ -68,7 +68,7 @@ export function MonthlyCalculator({ listing }) {
       </dl>}
 
       <details className="mc-more">
-        <summary>Change the numbers</summary>
+        <summary>Customize your payment</summary>
         <fieldset className="mc-chips">
           <legend>Down payment</legend>
           {chips.map(([amt, label]) => <button key={label} type="button" aria-pressed={downAmt === amt} onClick={() => setDown(String(amt))}>{label}</button>)}

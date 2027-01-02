@@ -315,9 +315,9 @@ export default function ListingDetailPage() {
               <p style={{ fontSize:15, color:'var(--text-2)' }}>Listed by <strong style={{ color:'var(--ink)' }}>{listing.ListOfficeName||'—'}</strong> · MLS® {listing.ListingId||listing.ListingKey}</p>
             </div>
 
-            {!isSold&&!isLease&&listing.ListPrice>0&&<MonthlyCalculator key={listing.ListingKey} listing={listing}/>}
+            {!isSold&&!isLease&&listing.ListPrice>0&&<MonthlyCalculator key={`cost-${listing.ListingKey}`} listing={listing}/>}
             {!isSold && <Signal listing={listing}/>}
-            {!isSold&&!isLease&&<PriceSqFt key={listing.ListingKey} listing={listing}/>}
+            {!isSold&&!isLease&&<PriceSqFt key={`size-${listing.ListingKey}`} listing={listing}/>}
             <PropertyMap listing={listing}/>
           </div>
         </div>

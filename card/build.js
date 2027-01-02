@@ -32,14 +32,14 @@ const SOCIAL = [
 const sky = [['brampton', 40], ['mississauga', 400]].map(([c, x], i) => `<g transform="translate(${x})">${drawScene(c, `h${i}`, 'none')}</g>`).join('');
 const SHARE = P('M12 15V3M8 7l4-4 4 4M5 12v8h14v-8');
 const save = `<div class="acts"><a class="save" href="/businesscard/anirudha-warhadpande.vcf" download="Anirudha Warhadpande.vcf">${P('M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M18 14v7M14.500 17.500h7')}Save my contact</a><button class="share" type="button" data-share>${SHARE}<span>Share me</span></button></div>`;
-// The donation is Anirudha's own promise (Dec 31, 2026). Name no charity here without that charity's yes. RECO Bulletin 5.1: the conditions of a promise must be stated, so they are in this panel.
+// The donation is Anirudha's own promise (Dec 31, 2026). SickKids Foundation said yes by email on Jan 1, 2027: always write the full name "SickKids Foundation", and no logo (not asked for). RECO Bulletin 5.1: the conditions of a promise must be stated, so they are in this panel.
 const HEART = P('M12 20.500S3 15 3 8.800A4.800 4.800 0 0 1 12 6.500 4.800 4.800 0 0 1 21 8.800C21 15 12 20.500 12 20.500z');
-const REFER = `<button class="refer" type="button" aria-haspopup="dialog" data-refer>${HEART}<span><b>Refer me, help your charity</b><small>I donate 20% of that commission</small></span>${NEXT}</button>`;
+const REFER = `<button class="refer" type="button" aria-haspopup="dialog" data-refer>${HEART}<span><b>Refer me, help SickKids Foundation</b><small>I donate 20% of that commission</small></span>${NEXT}</button>`;
 const PANEL = `<dialog class="panel" aria-labelledby="refer-h"><form method="dialog"><button class="x" aria-label="Close">${P('M6 6l12 12M18 6L6 18')}</button></form>
-<h2 id="refer-h">Your referral helps your favourite charity</h2><p>When someone you refer buys, sells or rents a home with me, I donate 20% of the commission I earn from it to your favourite registered Canadian charity.</p>
-<ol><li>Share my card with someone who is planning a move.</li><li>Ask them to mention your name, and tell me your favourite charity.</li><li>Once their deal closes and I am paid, I donate to the charity you choose and share the receipt with you.</li></ol>
+<h2 id="refer-h">Your referral helps SickKids Foundation</h2><p>When someone you refer buys, sells or rents a home with me, I donate 20% of the commission I earn from it to SickKids Foundation.</p>
+<ol><li>Share my card with someone who is planning a move.</li><li>Ask them to mention your name when they contact me.</li><li>Once their deal closes and I am paid, I donate to SickKids Foundation and share the receipt with you.</li></ol>
 <button class="save" type="button" data-share>${SHARE}<span>Share my card</span></button>
-<p class="fine">This is my own promise, paid from my commission. It costs you and your friend nothing extra.</p></dialog>`;
+<p class="fine">This is my own promise, paid from my commission. It costs you and your friend nothing extra. SickKids Foundation does not sponsor or endorse it.</p></dialog>`;
 const ID = `<div class="id"><h1 class="name">Anirudha Warhadpande</h1><p class="role">REALTOR®<br>HomeLife Miracle Realty Ltd., Brokerage</p></div>`;
 
 const html = `<!DOCTYPE html>

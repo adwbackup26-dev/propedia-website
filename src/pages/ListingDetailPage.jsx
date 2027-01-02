@@ -6,6 +6,7 @@ import BackButton from '../components/BackButton.jsx';
 import { listingMeta, SITE } from '../../lib/seo.js';
 import AvailableButton from '../components/AvailableButton.jsx';
 import PhotoDots from '../components/PhotoDots.jsx';
+import PhotoViewer, { usePhotoView } from '../components/PhotoViewer.jsx';
 import ListingCard from '../components/ListingCard.jsx';
 import PriceHistorySection from '../components/PriceHistorySection.jsx';
 import VOWSignupWall from '../components/VOWSignupWall.jsx';
@@ -110,7 +111,7 @@ export default function ListingDetailPage() {
   const [loading,      setLoading]      = useState(true);
   const [error,        setError]        = useState(null);
   const [photoIdx,     setPhotoIdx]     = useState(0);
-  const [lightbox,     setLightbox]     = useState(false);
+  const viewer = usePhotoView();
   const swipe = useSwipe(by => setPhotoIdx(i => step(i, by, photos.length)));
   const [similar,      setSimilar]      = useState([]);
   const [hasVOW,       setHasVOW]       = useState(() => getVOWSession());
@@ -241,7 +242,7 @@ export default function ListingDetailPage() {
         <div>
           <div className="detail-hero swipe-x" {...swipe} style={{ position:'relative', height:400, background:BG[photoIdx%BG.length], overflow:'hidden' }}>
             {currentPhoto
-              ? <img src={currentPhoto} alt={address} style={{ width:'100%', height:'100%', objectFit:'cover' }} loading="eager"/>
+              ? <img src={currentPhoto} alt={address} onClick={()=>viewer.show('all')} style={{ width:'100%', height:'100%', objectFit:'cover', cursor:'pointer' }} loading="eager"/>
               : <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center' }}><i className="ti ti-building-estate" style={{ fontSize:96, color:'rgba(255,255,255,.06)' }}/></div>
             }
             {photoCount>1 && <>
@@ -252,7 +253,7 @@ export default function ListingDetailPage() {
               <span style={{ fontSize:15, fontWeight:700, padding:'4px 11px', borderRadius:6, background:isSold?'var(--ink)':isLease?'var(--gold)':'#0F4C5C', color:isLease&&!isSold?'var(--ink)':'#fff' }}>{isSold?closedLabel:listing.TransactionType}</span>
               {!isSold&&listing.OriginalListPrice>listing.ListPrice&&<span style={{ fontSize:15, fontWeight:700, padding:'4px 11px', borderRadius:6, background:'var(--gold-lt)', color:'var(--ink)' }}>Price reduced {fmt(listing.OriginalListPrice-listing.ListPrice)}</span>}
             </div>
-            {photoCount>0&&<button onClick={()=>setLightbox(true)} className="view-all-photos-btn" style={{ position:'absolute', bottom:12, right:12, minHeight:44, padding:'0 16px', background:'rgba(20,33,61,.86)', border:'1px solid rgba(255,255,255,.18)', borderRadius:10, color:'#fff', fontWeight:600, fontSize:15, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
+            {photoCount>0&&<button onClick={()=>viewer.show('all')} className="view-all-photos-btn" style={{ position:'absolute', bottom:12, right:12, minHeight:44, padding:'0 16px', background:'rgba(20,33,61,.86)', border:'1px solid rgba(255,255,255,.18)', borderRadius:10, color:'#fff', fontWeight:600, fontSize:15, cursor:'pointer', fontFamily:'inherit', display:'flex', alignItems:'center', gap:5 }}>
               <i className="ti ti-camera" style={{ fontSize:14 }}/>View all {photoCount} photos
             </button>}
             <PhotoDots index={photoIdx} count={photoCount}/>
@@ -358,8 +359,11 @@ export default function ListingDetailPage() {
 
       {tourOpen && <TourSheet homes={picks} onRemove={toggleSave} onClose={()=>setTourOpen(false)}/>}
 
-      {/* Lightbox */}
-      {lightbox && <Lightbox photos={photos} startIdx={photoIdx} onClose={()=>setLightbox(false)}/>}
+      {viewer.view && photoCount > 0 && (
+        <PhotoViewer {...viewer} photos={photos} index={photoIdx} onIndex={setPhotoIdx} address={address}>
+          {!isSold && <><div><b>{fmt(listing.ListPrice)}{isLease && '/month'}</b>{monthly ? `${range(monthly.total)}/mo` : `${bedsText(listing)} bed, ${listing.BathroomsTotalInteger} bath`}</div><AvailableButton listing={listing}/></>}
+        </PhotoViewer>
+      )}
 
       {/* VOW modal (triggered from Price History section) */}
       {vowOpen && (
@@ -370,61 +374,6 @@ export default function ListingDetailPage() {
           onDismiss={() => setVowOpen(false)}
         />
       )}
-    </div>
-  );
-}
-
-function Lightbox({ photos, startIdx, onClose }) {
-  const [idx, setIdx] = useState(startIdx);
-  const total = photos.length;
-  const prev = () => setIdx(i => (i - 1 + total) % total);
-  const next = () => setIdx(i => (i + 1) % total);
-
-  useEffect(() => {
-    const onKey = e => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft') prev();
-      if (e.key === 'ArrowRight') next();
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
-  }, []);
-
-  const swipe = useSwipe(by => setIdx(i => step(i, by, total)));
-
-  const url = photos[idx]?.large || photos[idx]?.url;
-
-  return (
-    <div
-      className="swipe-x" {...swipe}
-      style={{ position:'fixed', inset:0, zIndex:1000, background:'#0C0D10', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center' }}
-    >
-      {/* Close */}
-      <button onClick={onClose} style={{ position:'absolute', top:16, right:16, width:40, height:40, borderRadius:'50%', border:'1px solid rgba(255,255,255,.18)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:20, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', zIndex:2 }}>
-        <i className="ti ti-x"/>
-      </button>
-
-      {/* Photo */}
-      <div style={{ flex:1, width:'100%', display:'flex', alignItems:'center', justifyContent:'center', padding:'60px 70px' }}>
-        {url
-          ? <img key={idx} src={url} alt={`Photo ${idx+1}`} style={{ maxWidth:'100%', maxHeight:'100%', objectFit:'contain', borderRadius:6, animation:'lb-fade .18s ease' }}/>
-          : <i className="ti ti-photo-off" style={{ fontSize:64, color:'rgba(255,255,255,.66)' }}/>
-        }
-      </div>
-
-      {/* Prev / Next */}
-      {total > 1 && <>
-        <button onClick={prev} style={{ position:'absolute', left:10, top:'50%', transform:'translateY(-50%)', width:44, height:44, borderRadius:'50%', border:'1px solid rgba(255,255,255,.15)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:22, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>‹</button>
-        <button onClick={next} style={{ position:'absolute', right:10, top:'50%', transform:'translateY(-50%)', width:44, height:44, borderRadius:'50%', border:'1px solid rgba(255,255,255,.15)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:22, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>›</button>
-      </>}
-
-      {/* Counter */}
-      <div style={{ position:'absolute', bottom:20, left:'50%', transform:'translateX(-50%)', fontSize:13, color:'rgba(255,255,255,.66)', background:'rgba(0,0,0,.5)', padding:'5px 14px', borderRadius:20 }}>
-        {idx + 1} / {total}
-      </div>
-
-      <style>{`@keyframes lb-fade { from { opacity:0; } to { opacity:1; } }`}</style>
     </div>
   );
 }

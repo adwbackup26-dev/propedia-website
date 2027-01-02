@@ -12,6 +12,8 @@ export function usePhotoView() {
   return { view: at.state?.photos || null, show, back: () => navigate(-1) };
 }
 
+const PATH = { back: 'M20 12H4M11 5l-7 7 7 7', x: 'M6 6l12 12M18 6L6 18', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7' };
+const Icon = ({ d }) => <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d}/></svg>;
 const big = p => p.large || p.url;
 const plural = n => `${n} photo${n === 1 ? '' : 's'}`;
 
@@ -53,7 +55,7 @@ export default function PhotoViewer({ photos, index, onIndex, address, view, sho
     <div className="pv" role="dialog" aria-modal="true" aria-label={`Photos of ${address}`}>
       <div className="pv-all" inert={one ? '' : undefined}>
         <header className="pv-top">
-          <button type="button" className="pv-back" onClick={back} aria-label="Back to the home"><i className="ti ti-arrow-left" aria-hidden="true"/></button>
+          <button type="button" className="pv-back" onClick={back} aria-label="Back to the home"><Icon d={PATH.back}/></button>
           <p><b>{plural(total)}</b><span>{address}</span></p>
         </header>
         <div className="pv-list" ref={list}>
@@ -106,9 +108,9 @@ function One({ photos, index, onIndex, back }) {
         {photos.map((p, i) => <div className="pv-slide" key={p.url} aria-hidden={i !== index}>{Math.abs(i - index) <= 2 && <Shot photo={p} alt={`Photo ${i + 1} of ${total}`}/>}</div>)}
       </div>
       <p className="pv-count" aria-live="polite">{index + 1} of {total}</p>
-      <button type="button" className="pv-x" ref={close} onClick={back} aria-label="Back to all photos"><i className="ti ti-x" aria-hidden="true"/></button>
-      {index > 0 && <button type="button" className="pv-side is-left" onClick={() => go(index - 1)} aria-label="Previous photo"><i className="ti ti-chevron-left" aria-hidden="true"/></button>}
-      {index < total - 1 && <button type="button" className="pv-side is-right" onClick={() => go(index + 1)} aria-label="Next photo"><i className="ti ti-chevron-right" aria-hidden="true"/></button>}
+      <button type="button" className="pv-x" ref={close} onClick={back} aria-label="Back to all photos"><Icon d={PATH.x}/></button>
+      {index > 0 && <button type="button" className="pv-side is-left" onClick={() => go(index - 1)} aria-label="Previous photo"><Icon d={PATH.left}/></button>}
+      {index < total - 1 && <button type="button" className="pv-side is-right" onClick={() => go(index + 1)} aria-label="Next photo"><Icon d={PATH.right}/></button>}
     </div>
   );
 }

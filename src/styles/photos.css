@@ -1,0 +1,44 @@
+/* All photos of a home: a list as wide as the phone, and one photo on the whole screen */
+.pv { position: fixed; inset: 0; z-index: 1000; background: #fff; color: var(--ink); font: 400 15px/1.35 var(--sans); }
+.pv-all { display: flex; flex-direction: column; height: 100%; }
+.pv-top { display: flex; align-items: center; gap: 4px; min-height: 60px; padding: 4px 16px 4px 6px; background: var(--teal); color: #fff; }
+.pv-back { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 10px; font-size: 24px; }
+.pv-top p { min-width: 0; }
+.pv-top b { display: block; font-size: 16px; }
+.pv-top span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pv-list { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.pv-rows { display: grid; gap: 6px; }
+.pv-row { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; background: var(--cream); cursor: zoom-in; }
+.pv-row:focus-visible { outline-offset: -4px; }
+.pv-row img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pv-soft { filter: blur(6px); transform: scale(1.04); }
+.pv-img { opacity: 0; }
+.pv-img.is-ready { opacity: 1; animation: pv-in .2s ease-out; }
+@keyframes pv-in { from { opacity: 0; } }
+.pv-foot { display: flex; align-items: center; gap: 12px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #fff; }
+.pv-foot > div { flex: 1; min-width: 0; }
+.pv-foot b { display: block; font-size: 16px; }
+.pv-foot .available-btn { width: auto; }
+
+.pv-one { position: absolute; inset: 0; background: #000; color: #fff; }
+.pv-strip { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; touch-action: pan-x pinch-zoom; outline: 0; }
+.pv-strip::-webkit-scrollbar { display: none; }
+.pv-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; overflow: hidden; }
+.pv-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pv-slide .pv-soft { transform: none; }
+.pv-count { position: absolute; top: 18px; left: 16px; padding: 4px 12px; border-radius: 10px; background: #000a; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pv-x, .pv-side { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #000a; font-size: 24px; }
+.pv-x { top: 10px; right: 10px; }
+.pv-side { top: calc(50% - 24px); }
+.pv-side.is-left { left: 16px; }
+.pv-side.is-right { right: 16px; }
+@media (hover: none) { .pv-side { display: none; } }   /* fingers swipe; arrows are for a mouse */
+@media (hover: hover) { .pv-side:hover, .pv-x:hover { background: #333; } }
+
+/* Computer and unfolded phone: two in a row, the first one large */
+@media (min-width: 760px) {
+  .pv-rows { grid-template-columns: 1fr 1fr; gap: 8px; max-width: 1240px; margin: 0 auto; }
+  .pv-row, .pv-row[style] { aspect-ratio: 3 / 2 !important; }
+  .pv-row:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9 !important; }
+  .pv-top, .pv-foot { padding-inline: max(16px, calc((100% - 1240px) / 2)); }
+}

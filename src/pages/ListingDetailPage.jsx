@@ -17,7 +17,6 @@ import PriceSqFt from '../components/PriceSqFt.jsx';
 import { MAX_PICKS, useCompare, getVOWSession } from '../hooks/useListings.js';
 import { step, useSwipe } from '../hooks/useSwipe.js';
 import { MonthlyLine, MonthlyCalculator } from '../components/MonthlyCost.jsx';
-import { monthlyCost, range } from '../utils/monthly.js';
 import '../styles/monthly.css';
 import ListingNotice from '../components/ListingNotice.jsx';
 import { bedsText, formatPrice, formatAddress, propertyTypeLabel } from '../utils/format.js';
@@ -184,7 +183,6 @@ export default function ListingDetailPage() {
   const saved   = isSaved(listing.ListingKey);
   const isLease = listing.TransactionType === 'For Lease';
   const isSold  = listing.StandardStatus === 'Closed';
-  const monthly = !isSold && !isLease ? monthlyCost(listing) : null;
   const closedLabel = isLease ? 'Leased' : 'Sold';
   const currentPhoto = photos[photoIdx]?.large || photos[photoIdx]?.url || null;
   const photoCount   = photos.length;
@@ -232,7 +230,7 @@ export default function ListingDetailPage() {
           <div style={{ fontSize:16, fontWeight:600 }}>
             {isSold ? <span style={{ color:'#B42318' }}>{closedLabel}</span> : fmt(listing.ListPrice)}
           </div>
-          <div style={{ fontSize:13, color:'var(--text-2)' }}>{monthly ? `${range(monthly.total)}/mo` : `${bedsText(listing)} bed, ${listing.BathroomsTotalInteger} bath`}</div>
+          <div style={{ fontSize:13, color:'var(--text-2)' }}>{`${bedsText(listing)} bed, ${listing.BathroomsTotalInteger} bath`}</div>
         </div>
         {!isSold && <AvailableButton listing={listing}/>}
       </div>
@@ -362,7 +360,7 @@ export default function ListingDetailPage() {
 
       {viewer.view && photoCount > 0 && (
         <PhotoViewer {...viewer} photos={photos} index={photoIdx} onIndex={setPhotoIdx} address={address}>
-          {!isSold && <><div><b>{fmt(listing.ListPrice)}{isLease && '/month'}</b>{monthly ? `${range(monthly.total)}/mo` : `${bedsText(listing)} bed, ${listing.BathroomsTotalInteger} bath`}</div><AvailableButton listing={listing}/></>}
+          {!isSold && <><div><b>{fmt(listing.ListPrice)}{isLease && '/month'}</b>{`${bedsText(listing)} bed, ${listing.BathroomsTotalInteger} bath`}</div><AvailableButton listing={listing}/></>}
         </PhotoViewer>
       )}
 
